@@ -329,7 +329,7 @@
   const flip = () => { if (H.queue.length && !H.flipped) { H.flipped = true; H.fresh = true; view(true); } };
   U.hafalKey = (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
-    if (H.tabel || tag === 'input' || tag === 'select') return;
+    if (H.tabel || tag === 'input' || tag === 'select' || tag === 'summary') return;
     if ((e.key === 'Enter' || e.key === ' ') && tag !== 'button' && tag !== 'a') { e.preventDefault(); flip(); }
     else if (e.key === '1') answer(false); else if (e.key === '2') answer(true);
   };

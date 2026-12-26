@@ -93,7 +93,8 @@
         .replace(/(\\[a-zA-Z]+)/g, '$1\u0002').replace(/(?<![\d.,{}^_\\a-zA-Z])1(?=[a-z](?![a-z]))/g, '')
         .replace(/\u0002(?=[a-zA-Z])/g, ' ').replace(/\u0002/g, '').replace(/\u0003(\d+)\u0003/g, (_, i) => simpan[i]);
     }
-    if (soalSaja) t = t.replace(/[+-]\s*0x(?![\^_a-z0-9])/g, '').replace(/(?<!_\{?\\?[a-z]*)(?<=[a-z])\^\{1\}|(?<!_\{?\\?[a-z]*)(?<=[a-z])\^1(?!\d)/g, '').replace(/\^\{1(?=[a-z]\})/g, '^{');
+    t = t.replace(/\^\{-1(?=[a-z]\})/g, '^{-'); // e^{-1t} -> e^{-t}
+    if (soalSaja) t = t.replace(/[+-]\s*0x(?![\^_a-z0-9])/g, '').replace(/(?<!_\{?\\?[a-z]*)(?<=[a-z])\^\{1\}|(?<!_\{?\\?[a-z]*)(?<=[a-z])\^1(?!\d)/g, '').replace(/\^\{1(?=[a-z]\})/g, '^{').replace(/\)\^\{1\}/g, ')');
     return t;
   };
   KC.rapikan = (str, soalSaja = false) => {

@@ -10,12 +10,15 @@
   const needsList = (s) => /di antara .{0,60}berikut|(berikut|di bawah)( ini)?,? (yang|manakah)|manakah .{0,90}(berikut|di bawah ini)|(pernyataan|perbandingan) (manakah|yang (benar|tepat|salah))|manakah (pernyataan|perbandingan)|pilih(lah)? (pernyataan|jawaban)/i.test(s);
   U.needsList = needsList;
 
+  const sesiHabis = (s) => !!s && ((s.type === 'kuis' && s.items.length >= s.n) || (s.type === 'maraton' && s.lives <= 0));
   U.newProblem = function (code) {
+    // ganti level/format/kode setelah kuis atau maraton habis = mulai sesi baru
+    if (sesiHabis(S.session)) U.startSession(S.mode);
     let cur = null, tid, level, seed;
     if (code) {
       const c = KC.parseCode(code);
       if (!c) { U.toast('Kode soal tidak dikenali'); return false; }
-      S.scope = { type: 'topic', id: c.topic }; tid = c.topic; level = c.level; seed = c.seed;
+      S.scope = { type: 'topic', id: c.topic }; U.syncTrack(c.topic); tid = c.topic; level = c.level; seed = c.seed;
     }
     for (let i = 0; i < 8 && !cur; i++) {
       try {

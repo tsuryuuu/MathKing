@@ -202,7 +202,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target.tagName || '').toLowerCase();
-    if (tag === 'textarea' || tag === 'select') return;
+    if (tag === 'textarea' || tag === 'select' || tag === 'summary') return;
     if (tag === 'input') { if (e.key === 'Enter' && e.target.id === 'ans') { e.preventDefault(); doCheck(false); } return; }
     if (S.view === 'hafalan') { U.hafalKey(e); return; }
     if (S.view !== 'latihan' || !S.cur) return;

@@ -26,6 +26,18 @@
   const KEY = 'kalkulus-tanpa-batas.v1';
   const store = { topics: {}, total: { n: 0, c: 0 }, best: { streak: 0, marathon: 0 }, days: {}, prefs: {} };
   try { const raw = localStorage.getItem(KEY); if (raw) Object.assign(store, JSON.parse(raw)); } catch (e) { /* tanpa penyimpanan: tetap jalan */ }
+  // data simpanan yang bentuknya rusak dibuang per bagian, supaya aplikasi tetap bisa dibuka
+  (function sehatkan() {
+    const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v), angka = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
+    const peta = (k, sah) => { const m = obj(store[k]) ? store[k] : (store[k] = {}); for (const id of Object.keys(m)) if (!sah(m[id])) delete m[id]; };
+    peta('topics', (v) => obj(v) && Number.isFinite(v.n) && Number.isFinite(v.c));
+    peta('days', Number.isFinite); peta('cards', obj); peta('salah', obj); peta('akhir', (v) => typeof v === 'string');
+    peta('log', (v) => obj(v) && obj(v.g));
+    peta('prefs', () => true);
+    const t = obj(store.total) ? store.total : {}, b = obj(store.best) ? store.best : {};
+    store.total = { n: angka(t.n), c: angka(t.c) };
+    store.best = { streak: angka(b.streak), marathon: angka(b.marathon) };
+  })();
   U.store = store;
   U.save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* abaikan */ } };
 

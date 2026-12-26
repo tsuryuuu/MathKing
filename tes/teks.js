@@ -13,7 +13,7 @@ const SEED = Number(process.env.SEED || 30);
     const periksa = (topik, s) => {
       if (s == null) return; s = String(s);
       if (/\bNaN\b|\bundefined\b|\[object|\bnull\b|\bInfinity\b/.test(s)) lapor('nilai-rusak', topik, s.slice(0, 160));
-      const math = []; const tampil = s.replace(/-?\d*\\[dt]?frac\{[^{}]*\}\{[^{}]*\}(?![^$]*\$(?:[^$]*\$[^$]*\$)*[^$]*$)|\{\}\^\{\d+\}\\log \d+/g, ' ');
+      const math = []; const tampil = s.replace(/-?\d*\\[dt]?frac\{[^{}]*\}\{[^{}]*\}(?![^$]*\$(?:[^$]*\$[^$]*\$)*[^$]*$)|\{\}\^\{\d+\}\\log \d+(?![^$]*\$(?:[^$]*\$[^$]*\$)*[^$]*$)/g, ' ');
       const luar = tampil.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (_, a, c) => { math.push(a || c); return ' '; });
       if (luar.includes('$') && !/Rp|\\\$/.test(luar)) lapor('dolar-ganjil', topik, s.slice(0, 160));
       if (/\\[a-zA-Z]{2,}|\{,\}|\^\{|_\{/.test(luar)) lapor('latex-di-luar-rumus', topik, s.slice(0, 160));
