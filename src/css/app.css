@@ -132,6 +132,8 @@ h1,h2,h3{font-family:var(--head);letter-spacing:-.01em;line-height:1.25;margin:0
 .rv.ok{border-color:var(--good);background:var(--good-soft)} .rv.mine{border-color:var(--bad);background:var(--bad-soft)}
 .rv .L{width:28px;height:28px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;font:600 13px var(--mono)}
 .rv .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;overflow-x:auto}
+/* penjelasan pilihan yang memuat rumus panjang digeser, bukan melebarkan halaman */
+.rv>div{min-width:0}.rv p,.banner p{overflow-x:auto;overflow-y:hidden}
 .rv .tg{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .rv.ok .tg{color:var(--good)} .rv.mine .tg{color:var(--bad)}
 .rv p{margin:4px 0 0;color:var(--ink);font-size:14.5px}

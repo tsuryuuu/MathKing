@@ -45,7 +45,7 @@
     if (s.type === 'maraton') return sc + '<span class="lives" aria-label="nyawa tersisa ' + s.lives + '">' + [0, 1, 2].map((i) => '<span class="' + (i < s.lives ? 'on' : '') + '">♥</span>').join('') + '</span><span class="chip">benar beruntun ' + s.streak + '</span><span class="chip">rekor ' + store.best.marathon + '</span></div>';
     return sc + (s.run > 1 ? '<span class="chip">benar beruntun ' + s.run + '</span>' : '') + '</div>';
   }
-  const optInline = (o) => (o.tex != null ? math(o.tex) : esc(o.text));
+  const optInline = (o) => (o.tex != null ? math(o.tex) : rich(o.text));
   U.optInline = optInline;
 
   function placeholderFor(p) {

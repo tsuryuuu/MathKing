@@ -12,9 +12,13 @@
   }
   const plain = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   function rich(str) {
-    str = String(str == null ? '' : str); let out = '', last = 0, m; const re = /\$\$([^$]+)\$\$|\$([^$]+)\$/g;
-    while ((m = re.exec(str))) { out += plain(str.slice(last, m.index)); out += m[1] !== undefined ? math(m[1], true) : math(m[2]); last = re.lastIndex; }
-    return out + plain(str.slice(last));
+    // rumus disimpan dulu sebagai penanda, supaya **tebal** yang melintasi rumus tetap utuh
+    const rumus = [], simpan = (html) => '\u0001' + (rumus.push(html) - 1) + '\u0001';
+    const teks = String(str == null ? '' : str)
+      .replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (_, blok, sebaris) => simpan(blok !== undefined ? math(blok, true) : math(sebaris)))
+      // pecahan/logaritma TeX yang ditulis pembuat soal tanpa $...$
+      .replace(/-?\d*\\[dt]?frac\{[^{}]*\}\{[^{}]*\}|\{\}\^\{\d+\}\\log \d+/g, (tex) => simpan(math(tex)));
+    return plain(teks).replace(/\u0001(\d+)\u0001/g, (_, i) => rumus[i]);
   }
   Object.assign(U, { $, $$, esc, math, rich });
 
@@ -144,7 +148,7 @@
     h += '<h2 class="sec-h"><span>A</span>Intuisi sehari-hari</h2><p>' + rich(v.intuisi) + '</p><div class="note"><b>Kapan dipakai?</b> ' + rich(v.konteks) + '</div>';
     h += '<h2 class="sec-h"><span>B</span>Rumus lengkap dan syarat berlakunya</h2>' + v.rumus.map((r) => '<div class="fx"><div class="formula">' + math(r[0], true) + '</div><p class="cap">' + rich(r[1]) + '</p></div>').join('');
     h += '<h2 class="sec-h"><span>C</span>Contoh soal langkah demi langkah</h2>' + v.contoh.map((c, i) =>
-      '<div class="ex"><h3>Contoh ' + (i + 1) + ' · ' + esc(c.judul) + '</h3><p class="q">' + rich(c.soal) + '</p>' +
+      '<div class="ex"><h3>Contoh ' + (i + 1) + ' · ' + rich(c.judul) + '</h3><p class="q">' + rich(c.soal) + '</p>' +
       (c.grafik ? '<div class="plotbox">' + U.plotSVG(c.grafik) + (c.grafik.caption ? '<p class="cap">' + rich(c.grafik.caption) + '</p>' : '') + '</div>' : '') +
       '<ol class="steps">' + c.langkah.map((l) => '<li><div class="sl">' + math(l[0], true) + '</div><div class="sk">' + rich(l[1]) + KC.ui.paham(l[1], l[0]) + '</div></li>').join('') + '</ol>' +
       '<p class="ans"><b>Jawaban:</b> ' + rich(c.hasil) + '</p></div>').join('');

@@ -81,6 +81,34 @@
     return Object.assign({}, spec, { options: final });
   }
 
+  // ---------- perapi tampilan (tidak mengubah nilai) ----------
+  const ANGKA = String.raw`(\d*\\[dt]?frac\{\d+\}\{\d+\}|\d+(?:\{,\}\d+|[.,]\d+)?[a-z]?|[a-z])`;
+  const DUA_MINUS = new RegExp(String.raw`(?<![\\{^_=,\s-])-\s*-` + ANGKA, 'g');
+  const rapikanTex = (tex, soalSaja, koefisien) => {
+    let t = tex.replace(/\+\s*-(?!-)\s*(?=[\d\\a-z({])/g, '-').replace(DUA_MINUS, '-(-$1)');
+    if (koefisien) {
+      // \frac1x dkk. disimpan utuh; perintah lain (\times, \cos) diberi pembatas agar 1x sesudahnya tetap terbaca
+      const simpan = [];
+      t = t.replace(/\\[dt]?frac\s*(?:\d|[a-z])\s*(?:\d|[a-z])|\\[dt]?frac\s*(?:\d|[a-z])(?=\\|\{)/g, (m) => '\u0003' + (simpan.push(m) - 1) + '\u0003')
+        .replace(/(\\[a-zA-Z]+)/g, '$1\u0002').replace(/(?<![\d.,{}^_\\a-zA-Z])1(?=[a-z](?![a-z]))/g, '')
+        .replace(/\u0002(?=[a-zA-Z])/g, ' ').replace(/\u0002/g, '').replace(/\u0003(\d+)\u0003/g, (_, i) => simpan[i]);
+    }
+    if (soalSaja) t = t.replace(/[+-]\s*0x(?![\^_a-z0-9])/g, '').replace(/(?<!_\{?\\?[a-z]*)(?<=[a-z])\^\{1\}|(?<!_\{?\\?[a-z]*)(?<=[a-z])\^1(?!\d)/g, '').replace(/\^\{1(?=[a-z]\})/g, '^{');
+    return t;
+  };
+  KC.rapikan = (str, soalSaja = false) => {
+    if (typeof str !== 'string') return str;
+    // "x = 1x" sengaja ditulis saat menjelaskan koefisien
+    const koefisien = !/koefisien/i.test(str);
+    return str.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map((bagian, i) => (i % 2 ? rapikanTex(bagian, soalSaja, koefisien) : bagian.replace(/\+ -(\d+)/g, '+ (−$1)'))).join('');
+  };
+  const rapikanSoal = (s) => Object.assign(s, {
+    stem: KC.rapikan(s.stem, true), intuition: KC.rapikan(s.intuition),
+    steps: (s.steps || []).map((x) => KC.rapikan(x)), hints: (s.hints || []).map((x) => KC.rapikan(x)),
+    answerTex: s.answerTex && rapikanTex(s.answerTex, true, true),
+    options: s.options.map((o) => Object.assign(o, { why: KC.rapikan(o.why) }, o.tex != null ? { tex: rapikanTex(o.tex, true, true) } : { text: KC.rapikan(o.text) })),
+  });
+
   const mixSeed = (seed, topic, level) => (hash(topic.id) ^ Math.imul(seed >>> 0, 2654435761) ^ Math.imul(level, 40503)) >>> 0;
 
   KC.generate = function (topicId, level, seed) {
@@ -95,7 +123,7 @@
         let vr = { ok: true, detail: '' };
         if (fin.verify) vr = fin.verify();
         if (!vr || !vr.ok) throw new Error('verifikasi gagal: ' + (vr && vr.detail));
-        return Object.assign(fin, { topic: topic.id, topicTitle: topic.title, group: topic.group, level, seed, attempt, code: KC.makeCode(topic, level, seed), verified: vr });
+        return Object.assign(rapikanSoal(fin), { topic: topic.id, topicTitle: topic.title, group: topic.group, level, seed, attempt, code: KC.makeCode(topic, level, seed), verified: vr });
       } catch (e) { lastErr = e; if (e && e.fatal) throw e; }
     }
     const err = new Error('gagal membuat soal ' + topicId + ' L' + level + ' seed ' + seed + ': ' + (lastErr && lastErr.message));

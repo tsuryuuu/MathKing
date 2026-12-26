@@ -4,7 +4,7 @@
   const tb = SM.tb, ftn = SM.ftn, valid = SM.valid;
   const v2 = (x) => Math.round(x * 100) / 100, ok2 = (x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
   const uniqP = (arr, ok) => { const seen = new Set([ok]), out = []; for (const p of arr) { if (seen.has(p[0])) continue; seen.add(p[0]); out.push(p); } return out; };
-  const fs = (v) => ftn(v).replace(/\\frac\{(-?\d+)\}\{(\d+)\}/, '$1/$2');
+  const fs = (v) => ftn(v).replace(/(\d)(?=\\frac)/g, '$1 ').replace(/\\frac\{(-?\d+)\}\{(\d+)\}/, '$1/$2');
 
   // ======================================================= sma11-induksi (induksi + program linear)
   const IN = {
@@ -273,7 +273,7 @@
     },
     takhingga(r, lv) {
       const kind = r.pick(['deret', 'pantul']);
-      if (kind === 'deret') { const a = r.int(2, 12), num = r.pick([1, 2, 3]), den = r.pick([3, 4, 5, 6]), sg = r.pick([1, -1]); if (num >= den) return BR.takhingga(r, lv); const rr = sg * (num / den), ans = a / (1 - rr); if (!valid(ans)) return BR.takhingga(r, lv); return SD.num(r, { stem: 'Jumlah deret geometri tak hingga $' + a + '+' + fs(a * rr) + '+' + fs(a * rr * rr) + '+\\cdots$ adalah ….', ans, tex: ftn, wrong: [[a / (1 + rr), 'Penyebutnya $1-r$ (dengan tanda $r$ apa adanya), bukan $1+r$.'], [a * (1 - rr), 'Itu bukan rumus: $S_\\infty=\\frac{a}{1-r}$.'], [a / rr, 'Penyebutnya $1-r$, bukan $r$.'], [a * rr / (1 - rr), 'Pembilang adalah suku pertama $a$, bukan $ar$.'], [a, 'Itu suku pertama saja.']].filter((w) => valid(w[0]) && Math.abs(w[0] - ans) > 1e-12), okWhy: 'Benar. $r=' + ftn(rr) + '$, $|r|<1$; $S_\\infty=\\frac{' + a + '}{1-(' + ftn(rr) + ')}=' + ftn(ans) + '$.', intuition: 'Jika $|r|<1$, suku makin kecil dan jumlah "mendekati" nilai tetap: $S_\\infty=\\frac a{1-r}$. Ini **limit** jumlah parsial $S_n=a\\frac{1-r^n}{1-r}$ saat $r^n\\to0$. Bila $|r|\\ge1$ deret **divergen**.', steps: (() => { const kr = (v) => v < 0 ? '(' + v + ')' : '' + v; return ['Rasio = suku kedua dibagi suku pertama: $r=' + ftn(rr) + '$.',
+      if (kind === 'deret') { const a = r.int(2, 12), num = r.pick([1, 2, 3]), den = r.pick([3, 4, 5, 6]), sg = r.pick([1, -1]); if (num >= den) return BR.takhingga(r, lv); const rr = sg * (num / den), ans = a / (1 - rr); if (!valid(ans)) return BR.takhingga(r, lv); return SD.num(r, { stem: 'Jumlah deret geometri tak hingga $' + a + '+' + ftn(a * rr) + '+' + ftn(a * rr * rr) + '+\\cdots$ adalah ….', ans, tex: ftn, wrong: [[a / (1 + rr), 'Penyebutnya $1-r$ (dengan tanda $r$ apa adanya), bukan $1+r$.'], [a * (1 - rr), 'Itu bukan rumus: $S_\\infty=\\frac{a}{1-r}$.'], [a / rr, 'Penyebutnya $1-r$, bukan $r$.'], [a * rr / (1 - rr), 'Pembilang adalah suku pertama $a$, bukan $ar$.'], [a, 'Itu suku pertama saja.']].filter((w) => valid(w[0]) && Math.abs(w[0] - ans) > 1e-12), okWhy: 'Benar. $r=' + ftn(rr) + '$, $|r|<1$; $S_\\infty=\\frac{' + a + '}{1-(' + ftn(rr) + ')}=' + ftn(ans) + '$.', intuition: 'Jika $|r|<1$, suku makin kecil dan jumlah "mendekati" nilai tetap: $S_\\infty=\\frac a{1-r}$. Ini **limit** jumlah parsial $S_n=a\\frac{1-r^n}{1-r}$ saat $r^n\\to0$. Bila $|r|\\ge1$ deret **divergen**.', steps: (() => { const kr = (v) => v < 0 ? '(' + v + ')' : '' + v; return ['Rasio = suku kedua dibagi suku pertama: $r=' + ftn(rr) + '$.',
   'Ukuran rasionya kurang dari 1, jadi sukunya makin kecil dan jumlah tak hingganya ada.',
   'Rumusnya: $S_\\infty=\\frac{a}{1-r}$ dengan $a=' + a + '$.',
   'Hitung penyebut: $1-(' + ftn(rr) + ')=' + ftn(1 - rr) + '$.',
