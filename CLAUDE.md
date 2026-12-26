@@ -24,6 +24,15 @@ siklus ini sampai tuntas sebelum memberi laporan akhir.
 4. **Konfirmasi di akhir jawaban:** hash commit singkat, pesan commit, dan bahwa perubahan
    sudah masuk `main` di GitHub.
 
+## Aturan versi cache PWA (wajib)
+
+Setiap mengubah kode aplikasi, menambah materi, atau memperbaiki bug, sebelum build dan push:
+
+1. Nomor versi cache Service Worker wajib naik (`mathking-v1` → `mathking-v2`, dst.), supaya
+   PWA yang sudah terpasang di HP memuat pembaruan tanpa instal ulang.
+2. `sw.js` dan `manifest.json` harus ikut terkemas ke hasil build (`dist/`), dan kunci
+   `localStorage` `kalkulus-tanpa-batas.v1` tidak boleh berubah.
+
 ## Gaya kerja
 - Bahasa Indonesia santai; jelaskan rencana 2-3 poin sebelum menulis kode.
 - Fitur lama harus tetap jalan; antisipasi input kosong, data rusak, dan jaringan putus.
