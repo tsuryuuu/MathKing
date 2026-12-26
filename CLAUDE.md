@@ -14,7 +14,7 @@ siklus ini sampai tuntas sebelum memberi laporan akhir.
 2. **Rakit dan uji**
    - `python3 build.py` (lalu perbarui Artifact MathKing bila `dist/app.html` berubah).
    - `npm test`. Bila ada tes gagal, perbaiki dulu sebelum lanjut.
-3. **Commit dan push** ke `tsuryuuu/MathKing-`, branch `main`
+3. **Commit dan push** ke `tsuryuuu/MathKing`, branch `main`
    - `git status`
    - `git add .`
    - `git commit -m "<tipe>: <deskripsi singkat dan jelas dalam bahasa Indonesia>"`

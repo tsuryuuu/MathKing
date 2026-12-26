@@ -3,7 +3,7 @@
 
 Hasil: dist/app.html (dipasang sebagai artifact) dan dist/index.html (halaman web utuh, mis. GitHub Pages).
 """
-import json, os, pathlib
+import hashlib, json, pathlib, shutil
 
 AKAR = pathlib.Path(__file__).resolve().parent
 
@@ -24,7 +24,18 @@ if lepas:
     raise SystemExit('Berkas belum masuk src/urutan.json: ' + ', '.join(sorted(lepas)))
 app = ''.join(baca(p) for p in urutan)
 tulis('dist/app.html', app)
-tulis('dist/index.html', '<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n'
-      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n</head>\n<body>\n'
-      + app + '\n</body>\n</html>\n')
-print('dist/app.html', len(app.encode()), 'byte')
+# hanya versi web yang menjadi PWA; dist/app.html (artifact) tidak disentuh
+KEPALA_PWA = ('<link rel="manifest" href="manifest.webmanifest">\n'
+              '<link rel="icon" href="ikon-192.png">\n<link rel="apple-touch-icon" href="ikon-192.png">\n'
+              '<meta name="theme-color" content="#1d5fe0">\n')
+DAFTAR_SW = ("<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') {\n"
+             "  navigator.serviceWorker.register('sw.js').catch(() => {});\n}</script>\n")
+index = ('<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n'
+         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+         + KEPALA_PWA + '</head>\n<body>\n' + app + '\n' + DAFTAR_SW + '</body>\n</html>\n')
+tulis('dist/index.html', index)
+versi = hashlib.sha256(index.encode()).hexdigest()[:12]
+tulis('dist/sw.js', baca('pwa/sw.js').replace('__VERSI__', versi))
+for nama in ('manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-maskable-512.png'):
+    shutil.copyfile(AKAR / 'pwa' / nama, AKAR / 'dist' / nama)
+print('dist/app.html', len(app.encode()), 'byte; versi web', versi)

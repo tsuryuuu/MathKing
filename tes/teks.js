@@ -42,6 +42,11 @@ const SEED = Number(process.env.SEED || 30);
   console.log('soal', out.soal);
   const baris = Object.entries(out.hit).sort();
   for (const [k, [n, contoh]] of baris) console.log(n, k, '::', contoh.replace(/\n/g, ' '));
+  require('fs').mkdirSync(path.join(__dirname, 'keluaran'), { recursive: true });
   require('fs').writeFileSync(path.join(__dirname, 'keluaran/teks.json'), JSON.stringify(out, null, 1));
   await b.close();
+  // pangkat 1 di langkah penjelasan memang disengaja; temuan lain dianggap gagal
+  const buruk = baris.filter(([k]) => !k.startsWith('nol-x-atau-pangkat-1'));
+  console.log(buruk.length ? buruk.length + ' temuan: GAGAL' : 'SEMUA LULUS');
+  process.exitCode = buruk.length ? 1 : 0;
 })();

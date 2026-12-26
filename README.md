@@ -8,10 +8,21 @@ Aplikasi latihan matematika (SD sampai kalkulus) dalam satu file HTML.
 Buka `dist/index.html` di browser. Urutan berkas ada di `src/urutan.json`;
 berkas baru wajib didaftarkan di sana.
 
-## Tes (butuh Node + Playwright)
-    node tes/perilaku.js  # data rusak, keyboard, sesi kuis/maraton, klik acak
-    node tes/teks.js      # teks semua soal: rumus rusak, angka janggal
-    node tes/layar.js     # semua layar di lebar 375 px
+## Tes (butuh Node)
+    npm install && npx playwright install chromium   # sekali saja
+    npm test                                         # rakit + semua tes
 
-Jalankan `python3 build.py` dulu sebelum tes. Temuan "nol-x-atau-pangkat-1" di
-teks.js berasal dari langkah penjelasan yang memang sengaja menulis pangkat 1.
+- `tes/perilaku.js`: data rusak, keyboard, sesi kuis/maraton, klik acak
+- `tes/teks.js`: teks semua soal (rumus rusak, angka janggal)
+- `tes/layar.js`: semua layar di lebar 375 px
+- `tes/pwa.js`: manifest, service worker, buka ulang saat offline
+
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan `npm test` di setiap push.
+
+## GitHub Pages (PWA)
+1. Ubah repo menjadi public (akun gratis).
+2. Settings → Pages → Source: **GitHub Actions**.
+3. Jalankan ulang workflow (tab Actions → Run workflow) atau push sesuatu.
+
+Ikon dibuat oleh `pwa/buat_ikon.js`. Data latihan tersimpan per alamat web; pindahkan
+lewat salin cadangan di tab Statistik.
