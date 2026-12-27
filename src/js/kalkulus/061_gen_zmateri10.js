@@ -1,7 +1,7 @@
 /* gen_zmateri10.js */
 /* gen_zmateri10.js: materi lengkap tahap 4b: bab Persamaan Diferensial (7 topik). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, near = KC.mnear, nd = KC.mnd;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, near = KC.mnear, nd = KC.mnd;
   const dpos = (f, x) => nd(f, x);
 
   // ---------------------------------------------------------------- 1

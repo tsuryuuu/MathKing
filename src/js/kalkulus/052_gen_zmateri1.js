@@ -1,20 +1,16 @@
 /* gen_zmateri1.js */
-/* gen_zmateri1.js: materi lengkap (5 bagian) tahap 1a: bab Turunan, topik 1-8. Memakai KC.M (pembantu) yang didefinisikan di sini. */
+/* gen_zmateri1.js: materi lengkap (5 bagian) tahap 1a: bab Turunan, topik 1-8. Memakai KC.lampirMateri (inti/006_problem.js). */
 (function () {
   const KC = globalThis.KC, R = String.raw;
   const nd = (f, x) => (f(x + 1e-6) - f(x - 1e-6)) / 2e-6;
   const near = (a, b, tol = 1e-4) => Math.abs(a - b) < tol * Math.max(1, Math.abs(b));
-  KC.M = (id, d) => {
-    const t = KC.topicById[id]; if (!t) throw new Error('materi lengkap: topik tak dikenal ' + id);
-    t.materi.v2 = d;
-  };
   KC.mnd = nd; KC.mnear = near;
   // grafik kurva + garis singgung di x0; fp (turunan yang diklaim) diperiksa numerik saat dimuat
   KC.TG = (f, fp, x0, xmin, xmax, o = {}) => {
     if (!near(nd(f, x0), fp(x0), 1e-4)) throw new Error('TG: turunan klaim tidak cocok di ' + x0);
     return { xmin, xmax, ymin: o.ymin, ymax: o.ymax, curves: [{ f, label: o.fl || 'kurva f' }, { f: (x) => f(x0) + fp(x0) * (x - x0), label: o.tl || 'garis singgung' }], points: [{ x: x0, y: f(x0), label: o.pl }], caption: o.cap };
   };
-  const TG = KC.TG, M = KC.M;
+  const TG = KC.TG, M = KC.lampirMateri;
 
   // ---------------------------------------------------------------- 1
   M('tur-pangkat', {

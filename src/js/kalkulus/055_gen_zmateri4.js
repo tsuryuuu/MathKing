@@ -1,7 +1,7 @@
 /* gen_zmateri4.js */
 /* gen_zmateri4.js: materi lengkap tahap 2a: bab Integral, topik 1-8 (teknik pengintegralan). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, nd = KC.mnd, near = KC.mnear;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, nd = KC.mnd, near = KC.mnear;
   const simp = (f, a, b, n = 2000) => { const h = (b - a) / n; let s = f(a) + f(b); for (let i = 1; i < n; i++) s += f(a + i * h) * (i % 2 ? 4 : 2); return (s * h) / 3; };
   KC.msimp = simp;
   // grafik daerah di bawah kurva f dari a ke b (arsiran)

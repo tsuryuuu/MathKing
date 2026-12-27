@@ -1,11 +1,20 @@
-// Service worker MathKing. VERSI diisi build.py dari isi halaman, jadi tiap rakitan baru mengganti cache.
+// Service worker MathKing. build.py mengisi nomor versi (naik tiap rakitan berubah) dan daftar berkas.
 const AWALAN = 'mathking-';
-const CACHE = AWALAN + '__VERSI__';
-const INTI = ['./', './manifest.webmanifest', './ikon-192.png', './ikon-512.png'];
-const HOST_FONT = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+const CACHE = AWALAN + 'v__VERSI__';
+const INTI = __INTI__;
+const PAKET = __PAKET__; // materi per jenjang, disimpan saat dipakai (atau semuanya bila aplikasi dipasang)
 
+// cache: 'reload' supaya versi baru tidak terisi salinan lama dari cache HTTP
+const baru = (u) => new Request(u, { cache: 'reload' });
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI.map(baru))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || d.tipe !== 'simpan') return;
+  const daftar = d.semua ? PAKET : (Array.isArray(d.daftar) ? d.daftar : []).filter((u) => PAKET.includes(u));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(daftar.map((u) => c.match(u).then((ada) => ada || c.add(u).catch(() => {}))))));
 });
 
 // hanya cache milik MathKing yang dibersihkan: alamat github.io dipakai bersama proyek lain
@@ -21,16 +30,16 @@ const simpan = async (req, res) => {
   }
   return res;
 };
-const tersimpan = async (req) => (await caches.open(CACHE)).match(req, { ignoreSearch: true });
+const tersimpan = async (req, opsi) => (await caches.open(CACHE)).match(req, opsi);
 
 // halaman: ambil yang terbaru, jatuh ke simpanan bila offline
 const jaringanDulu = async (req) => {
   try {
     const res = await fetch(req);
     if (res.ok) return simpan(req, res);
-    return (await tersimpan(req)) || res;
+    return (await tersimpan(req, { ignoreSearch: true })) || res;
   } catch (e) {
-    return (await tersimpan(req)) || (await tersimpan('./')) || Response.error();
+    return (await tersimpan(req, { ignoreSearch: true })) || (await tersimpan('./')) || Response.error();
   }
 };
 const simpananDulu = async (req) => (await tersimpan(req)) || simpan(req, await fetch(req));
@@ -40,5 +49,5 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   const punyaSendiri = url.href.startsWith(self.registration.scope);
   if (e.request.mode === 'navigate' && punyaSendiri) e.respondWith(jaringanDulu(e.request));
-  else if (punyaSendiri || HOST_FONT.includes(url.hostname)) e.respondWith(simpananDulu(e.request));
+  else if (punyaSendiri) e.respondWith(simpananDulu(e.request));
 });

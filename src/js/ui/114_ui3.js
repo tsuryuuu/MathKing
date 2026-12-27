@@ -227,9 +227,4 @@
   // tinggi bilah atas yang menempel (0 bila tidak menempel), dipakai untuk scroll-margin dan menu samping
   const setHdr = () => { const h = $('.top'); if (!h) return; const sticky = getComputedStyle(h).position === 'sticky'; document.documentElement.style.setProperty('--hdr', (sticky ? Math.ceil(h.getBoundingClientRect().height) : 0) + 'px'); };
   setHdr(); window.addEventListener('resize', setHdr); window.addEventListener('load', setHdr);
-
-  // ---------- mulai ----------
-  const h0 = location.hash.slice(1); if (['latihan', 'materi', 'statistik', 'hafalan', 'belajar'].includes(h0)) S.view = h0;
-  if (store.prefs.theme) document.documentElement.dataset.theme = store.prefs.theme;
-  U.startSession(S.mode); U.newProblem(); U.render();
 })();

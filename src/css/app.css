@@ -382,3 +382,9 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .pt-ket{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2)}
 .pt-ket i{font-style:normal}
 @media (max-width:480px){.tabs a{padding:6px 2px;font-size:13px;white-space:nowrap}}
+
+/* ---------- tombol pasang aplikasi ---------- */
+.pasang{margin-left:auto;white-space:nowrap}
+.pasang-info{position:fixed;z-index:40;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;box-shadow:0 8px 30px rgb(0 0 0/.25)}
+.pasang-info ol{margin:8px 0 12px;padding-left:20px;line-height:1.6}
+@media (max-width:480px){.pasang .pj{display:none}}

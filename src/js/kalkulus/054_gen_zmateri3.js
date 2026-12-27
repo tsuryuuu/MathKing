@@ -1,7 +1,7 @@
 /* gen_zmateri3.js */
 /* gen_zmateri3.js: materi lengkap tahap 1c: bab Aplikasi Turunan (11 topik). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, TG = KC.TG, nd = KC.mnd, near = KC.mnear;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, TG = KC.TG, nd = KC.mnd, near = KC.mnear;
   const seg = (x1, y1, x2, y2, label) => ({ param: (t) => [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t], t0: 0, t1: 1, label });
 
   // ---------------------------------------------------------------- 1

@@ -1,7 +1,7 @@
 /* gen_zmateri6.js */
 /* gen_zmateri6.js: materi lengkap tahap 2c: bab Aplikasi Integral (12 topik). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, AR = KC.AR, near = KC.mnear, simp = KC.msimp;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, AR = KC.AR, near = KC.mnear, simp = KC.msimp;
   // daerah di antara f (atas) dan g (bawah) dari a ke b
   const AB = (f, g, a, b, xmin, xmax, o = {}) => ({ xmin, xmax, ymin: o.ymin, ymax: o.ymax, curves: [{ f, label: o.fl || 'f(x)' }, { f: g, label: o.gl || 'g(x)' }].concat(o.extra || []), shade: { a, b, f, g }, points: o.points || [], vlines: o.vlines, caption: o.cap });
 

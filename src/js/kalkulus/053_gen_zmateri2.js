@@ -1,7 +1,7 @@
 /* gen_zmateri2.js */
 /* gen_zmateri2.js: materi lengkap tahap 1b: bab Turunan, topik 9-15. */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, TG = KC.TG, nd = KC.mnd, near = KC.mnear;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, TG = KC.TG, nd = KC.mnd, near = KC.mnear;
 
   // ---------------------------------------------------------------- 9
   M('tur-implisit', {

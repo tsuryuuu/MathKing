@@ -1,7 +1,7 @@
 /* gen_zmateri7.js */
 /* gen_zmateri7.js: materi lengkap tahap 3a: bab Limit (12 topik). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, near = KC.mnear;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, near = KC.mnear;
   const hole = (f, c) => (x) => (Math.abs(x - c) < 1e-9 ? NaN : f(x));
 
   // ---------------------------------------------------------------- 1

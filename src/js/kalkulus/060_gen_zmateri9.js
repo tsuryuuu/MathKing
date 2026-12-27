@@ -1,7 +1,7 @@
 /* gen_zmateri9.js */
 /* gen_zmateri9.js: materi lengkap tahap 4a: bab Kalkulus Multivariabel (8 topik). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, near = KC.mnear, simp = KC.msimp, TG = KC.TG, nd = KC.mnd;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, near = KC.mnear, simp = KC.msimp, TG = KC.TG, nd = KC.mnd;
   const circle = (cx, cy, r, label) => ({ param: (t) => [cx + r * Math.cos(t), cy + r * Math.sin(t)], t0: 0, t1: 2 * Math.PI, label });
   const seg = (x0, y0, x1, y1, label) => ({ param: (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t], t0: 0, t1: 1, label });
   const pdx = (f, x, y) => nd((u) => f(u, y), x), pdy = (f, x, y) => nd((v) => f(x, v), y);

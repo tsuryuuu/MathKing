@@ -12,6 +12,7 @@ const KEY = 'kalkulus-tanpa-batas.v1';
     const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     if (simpanan !== undefined) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('x')) { localStorage.setItem(k, v); sessionStorage.setItem('x', 1); } }, [KEY, simpanan]);
     await p.goto(URL_); await p.waitForTimeout(250);
+    await p.evaluate(() => window.KC && KC.muatSemua && KC.muatSemua()).catch(() => {});
     return { p, errs, ctx };
   };
   // 1. data simpanan rusak tidak boleh mematikan aplikasi

@@ -18,7 +18,10 @@
   KC.topicById = {};
   KC.topicByCode = {};
   KC.register = (t) => {
-    if (KC.topicById[t.id]) throw new Error('materi ganda: ' + t.id);
+    // versi web: daftar topik (stub) sudah ada; paket jenjang mengisi isinya di tempat yang sama
+    const lama = KC.topicById[t.id];
+    if (lama && lama.stub && !t.stub) { delete lama.stub; Object.assign(lama, t, { index: lama.index, code3: lama.code3 }); return; }
+    if (lama) throw new Error('materi ganda: ' + t.id);
     t.index = KC.topics.length; KC.topics.push(t); KC.topicById[t.id] = t;
     t.code3 = (KC.hash(t.id) % 46656).toString(36).toUpperCase().padStart(3, '0');
     if (KC.topicByCode[t.code3]) throw new Error('kode materi bentrok: ' + t.id + ' vs ' + KC.topicByCode[t.code3].id);
@@ -29,6 +32,11 @@
   KC.T = A.tex;                          // AST -> LaTeX
   KC.M = (n) => '$' + A.tex(n) + '$';    // AST -> $LaTeX$
   KC.$ = (s) => '$' + s + '$';
+  // pasang materi lengkap (v2) ke topik; dipakai paket semua jenjang, jadi harus ada di inti
+  KC.lampirMateri = (id, d) => {
+    const t = KC.topicById[id]; if (!t) throw new Error('materi lengkap: topik tak dikenal ' + id);
+    t.materi.v2 = d;
+  };
   KC.qtex = (q) => A.texQ(q);
   // bilangan desimal ramah-baca (untuk jawaban bukan eksak)
   KC.dec = (x, d = 3) => { const s = String(Number(x.toFixed(d))); return s.replace('.', '{,}'); };

@@ -95,7 +95,7 @@
     });
     if (!Array.isArray(d.jebakan) || d.jebakan.length < 3 || !d.jebakan.every((x) => Array.isArray(x) && nonEmpty(x[0]) && nonEmpty(x[1]))) E('jebakan minimal 3 pasang [salah, benar]');
     if (!Array.isArray(d.pra) || !Array.isArray(d.lanjut)) E('pra dan lanjut wajib array');
-    KC.M(id, d);
+    KC.lampirMateri(id, d);
   };
 
   // ---------- pembuat soal ----------

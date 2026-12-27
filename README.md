@@ -1,6 +1,7 @@
 # MathKing
 
-Aplikasi latihan matematika (SD sampai kalkulus) dalam satu file HTML.
+Aplikasi latihan matematika (SD sampai kalkulus) dengan dua hasil rakitan:
+satu berkas HTML untuk artifact, dan versi web (PWA) yang memuat materi per jenjang.
 
 ## Cara pakai
     python3 build.py      # rakit src/ menjadi dist/app.html dan dist/index.html
@@ -15,7 +16,12 @@ berkas baru wajib didaftarkan di sana.
 - `tes/perilaku.js`: data rusak, keyboard, sesi kuis/maraton, klik acak
 - `tes/teks.js`: teks semua soal (rumus rusak, angka janggal)
 - `tes/layar.js`: semua layar di lebar 375 px
-- `tes/pwa.js`: manifest, service worker, buka ulang saat offline
+- `tes/pwa.js`: manifest, service worker, font dan materi saat offline
+- `tes/paket.js`: tiap paket jenjang sama dengan versi satu berkas, gagal muat, tombol pasang
+
+## Offline
+Font disimpan lokal (`aset/font/`, lisensi OFL). Materi jenjang tersimpan setelah pernah dibuka;
+aplikasi yang sudah dipasang menyimpan semuanya.
 
 GitHub Actions (`.github/workflows/ci.yml`) menjalankan `npm test` di setiap push.
 

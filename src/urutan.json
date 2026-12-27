@@ -1,6 +1,7 @@
 [
  "src/kepala.html",
  "src/vendor/katex.css",
+ "src/css/font.css",
  "src/css/app.css",
  "src/badan.html",
  "src/vendor/001_katex.js",
@@ -117,5 +118,8 @@
  "src/js/ui/112_fitur.js",
  "src/js/ui/113_belajar.js",
  "src/js/ui/114_ui3.js",
+ "src/js/ui/115_paket.js",
+ "src/js/ui/116_pasang.js",
+ "src/js/ui/117_mulai.js",
  "src/kaki.html"
 ]

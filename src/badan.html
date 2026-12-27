@@ -6,6 +6,7 @@
     <nav class="tabs" id="tabs" aria-label="Tampilan">
       <a href="#latihan" data-view="latihan">Latihan</a><a href="#materi" data-view="materi">Materi</a><a href="#hafalan" data-view="hafalan">🃏 Hafalan</a><a href="#belajar" data-view="belajar">Belajar</a><a href="#statistik" data-view="statistik">Statistik</a>
     </nav>
+    <button id="btnPasang" class="btn sm pasang" type="button" hidden>⤓ Install<span class="pj"> Aplikasi</span></button>
     <button id="btnTheme" class="icon-btn" aria-label="Ganti tema terang atau gelap"><svg viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button>
   </header>
   <div class="shell">
@@ -14,6 +15,7 @@
   </div>
   <footer>Soal dibuat dan dijawab oleh mesin di browsermu. Setiap soal dicek ulang dengan perhitungan numerik sebelum ditampilkan.</footer>
 </div>
+<div id="pasangInfo" class="card pasang-info" role="dialog" aria-label="Cara memasang aplikasi" hidden></div>
 <div id="scrim" class="scrim" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>

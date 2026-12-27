@@ -1,6 +1,6 @@
 /* trik_materi.js: materi 5 bagian dengan 5 contoh berdiagram untuk tiap topik Trik Hitung Cepat. */
 (function () {
-  const KC = globalThis.KC, TF = KC.TF, SD = KC.SD, R = String.raw, M = KC.M;
+  const KC = globalThis.KC, TF = KC.TF, SD = KC.SD, R = String.raw, M = KC.lampirMateri;
   const c = (judul, soal, grafik, cap, langkah, hasil, cek) => ({ judul, soal, grafik: Object.assign(grafik, { caption: cap }), langkah, hasil, cek });
   const eq = (a, b) => Math.abs(a - b) < 1e-9;
 

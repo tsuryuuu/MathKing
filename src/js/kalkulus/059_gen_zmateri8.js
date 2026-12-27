@@ -1,7 +1,7 @@
 /* gen_zmateri8.js */
 /* gen_zmateri8.js: materi lengkap tahap 3b: bab Deret (9 topik). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, near = KC.mnear, simp = KC.msimp;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, near = KC.mnear, simp = KC.msimp;
   // titik (n, a_n) untuk n = n0..n1
   const SEQ = (a, n0, n1) => { const p = []; for (let n = n0; n <= n1; n++) p.push({ x: n, y: a(n) }); return p; };
   // titik jumlah parsial (n, S_n)

@@ -6,7 +6,7 @@ const SEED = Number(process.env.SEED || 30);
   const b = await chromium.launch(); const p = await b.newPage();
   await p.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
   await p.goto('file://' + path.resolve(__dirname, '../dist/index.html'));
-  await p.waitForFunction(() => window.KC && KC.ui && KC.ui.S.cur);
+  await p.waitForFunction(() => window.KC && KC.ui && KC.ui.S.cur); await p.evaluate(() => KC.muatSemua());
   const out = await p.evaluate((SEED) => {
     const hit = {}; let soal = 0;
     const lapor = (jenis, topik, info) => { const k = jenis + ' | ' + topik; const x = (hit[k] = hit[k] || [0, info]); x[0]++; };

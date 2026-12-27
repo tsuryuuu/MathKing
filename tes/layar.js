@@ -6,7 +6,7 @@ const path = require('path');
   await p.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
   const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errs.push(m.text()); });
   await p.goto('file://' + path.resolve(__dirname, '../dist/index.html'));
-  await p.waitForFunction(() => window.KC && KC.ui && KC.ui.S.cur);
+  await p.waitForFunction(() => window.KC && KC.ui && KC.ui.S.cur); await p.evaluate(() => KC.muatSemua());
   const out = await p.evaluate(async () => {
     const U = KC.ui, S = U.S, hit = {};
     const catat = (jenis, di, teks) => { const k = jenis + ' | ' + di; const x = (hit[k] = hit[k] || [0, teks]); x[0]++; };

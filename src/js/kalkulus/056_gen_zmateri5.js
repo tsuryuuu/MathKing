@@ -1,7 +1,7 @@
 /* gen_zmateri5.js */
 /* gen_zmateri5.js: materi lengkap tahap 2b: bab Integral, topik 9-16 (integral tentu dan turunannya). */
 (function () {
-  const KC = globalThis.KC, R = String.raw, M = KC.M, AR = KC.AR, nd = KC.mnd, near = KC.mnear, simp = KC.msimp;
+  const KC = globalThis.KC, R = String.raw, M = KC.lampirMateri, AR = KC.AR, nd = KC.mnd, near = KC.mnear, simp = KC.msimp;
   // fungsi tangga (jumlah Riemann) dan poligon trapesium untuk grafik
   const stepR = (f, a, b, n, mode) => (x) => { if (x < a || x > b) return NaN; const h = (b - a) / n; let i = Math.min(n - 1, Math.floor((x - a) / h + 1e-12)); const xs = mode === 'kiri' ? a + i * h : mode === 'tengah' ? a + (i + 0.5) * h : a + (i + 1) * h; return f(xs); };
   const lin = (f, a, b, n) => (x) => { if (x < a || x > b) return NaN; const h = (b - a) / n; const i = Math.min(n - 1, Math.floor((x - a) / h + 1e-12)), x0 = a + i * h; return f(x0) + ((f(x0 + h) - f(x0)) / h) * (x - x0); };

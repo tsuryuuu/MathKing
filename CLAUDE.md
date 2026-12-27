@@ -30,8 +30,15 @@ Setiap mengubah kode aplikasi, menambah materi, atau memperbaiki bug, sebelum bu
 
 1. Nomor versi cache Service Worker wajib naik (`mathking-v1` → `mathking-v2`, dst.), supaya
    PWA yang sudah terpasang di HP memuat pembaruan tanpa instal ulang.
+   `build.py` menaikkannya otomatis (dicatat di `pwa/versi.json`); ikutkan berkas itu di commit.
 2. `sw.js` dan `manifest.json` harus ikut terkemas ke hasil build (`dist/`), dan kunci
    `localStorage` `kalkulus-tanpa-batas.v1` tidak boleh berubah.
+
+## Struktur versi web
+- `dist/app.html` (artifact) tetap satu berkas; `dist/index.html` memuat materi per jenjang dari `dist/paket/`.
+- Pembagian paket ada di `PAKET` pada `build.py`. Kode yang dipakai lintas jenjang harus di berkas inti,
+  bukan di dalam paket; `tes/paket.js` memeriksa tiap paket berdiri sendiri.
+- Font lokal ada di `aset/font/`; jangan menambah tautan ke server font luar.
 
 ## Gaya kerja
 - Bahasa Indonesia santai; jelaskan rencana 2-3 poin sebelum menulis kode.
