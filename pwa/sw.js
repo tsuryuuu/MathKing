@@ -14,6 +14,19 @@ self.addEventListener('message', (e) => {
   const d = e.data;
   // pengguna menekan "Muat ulang" pada banner versi baru
   if (d && d.tipe === 'aktifkan') { self.skipWaiting(); return; }
+  // tombol "Simpan semua materi offline": unduh satu per satu dan laporkan kemajuannya
+  if (d && d.tipe === 'unduh') {
+    const lapor = e.ports && e.ports[0], semua = INTI.concat(PAKET);
+    e.waitUntil(caches.open(CACHE).then(async (c) => {
+      let n = 0, gagal = 0;
+      for (const u of semua) {
+        try { if (!(await c.match(u))) await c.add(baru(u)); } catch (err) { gagal++; }
+        n++;
+        if (lapor) lapor.postMessage({ n, total: semua.length, gagal });
+      }
+    }));
+    return;
+  }
   if (!d || d.tipe !== 'simpan') return;
   const daftar = d.semua ? PAKET : (Array.isArray(d.daftar) ? d.daftar : []).filter((u) => PAKET.includes(u));
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(daftar.map((u) => c.match(u).then((ada) => ada || c.add(u).catch(() => {}))))));

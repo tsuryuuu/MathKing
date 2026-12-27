@@ -36,6 +36,7 @@
   const PASANG = [['p', 'q'], ['q', 'r'], ['r', 's'], ['a', 'b'], ['m', 'n']];
   const literal = (r, v, lv) => (lv > 1 && r.chance(0.35) ? N(V(v)) : V(v));
   const ARTI = 'B = benar, S = salah';
+  DK.logika = { V, N, AND, OR, IMP, IFF, lbl, nilai, baris }; // dipakai latihan isi tabel (ui/tabel.js)
 
   const KALIMAT = [
     ['hujan turun', 'hujan tidak turun', 'jalanan basah', 'jalanan tidak basah'],

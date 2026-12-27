@@ -23,10 +23,12 @@ berkas baru wajib didaftarkan di sana.
 
 - `tes/diskrit.js`: generator Matematika Diskrit (ratusan seed), jalur baru, tampilan 375 px
 - `tes/fase3.js`: keypad latihan per langkah, coretan setengah layar, jembatan fondasi
+- `tes/fase5.js`: pilih jenjang, simpan offline, slider grafik, tabel kebenaran, peta fondasi
 
 ## Offline
 Font disimpan lokal (`aset/font/`, lisensi OFL). Materi jenjang tersimpan setelah pernah dibuka;
 aplikasi yang sudah dipasang menyimpan semuanya.
+Tombol **Simpan semua materi offline** (menu, bagian Pengaturan) mengunduh semuanya sekaligus.
 
 GitHub Actions (`.github/workflows/ci.yml`) menjalankan `npm test` di setiap push.
 

@@ -128,6 +128,9 @@
  "src/js/ui/119_coret.js",
  "src/js/ui/120_baru.js",
  "src/js/ui/121_jembatan.js",
+ "src/js/ui/126_geser.js",
+ "src/js/ui/127_tabel.js",
+ "src/js/ui/128_jenjang.js",
  "src/js/ui/117_mulai.js",
  "src/kaki.html"
 ]

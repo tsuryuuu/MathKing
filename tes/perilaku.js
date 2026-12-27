@@ -4,7 +4,7 @@ const path = require('path');
 const URL_ = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const KEY = 'kalkulus-tanpa-batas.v1';
 (async () => {
-  const b = await chromium.launch(); let gagal = 0;
+  const b = require('./awal').penggunaLama(await chromium.launch()); let gagal = 0;
   const cek = (nama, ok, info) => { if (!ok) gagal++; console.log((ok ? 'LULUS ' : 'GAGAL ') + nama + (ok || !info ? '' : ' :: ' + info)); };
   const buka = async (simpanan) => {
     const ctx = await b.newContext({ viewport: { width: 375, height: 800 } }); const p = await ctx.newPage();

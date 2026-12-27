@@ -7,6 +7,8 @@
 
   // ---------- grafik ----------
   const cleanLabel = (s) => esc(String(s).replace(/\$/g, '').replace(/\\pi/g, 'π').replace(/\\theta/g, 'θ').replace(/\\left|\\right/g, '').replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, ''));
+  // grafik yang baru digambar, supaya geser.js bisa menambah lapisan di atas skala yang sama
+  U.grafik = new Map(); let nPlot = 0;
   U.plotSVG = function (spec) {
     if (spec && spec.fig) return KC.figSVG(spec);
     const W = 560, H = 330, ml = 42, mr = 14, mt = 14, mb = 28, xmin = spec.xmin, xmax = spec.xmax;
@@ -32,13 +34,15 @@
     const cy = (y) => Math.max(ymin - (ymax - ymin), Math.min(ymax + (ymax - ymin), y));
     const nice = (span, target) => { const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; };
     const fmt = (v) => String(Number(v.toFixed(6))).replace('-', '−');
+    const id = ++nPlot, klip = 'plotclip' + id;
+    U.grafik.set(id, { spec, sx, sy, xmin, xmax, klip }); if (U.grafik.size > 40) U.grafik.delete(U.grafik.keys().next().value);
     let g = '';
     const stx = nice(xmax - xmin, 7), sty = nice(ymax - ymin, 6);
     for (let x = Math.ceil(xmin / stx) * stx; x <= xmax + 1e-9; x += stx) g += '<line class="gr" x1="' + sx(x) + '" x2="' + sx(x) + '" y1="' + mt + '" y2="' + (H - mb) + '"/><text x="' + sx(x) + '" y="' + (H - mb + 15) + '" text-anchor="middle">' + fmt(x) + '</text>';
     for (let y = Math.ceil(ymin / sty) * sty; y <= ymax + 1e-9; y += sty) g += '<line class="gr" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + sy(y) + '" y2="' + sy(y) + '"/><text x="' + (ml - 6) + '" y="' + (sy(y) + 4) + '" text-anchor="end">' + fmt(y) + '</text>';
     const ax = xmin < 0 && xmax > 0 ? sx(0) : ml, ay = ymin < 0 && ymax > 0 ? sy(0) : H - mb;
     g += '<line class="ax" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + ay + '" y2="' + ay + '"/><line class="ax" x1="' + ax + '" x2="' + ax + '" y1="' + mt + '" y2="' + (H - mb) + '"/>';
-    g += '<clipPath id="plotclip"><rect x="' + ml + '" y="' + mt + '" width="' + (W - ml - mr) + '" height="' + (H - mt - mb) + '"/></clipPath><g clip-path="url(#plotclip)">';
+    g += '<clipPath id="' + klip + '"><rect x="' + ml + '" y="' + mt + '" width="' + (W - ml - mr) + '" height="' + (H - mt - mb) + '"/></clipPath><g clip-path="url(#' + klip + ')">';
     if (spec.shade) {
       const sh = spec.shade, n = 200, top = [], bot = [];
       for (let i = 0; i <= n; i++) { const x = sh.a + ((sh.b - sh.a) * i) / n; const yt = sh.f(x), yb = sh.g ? sh.g(x) : 0; top.push([x, yt]); bot.push([x, yb]); }
@@ -61,7 +65,7 @@
     (spec.points || []).forEach((p) => { g += '<circle class="pt" cx="' + sx(p.x) + '" cy="' + sy(p.y) + '" r="4.5"/>' + (p.label ? '<text x="' + (sx(p.x) + 7) + '" y="' + (sy(p.y) - 7) + '">' + cleanLabel(p.label) + '</text>' : ''); });
     const labels = curves.filter((k) => k.c.label);
     labels.forEach((k, i) => { g += '<line class="c' + (k.idx % 3 + 1) + '" x1="' + (ml + 8) + '" x2="' + (ml + 28) + '" y1="' + (mt + 10 + i * 15) + '" y2="' + (mt + 10 + i * 15) + '"/><text x="' + (ml + 34) + '" y="' + (mt + 14 + i * 15) + '">' + cleanLabel(k.c.label) + '</text>'; });
-    return '<svg class="plot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik pembantu pembahasan">' + g + '</svg>';
+    return '<svg class="plot" data-plot="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik pembantu pembahasan">' + g + '</svg>';
   };
 
   // ---------- ringkasan kuis / maraton ----------

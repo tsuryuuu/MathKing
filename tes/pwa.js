@@ -19,7 +19,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const url = 'http://127.0.0.1:' + server.address().port + '/MathKing-/'; // subfolder, seperti GitHub Pages
-  const b = await chromium.launch();
+  const b = require('./awal').penggunaLama(await chromium.launch());
   try {
     let luar = 0;
     const ctx = await b.newContext({ viewport: { width: 375, height: 800 } });

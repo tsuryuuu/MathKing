@@ -10,7 +10,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
 const HP = { viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = require('./awal').penggunaLama(await chromium.launch());
   const galat = [];
   const buka = async (opsi, url = URL_) => {
     const ctx = await b.newContext(opsi); const p = await ctx.newPage(); p.on('pageerror', (e) => galat.push(e.message));

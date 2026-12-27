@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const SEED = Number(process.env.SEED || 30);
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage();
+  const b = require('./awal').penggunaLama(await chromium.launch()); const p = await b.newPage();
   await p.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
   await p.goto('file://' + path.resolve(__dirname, '../dist/index.html'));
   await p.waitForFunction(() => window.KC && KC.ui && KC.ui.S.cur); await p.evaluate(() => KC.muatSemua());

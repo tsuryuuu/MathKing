@@ -6,7 +6,7 @@ let gagal = 0;
 const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULUS ' : 'GAGAL ') + nama + (ok || !info ? '' : ' :: ' + info)); };
 
 (async () => {
-  const b = await chromium.launch(); const galat = [];
+  const b = require('./awal').penggunaLama(await chromium.launch()); const galat = [];
   const buka = async () => {
     const p = await (await b.newContext({ viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true })).newPage();
     p.on('pageerror', (e) => galat.push(e.message));

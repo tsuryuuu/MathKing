@@ -19,7 +19,7 @@ const potret = (nama) => {
 };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = require('./awal').penggunaLama(await chromium.launch());
   const buka = async (berkas, hash = '') => {
     const p = await (await b.newContext({ viewport: { width: 375, height: 800 } })).newPage();
     p.galat = []; p.on('pageerror', (e) => p.galat.push(e.message));

@@ -49,7 +49,7 @@
 
   const prasyarat = (id) => {
     const t = KC.topicById[id]; if (!t) return [];
-    const d = PETA[id] || (t.materi && t.materi.v2 && t.materi.v2.pra) || [];
+    const d = PETA[id] || (t.materi && t.materi.v2 && t.materi.v2.pra) || t.pra || [];
     return d.filter((x) => x !== id && KC.topicById[x]);
   };
 

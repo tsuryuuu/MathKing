@@ -7,5 +7,7 @@ process.stdout.write(JSON.stringify(g.KC.topics.map((t) => {
   const meta = {};
   for (const [k, v] of Object.entries(t)) if (!['index', 'code3', 'materi', 'gen', 'stub'].includes(k) && typeof v !== 'function') meta[k] = v;
   meta.materi = { ringkas: (t.materi && t.materi.ringkas) || t.blurb, rumus: [], salah: [] };
+  // prasyarat ikut daftar awal supaya peta fondasi utuh sebelum paket jenjang dimuat
+  if (t.materi && t.materi.v2 && t.materi.v2.pra) meta.pra = t.materi.v2.pra;
   return meta;
 })).replace(/</g, '\\u003c'));

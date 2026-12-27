@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 375, height: 800 } });
+  const b = require('./awal').penggunaLama(await chromium.launch()); const p = await b.newPage({ viewport: { width: 375, height: 800 } });
   await p.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
   const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errs.push(m.text()); });
   await p.goto('file://' + path.resolve(__dirname, '../dist/index.html'));

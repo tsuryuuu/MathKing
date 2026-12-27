@@ -53,14 +53,58 @@
     ['Integral', 'Kebalikan turunan: menjumlahkan potongan kecil.', 'int-dasar int-tentu int-substitusi'],
   ].map(([judul, kenapa, ids]) => ({ judul, kenapa, ids: ids.split(' ').filter((i) => KC.topicById[i]) }));
   U.rute = RUTE;
+  const RUTE_DK = [
+    ['Bekal dari sekolah', 'Himpunan, aljabar, dan logika kalimat yang dipakai terus di Diskrit.', 'smp7-himpunan smp7-aljabar sma11-logika'],
+    ['Logika', 'Bahasa dasar pembuktian dan syarat di dalam program.', 'dk-proposisi dk-ekuivalen dk-kuantor'],
+    ['Himpunan, relasi, fungsi', 'Cara mengelompokkan data dan menghubungkannya.', 'dk-himpunan dk-relasi dk-fungsi'],
+    ['Bilangan, graf, pohon', 'Dipakai di kriptografi, jaringan, dan struktur data.', 'dk-modulo dk-graf dk-pohon'],
+  ].map(([judul, kenapa, ids]) => ({ judul, kenapa, ids: ids.split(' ').filter((i) => KC.topicById[i]) }));
+  U.ruteDiskrit = RUTE_DK;
+  const PILIH_RUTE = [['kalkulus', 'Menuju Kalkulus'], ['diskrit', 'Diskrit & Logika']];
   function ruteHTML() {
+    const jalur = S.ruteJalur || (S.ruteJalur = S.track === 'diskrit' ? 'diskrit' : 'kalkulus');
+    const RUTE = jalur === 'diskrit' ? RUTE_DK : U.rute;
+    const pilih = '<div class="seg" role="group" aria-label="Rute">' + PILIH_RUTE.map(([v, l]) => '<button data-b="rute" data-v="' + v + '" aria-pressed="' + (v === jalur) + '">' + l + '</button>').join('') + '</div>';
     const kuat = RUTE.map((r) => r.ids.filter((i) => status(i).s === 'kuat').length);
     const kini = RUTE.findIndex((r, i) => kuat[i] < r.ids.length);
     let h = '<p class="cap">Satu materi lulus kalau akurasi 10 jawaban terakhirnya minimal 80% (paling sedikit 5 soal). Semua tahap tetap boleh dibuka.</p>';
     if (kini >= 0) { const id = RUTE[kini].ids.find((i) => status(i).s !== 'kuat'); h += '<div class="card ingat"><span>Lanjutkan tahap ' + (kini + 1) + ': <b>' + esc(KC.topicById[id].title) + '</b></span><button class="btn sm primary" data-act="practice-topic" data-id="' + id + '">Latih sekarang</button></div>'; }
     else h += '<div class="card ingat"><span>🎉 Semua tahap sudah lulus.</span></div>';
-    return h + legenda() + RUTE.map((r, i) => '<div class="card sec' + (i === kini ? ' kini' : '') + '"><h2 class="bj-h">' + (i + 1) + '. ' + esc(r.judul) + ' <span class="cap">' + (kuat[i] === r.ids.length ? '✓ lulus' : kuat[i] + '/' + r.ids.length) + '</span></h2><p class="cap">' + esc(r.kenapa) + '</p><div class="pt-grid">' + r.ids.map(ubin).join('') + '</div></div>').join('');
+    return pilih + h + legenda() + RUTE.map((r, i) => '<div class="card sec' + (i === kini ? ' kini' : '') + '"><h2 class="bj-h">' + (i + 1) + '. ' + esc(r.judul) + ' <span class="cap">' + (kuat[i] === r.ids.length ? '✓ lulus' : kuat[i] + '/' + r.ids.length) + '</span></h2><p class="cap">' + esc(r.kenapa) + '</p><div class="pt-grid">' + r.ids.map(ubin).join('') + '</div></div>').join('');
   }
+
+  // ---------- peta fondasi: rantai prasyarat sampai tingkat SD ----------
+  const JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA', kalkulus: 'Universitas', diskrit: 'Diskrit', olim: 'Olimpiade', trik: 'Trik' };
+  const pra = (id) => U.jembatan.prasyarat(id);
+  // kedalaman = jalur prasyarat terpanjang dari tujuan, jadi fondasi selalu berada di atas pemakainya
+  function rantai(tujuan) {
+    const dalam = {}, jalur = new Set();
+    (function telusuri(id, d) {
+      if (d <= (dalam[id] === undefined ? -1 : dalam[id]) || d > 12 || jalur.has(id)) return;
+      dalam[id] = d; jalur.add(id); pra(id).forEach((x) => telusuri(x, d + 1)); jalur.delete(id);
+    })(tujuan, 0);
+    const lapis = [];
+    Object.keys(dalam).forEach((id) => { (lapis[dalam[id]] = lapis[dalam[id]] || []).push(id); });
+    return lapis.filter(Boolean).reverse(); // paling dasar dulu
+  }
+  U.rantaiFondasi = rantai;
+  function fondasiHTML() {
+    const punya = KC.topics.filter((t) => pra(t.id).length);
+    const bisa = (id) => !!id && punya.some((t) => t.id === id);
+    if (!bisa(S.fondasi)) S.fondasi = [S.scope.type === 'topic' ? S.scope.id : '', S.track === 'diskrit' ? 'dk-proposisi' : 'tur-pangkat'].find(bisa) || (punya[0] || {}).id;
+    if (!S.fondasi) return '<p class="cap">Belum ada peta prasyarat.</p>';
+    const opsi = JALUR.map(([v, l]) => { const ts = punya.filter((t) => KC.groupById[t.group] && KC.groupById[t.group].track === v); return ts.length ? '<optgroup label="' + l + '">' + ts.map((t) => '<option value="' + t.id + '"' + (t.id === S.fondasi ? ' selected' : '') + '>' + esc(t.title) + '</option>').join('') + '</optgroup>' : ''; }).join('');
+    const lapis = rantai(S.fondasi), semua = [].concat(...lapis), dasar = semua.filter((id) => id !== S.fondasi);
+    const kuat = dasar.filter((i) => status(i).s === 'kuat').length, lemah = dasar.filter((i) => status(i).s === 'lemah');
+    const mulai = lemah[0] || semua.find((i) => status(i).s !== 'kuat');
+    const pakai = (id) => semua.filter((x) => pra(x).includes(id)).map((x) => KC.topicById[x].title);
+    const simpul = (id) => { const p = pakai(id); return '<div class="pf-simpul">' + ubin(id) + '<small><b>' + (JENJANG[KC.paketTopik(KC.topicById[id])] || '') + '</b>' + (p.length ? ' · fondasi untuk ' + esc(p.slice(0, 2).join(', ')) + (p.length > 2 ? ' +' + (p.length - 2) : '') : '') + '</small></div>'; };
+    return '<label class="cap" for="pfTujuan">Materi tujuan</label><select id="pfTujuan" class="pf-pilih">' + opsi + '</select>' +
+      '<p><b>' + kuat + ' dari ' + dasar.length + ' fondasi sudah kuat</b> · ' + lemah.length + ' masih lemah. Baca dari atas (paling dasar) ke bawah.</p>' +
+      (mulai ? '<div class="card ingat"><span>Mulai dari: <b>' + esc(KC.topicById[mulai].title) + '</b>' + (lemah.includes(mulai) ? ' (masih lemah)' : '') + '</span><button class="btn sm primary" data-act="practice-topic" data-id="' + mulai + '">Latih sekarang</button></div>' : '<div class="card ingat"><span>🎉 Seluruh rantai sudah kuat.</span></div>') +
+      legenda() + '<ol class="pf">' + lapis.map((ids, i) => '<li class="card sec"><h2 class="bj-h">' + (i === lapis.length - 1 ? 'Tujuan' : 'Langkah ' + (i + 1)) + '</h2><div class="pt-grid">' + ids.map(simpul).join('') + '</div></li>').join('') + '</ol>';
+  }
+  document.addEventListener('change', (e) => { if (e.target.id === 'pfTujuan') { S.fondasi = e.target.value; U.render(); const el = $('#pfTujuan'); if (el) el.focus(); } });
 
   // ---------- peta progres ----------
   const JALUR = [['sekolah', 'Sekolah'], ['univ', 'Universitas'], ['diskrit', 'Diskrit'], ['olim', 'Olimpiade'], ['trik', 'Trik Hitung']];
@@ -116,8 +160,8 @@
 
   U.viewBelajar = function () {
     const sub = S.belajar || (S.belajar = 'rute');
-    const tabs = [['rute', '🧭 Rute'], ['peta', '🗺️ Peta Progres'], ['salah', '📕 Buku Salah (' + daftar().length + ')']];
-    $('#view').innerHTML = '<h1 class="hf-title">Belajar</h1><div class="seg" role="group" aria-label="Bagian">' + tabs.map(([v, l]) => '<button data-b="sub" data-v="' + v + '" aria-pressed="' + (v === sub) + '">' + l + '</button>').join('') + '</div><div class="bj">' + (sub === 'rute' ? ruteHTML() : sub === 'peta' ? petaHTML() : salahHTML()) + '</div>';
+    const tabs = [['rute', '🧭 Rute'], ['fondasi', '🧱 Fondasi'], ['peta', '🗺️ Peta Progres'], ['salah', '📕 Buku Salah (' + daftar().length + ')']];
+    $('#view').innerHTML = '<h1 class="hf-title">Belajar</h1><div class="seg" role="group" aria-label="Bagian">' + tabs.map(([v, l]) => '<button data-b="sub" data-v="' + v + '" aria-pressed="' + (v === sub) + '">' + l + '</button>').join('') + '</div><div class="bj">' + (sub === 'rute' ? ruteHTML() : sub === 'fondasi' ? fondasiHTML() : sub === 'peta' ? petaHTML() : salahHTML()) + '</div>';
   };
 
   // memilih hal lain mengakhiri mode mengulang (fase capture: jalan sebelum pengendali utama)
@@ -129,6 +173,7 @@
     const t = e.target.closest('[data-b]'); if (!t) return;
     const a = t.dataset.b, v = t.dataset.v;
     if (a === 'sub') { S.belajar = v; U.render(); }
+    else if (a === 'rute') { S.ruteJalur = v; U.render(); }
     else if (a === 'jalur') { S.petaJalur = v; U.render(); }
     else if (a === 'hapus') { delete salah()[v]; U.save(); U.render(); }
     else if (a === 'latihan') keLatihan();

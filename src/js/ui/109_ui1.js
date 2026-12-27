@@ -25,7 +25,8 @@
   // ---------- penyimpanan lokal (hanya di perangkat ini) ----------
   const KEY = 'kalkulus-tanpa-batas.v1';
   const store = { topics: {}, total: { n: 0, c: 0 }, best: { streak: 0, marathon: 0 }, days: {}, prefs: {} };
-  try { const raw = localStorage.getItem(KEY); if (raw) Object.assign(store, JSON.parse(raw)); } catch (e) { /* tanpa penyimpanan: tetap jalan */ }
+  // pengguna baru = penyimpanan bisa dibaca tetapi masih kosong
+  try { const raw = localStorage.getItem(KEY); U.penggunaBaru = raw === null; if (raw) Object.assign(store, JSON.parse(raw)); } catch (e) { /* tanpa penyimpanan: tetap jalan */ }
   // data simpanan yang bentuknya rusak dibuang per bagian, supaya aplikasi tetap bisa dibuka
   (function sehatkan() {
     const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v), angka = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
@@ -48,7 +49,7 @@
   if (['mc', 'flash', 'typed'].includes(P.format)) S.format = P.format;
   if (['sekolah', 'olim', 'univ', 'diskrit'].includes(P.track)) S.track = P.track;
   if (P.scope && (P.scope.type === 'all' || (P.scope.type === 'level' && KC.schoolLevels.some((l) => l.id === P.scope.id)) || (P.scope.type === 'group' && KC.groups.some((g) => g.id === P.scope.id)) || (P.scope.type === 'topic' && KC.topicById[P.scope.id]))) S.scope = P.scope;
-  U.savePrefs = () => { store.prefs = { mode: S.mode, level: S.level, format: S.format, scope: S.scope, track: S.track, theme: store.prefs.theme, kbHP: store.prefs.kbHP }; U.save(); };
+  U.savePrefs = () => { store.prefs = { mode: S.mode, level: S.level, format: S.format, scope: S.scope, track: S.track, theme: store.prefs.theme, kbHP: store.prefs.kbHP, jenjang: store.prefs.jenjang, offline: store.prefs.offline }; U.save(); };
 
   U.toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(U._tt); U._tt = setTimeout(() => { t.hidden = true; }, 2200); };
 

@@ -43,9 +43,9 @@ Setiap mengubah kode aplikasi, menambah materi, atau memperbaiki bug, sebelum bu
 ## Roadmap / Next Update
 ### FASE 5 (Pemolesan Akhir)
 Dikerjakan serentak setelah semua jalur materi lengkap.
-- [ ] Pilih jenjang saat pertama buka (supaya anak SD tidak ikut mengunduh paket kalkulus).
-- [ ] Tombol simpan semua materi offline dengan progress bar.
-- [ ] Peta fondasi visual di tab Belajar (prasyarat tiap materi sampai tingkat SD).
+- [x] Pilih jenjang saat pertama buka (supaya anak SD tidak ikut mengunduh paket kalkulus).
+- [x] Tombol simpan semua materi offline dengan progress bar.
+- [x] Peta fondasi visual di tab Belajar (prasyarat tiap materi sampai tingkat SD).
 
 ## Gaya kerja
 - Bahasa Indonesia santai; jelaskan rencana 2-3 poin sebelum menulis kode.
