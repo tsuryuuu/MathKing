@@ -4,7 +4,7 @@
   const KC = globalThis.KC, U = KC.ui, { $, $$, S, store } = U;
   const ALAMAT = KC.PAKET || {}, janji = {};
   const selesai = (KC.paketSelesai = KC.paketSelesai || {});
-  const paketTopik = (t) => (t.group === 'trik' ? 'trik' : t.track === 'olim' ? 'olim' : t.track === 'sekolah' ? (t.cls <= 6 ? 'sd' : t.cls <= 9 ? 'smp' : 'sma') : 'kalkulus');
+  const paketTopik = (t) => (t.group === 'trik' ? 'trik' : t.track === 'diskrit' ? 'diskrit' : t.track === 'olim' ? 'olim' : t.track === 'sekolah' ? (t.cls <= 6 ? 'sd' : t.cls <= 9 ? 'smp' : 'sma') : 'kalkulus');
   KC.paketTopik = paketTopik;
   const belum = (topik) => [...new Set(topik.filter(Boolean).map(paketTopik))].filter((n) => ALAMAT[n] && !selesai[n]);
 

@@ -46,7 +46,7 @@
   if (['latihan', 'kuis', 'maraton'].includes(P.mode)) S.mode = P.mode;
   if (['auto', 1, 2, 3].includes(P.level)) S.level = P.level;
   if (['mc', 'flash', 'typed'].includes(P.format)) S.format = P.format;
-  if (['sekolah', 'olim', 'univ'].includes(P.track)) S.track = P.track;
+  if (['sekolah', 'olim', 'univ', 'diskrit'].includes(P.track)) S.track = P.track;
   if (P.scope && (P.scope.type === 'all' || (P.scope.type === 'level' && KC.schoolLevels.some((l) => l.id === P.scope.id)) || (P.scope.type === 'group' && KC.groups.some((g) => g.id === P.scope.id)) || (P.scope.type === 'topic' && KC.topicById[P.scope.id]))) S.scope = P.scope;
   U.savePrefs = () => { store.prefs = { mode: S.mode, level: S.level, format: S.format, scope: S.scope, track: S.track, theme: store.prefs.theme, kbHP: store.prefs.kbHP }; U.save(); };
 
@@ -87,7 +87,7 @@
     if (sc.type === 'topic') return KC.topicById[sc.id].title;
     if (sc.type === 'group') return 'Campuran: ' + KC.groups.find((g) => g.id === sc.id).title;
     if (sc.type === 'level') return 'Campuran: ' + KC.schoolLevels.find((l) => l.id === sc.id).title;
-    return S.track === 'sekolah' ? 'Semua materi sekolah (campuran)' : S.track === 'olim' ? 'Semua materi olimpiade (campuran)' : 'Semua materi (campuran)';
+    return S.track === 'sekolah' ? 'Semua materi sekolah (campuran)' : S.track === 'olim' ? 'Semua materi olimpiade (campuran)' : S.track === 'diskrit' ? 'Semua materi diskrit (campuran)' : 'Semua materi (campuran)';
   };
 
   // ---------- menu materi ----------
@@ -109,6 +109,10 @@
       if (tid === 'olim') {
         const total = KC.topics.filter((t) => trackOf(t) === 'olim').length;
         if (!q) part += '<button class="scope all" data-act="scope" data-type="all"' + (sc.type === 'all' && S.track === 'olim' ? ' aria-current="true"' : '') + '><span>Semua materi olimpiade (campuran)</span><span class="acc">' + total + '</span></button>';
+        for (const g of gs) { const ts = KC.topics.filter((t) => t.group === g.id && match(t)); if (ts.length) part += grpHTML(g, ts); }
+      } else if (tid === 'diskrit') {
+        const total = KC.topics.filter((t) => trackOf(t) === 'diskrit').length;
+        if (!q) part += '<button class="scope all" data-act="scope" data-type="all"' + (sc.type === 'all' && S.track === 'diskrit' ? ' aria-current="true"' : '') + '><span>Semua materi diskrit (campuran)</span><span class="acc">' + total + '</span></button>';
         for (const g of gs) { const ts = KC.topics.filter((t) => t.group === g.id && match(t)); if (ts.length) part += grpHTML(g, ts); }
       } else if (tid === 'univ') {
         const total = KC.topics.filter((t) => trackOf(t) === 'univ').length;
@@ -139,7 +143,7 @@
     if (sc.type !== 'topic') {
       const groups = sc.type === 'group' ? KC.groups.filter((g) => g.id === sc.id) : sc.type === 'level' ? KC.groups.filter((g) => g.level === sc.id) : KC.groups.filter((g) => g.track === 'trik' || g.track === S.track);
       groups.sort((a, b) => (b.id === 'trik') - (a.id === 'trik'));
-      root.innerHTML = '<div class="card"><h1 style="font-size:22px;margin-bottom:4px">' + (S.track === 'sekolah' ? 'Materi matematika sekolah' : S.track === 'olim' ? 'Pengayaan &amp; Olimpiade Matematika' : 'Materi kalkulus') + '</h1><p class="cap" style="margin:0 0 12px">Pilih topik untuk membaca ringkasan konsep, rumus, dan kesalahan yang sering terjadi.</p>' +
+      root.innerHTML = '<div class="card"><h1 style="font-size:22px;margin-bottom:4px">' + (S.track === 'sekolah' ? 'Materi matematika sekolah' : S.track === 'olim' ? 'Pengayaan &amp; Olimpiade Matematika' : S.track === 'diskrit' ? 'Matematika Diskrit &amp; Logika' : 'Materi kalkulus') + '</h1><p class="cap" style="margin:0 0 12px">Pilih topik untuk membaca ringkasan konsep, rumus, dan kesalahan yang sering terjadi.</p>' +
         groups.map((g) => '<h3 style="margin:16px 0 8px;font-size:14px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em">' + esc(g.title) + '</h3><div class="grid">' +
           KC.topics.filter((t) => t.group === g.id).map((t) => '<button class="tile" data-act="open-topic" data-id="' + t.id + '"><b>' + esc(t.title) + '</b>' + (t.prereq ? '<i class="pre-badge">★ Prasyarat Kalkulus</i>' : '') + '<span>' + rich(t.blurb) + '</span></button>').join('') + '</div>').join('') + '</div>';
       return;

@@ -18,6 +18,7 @@ PAKET = {
     'sma': [*range(91, 97), 98],
     'olim': range(99, 104),
     'trik': range(107, 109),
+    'diskrit': range(123, 126),
 }
 
 def baca(p):
@@ -30,7 +31,7 @@ def tulis(p, teks):
         f.write(teks)
 
 def paket_berkas(p):
-    m = re.match(r'src/js/(?:kalkulus|sekolah|trik)/(\d+)_', p)
+    m = re.match(r'src/js/(?:kalkulus|sekolah|trik|diskrit)/(\d+)_', p)
     return next((nama for nama, no in PAKET.items() if m and int(m.group(1)) in no), None)
 
 def font_data(m):
@@ -51,7 +52,7 @@ app = POLA_FONT.sub(font_data, ''.join(baca(p) for p in urutan))
 tulis('dist/app.html', app)
 
 # ---- versi web ----
-evaluasi = [p for p in urutan if re.match(r'src/js/(inti|kalkulus|sekolah|trik)/', p)]
+evaluasi = [p for p in urutan if re.match(r'src/js/(inti|kalkulus|sekolah|trik|diskrit)/', p)]
 katalog = subprocess.run(['node', str(AKAR / 'alat/katalog.js'), *evaluasi], check=True, capture_output=True, text=True, encoding='utf-8').stdout
 
 alamat, isi_paket = {}, {}

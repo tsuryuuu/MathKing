@@ -550,6 +550,7 @@
     if (g.track === 'sekolah') a = [g.level.toUpperCase(), 'Kelas ' + g.id.replace(/^\D+/, '')];
     else if (g.track === 'olim') a = ['Olimpiade', g.title.replace(/^.*·\s*/, '')];
     else if (g.track === 'trik') a = ['Trik Hitung'];
+    else if (g.track === 'diskrit') a = ['Matematika Diskrit', g.title.replace(/^.*·\s*/, '')];
     else a = ['Universitas', g.title];
     a.push(t.title);
     return '<nav class="jejak" aria-label="Materi yang dikerjakan">' + a.map((s, i) => (i === a.length - 1 ? '<b>' : '<span>') + U.esc(s) + (i === a.length - 1 ? '</b>' : '</span>')).join('<i aria-hidden="true">›</i>') + '</nav>';

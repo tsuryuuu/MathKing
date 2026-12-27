@@ -63,7 +63,7 @@
   }
 
   // ---------- peta progres ----------
-  const JALUR = [['sekolah', 'Sekolah'], ['univ', 'Universitas'], ['olim', 'Olimpiade'], ['trik', 'Trik Hitung']];
+  const JALUR = [['sekolah', 'Sekolah'], ['univ', 'Universitas'], ['diskrit', 'Diskrit'], ['olim', 'Olimpiade'], ['trik', 'Trik Hitung']];
   function petaHTML() {
     const pilih = S.petaJalur || (S.petaJalur = S.track);
     const grup = KC.groups.filter((g) => g.track === pilih);

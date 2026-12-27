@@ -187,9 +187,9 @@
     for (const t of topics) {
       const v = t.materi && t.materi.v2; if (!v) continue;
       v.rumus.forEach((r, i) => {
-        const id = 'r_' + t.id + '_' + i, k = KHUSUS[id], q = k ? [] : soalRumus(r[0]), clue = k || (!k && NAMA[id]) || /[$=]/.test(r[1]) ? '' : r[1], m = !k && NAMA[id], c = k || m ? null : pickContoh(r[0], v.contoh);
+        const id = 'r_' + t.id + '_' + i, k = KHUSUS[id], q = k || r[2] ? [] : soalRumus(r[0]), clue = k || r[2] || (!k && NAMA[id]) || /[$=]/.test(r[1]) ? '' : r[1], m = !k && NAMA[id], c = k || m ? null : pickContoh(r[0], v.contoh);
         out.push({ id, cat: t.title, topik: t.id, rumus: true, tanya: k ? k.tanya : '',
-          front: k ? '**' + k.nama + '**' : m ? '**' + m[0] + '**' : '**Rumus ' + esc(t.title) + '** (' + (i + 1) + ' dari ' + v.rumus.length + ')',
+          front: k ? '**' + k.nama + '**' : m ? '**' + m[0] + '**' : r[2] ? '**' + r[2] + '**' : '**Rumus ' + esc(t.title) + '** (' + (i + 1) + ' dari ' + v.rumus.length + ')',
           q, clue: q.length ? '' : clue, back: r[0], trik: r[1],
           ex: k ? k.ex : m ? { soal: m[1], langkah: m[2], hasil: m[3], pas: true } : { soal: c.soal, langkah: c.langkah.slice(-3).map((l) => l[0]), hasil: c.hasil } });
       });
@@ -249,7 +249,7 @@
     const ada = (s) => kata.every((k) => s.toLowerCase().includes(k));
     for (const g of KC.groups) for (const t of KC.topics.filter((x) => x.group === g.id)) {
       const v = t.materi && t.materi.v2; if (!v) continue;
-      const nama = v.rumus.map((r, i) => { const id = 'r_' + t.id + '_' + i; return (KHUSUS[id] && KHUSUS[id].nama) || (NAMA[id] && NAMA[id][0]) || ''; }).filter(Boolean);
+      const nama = v.rumus.map((r, i) => { const id = 'r_' + t.id + '_' + i; return (KHUSUS[id] && KHUSUS[id].nama) || (NAMA[id] && NAMA[id][0]) || r[2] || ''; }).filter(Boolean);
       const judul = ada(t.title);
       if (judul || ada([t.title, g.title, t.blurb].concat(nama).join(' '))) out.push({ t, g, judul, rumus: judul ? '' : nama.find(ada) || '' });
     }

@@ -204,7 +204,7 @@ footer{margin-top:28px;font-size:12.5px;color:var(--ink2);text-align:center}
 .btn.sm{padding:5px 10px;font-size:13px;text-align:left}
 @media(max-width:640px){.mat .pit,.mat .path{grid-template-columns:1fr}}
 /* ===== Jalur kurikulum, lencana, gambar sekolah (v33) ===== */
-.trk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:10px;background:var(--surface2);border-radius:11px}
+.trk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:10px;background:var(--surface2);border-radius:11px}
 .trk button{border:0;background:transparent;border-radius:8px;padding:8px 3px;min-width:0;overflow-wrap:anywhere;font:600 12px/1.25 var(--head);color:var(--ink2);text-align:center}
 .trk button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
 .trk button small{display:block;font:500 11px var(--font);opacity:.85;margin-top:1px}

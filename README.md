@@ -21,6 +21,7 @@ berkas baru wajib didaftarkan di sana.
 
 - `tes/fase2.js`: keypad matematika, kertas coretan, banner versi baru
 
+- `tes/diskrit.js`: generator Matematika Diskrit (ratusan seed), jalur baru, tampilan 375 px
 - `tes/fase3.js`: keypad latihan per langkah, coretan setengah layar, jembatan fondasi
 
 ## Offline
