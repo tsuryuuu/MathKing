@@ -7,21 +7,34 @@ const PAKET = __PAKET__; // materi per jenjang, disimpan saat dipakai (atau semu
 // cache: 'reload' supaya versi baru tidak terisi salinan lama dari cache HTTP
 const baru = (u) => new Request(u, { cache: 'reload' });
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI.map(baru))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI.map(baru))));
 });
 
 self.addEventListener('message', (e) => {
   const d = e.data;
+  // pengguna menekan "Muat ulang" pada banner versi baru
+  if (d && d.tipe === 'aktifkan') { self.skipWaiting(); return; }
   if (!d || d.tipe !== 'simpan') return;
   const daftar = d.semua ? PAKET : (Array.isArray(d.daftar) ? d.daftar : []).filter((u) => PAKET.includes(u));
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(daftar.map((u) => c.match(u).then((ada) => ada || c.add(u).catch(() => {}))))));
 });
 
+// paket materi yang tidak berubah dipindahkan ke cache baru, supaya offline tidak hilang setelah pembaruan
+const pindahkan = async (lama) => {
+  const c = await caches.open(CACHE);
+  for (const u of PAKET) {
+    if (await c.match(u)) continue;
+    for (const k of lama) { const r = await (await caches.open(k)).match(u); if (r) { await c.put(u, r); break; } }
+  }
+};
 // hanya cache milik MathKing yang dibersihkan: alamat github.io dipakai bersama proyek lain
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys()
-    .then((ks) => Promise.all(ks.filter((k) => k.startsWith(AWALAN) && k !== CACHE).map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async (ks) => {
+    const lama = ks.filter((k) => k.startsWith(AWALAN) && k !== CACHE);
+    try { await pindahkan(lama); } catch (err) { /* kuota penuh: paket diunduh lagi nanti */ }
+    await Promise.all(lama.map((k) => caches.delete(k)));
+    await self.clients.claim();
+  }));
 });
 
 const simpan = async (req, res) => {

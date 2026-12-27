@@ -88,10 +88,11 @@
     }
     return h + '</div>';
   }
+  const CORET = '<button type="button" class="btn sm coret-btn" data-act="coret" aria-haspopup="dialog">✏️ Coretan</button>';
   // ---------- mode flashcard soal ----------
   function flashHTML(p) {
     const good = p.options.find((o) => o.ok), s = S.session;
-    let h = '<article class="card prob">' + U.jejak(p.topic) + '<div class="meta"><span class="chip lv' + p.level + '">' + LV[p.level] + '</span><button class="code" data-act="copycode" title="Salin kode soal untuk dibagikan">' + p.code + '</button></div>';
+    let h = '<article class="card prob">' + U.jejak(p.topic) + '<div class="meta"><span class="chip lv' + p.level + '">' + LV[p.level] + '</span><button class="code" data-act="copycode" title="Salin kode soal untuk dibagikan">' + p.code + '</button>' + CORET + '</div>';
     h += '<div class="stem">' + rich(p.stem) + '</div>';
     if (U.needsList(p.stem)) h += '<p class="cap">Soal ini membandingkan beberapa hal, jadi daftarnya tetap ditampilkan:</p><ul class="flash-list">' + p.options.map((o) => '<li>' + optInline(o) + '</li>').join('') + '</ul>';
     if (!S.revealed) h += '<label class="cap" for="idea">Jelaskan dulu idemu (boleh dilewati): rumus apa yang dipakai, dan kenapa?</label><textarea id="idea" class="idea" rows="3">' + esc(S.idea || '') + '</textarea>';
@@ -112,11 +113,11 @@
   function problemHTML(p) {
     if (S.format === 'flash' && !S.checked) return flashHTML(p);
     const typed = usingTyped(p), done = !!S.checked;
-    let h = '<article class="card prob">' + U.jejak(p.topic) + '<div class="meta"><span class="chip lv' + p.level + '">' + LV[p.level] + '</span><button class="code" data-act="copycode" title="Salin kode soal untuk dibagikan">' + p.code + '</button></div>';
+    let h = '<article class="card prob">' + U.jejak(p.topic) + '<div class="meta"><span class="chip lv' + p.level + '">' + LV[p.level] + '</span><button class="code" data-act="copycode" title="Salin kode soal untuk dibagikan">' + p.code + '</button>' + CORET + '</div>';
     h += '<div class="stem">' + rich(p.stem) + '</div>';
     if (S.format === 'typed' && !p.typed) h += '<p class="cap">Soal ini hanya tersedia dalam pilihan ganda.</p>';
     if (typed) {
-      h += '<div class="typed">' + (done ? '' : keysHTML(p)) + '<input id="ans" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + placeholderFor(p) + '" value="' + esc(S.typed) + '"' + (done ? ' disabled' : '') + ' aria-label="Jawabanmu"><div id="prev" class="prev empty">Pratinjau jawabanmu muncul di sini</div></div>';
+      h += '<div class="typed">' + (done || (U.keypad && U.keypad.aktif(p)) ? '' : keysHTML(p)) + '<input id="ans" type="text" inputmode="' + (U.keypad && U.keypad.aktif(p) ? 'none' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + placeholderFor(p) + '" value="' + esc(S.typed) + '"' + (done ? ' disabled' : '') + ' aria-label="Jawabanmu"><div id="prev" class="prev empty">Pratinjau jawabanmu muncul di sini</div>' + (done || !U.keypad ? '' : U.keypad.html(p)) + '</div>';
     } else h += '<div class="opts" role="radiogroup" aria-label="Pilihan jawaban">' + p.options.map(optHTML).join('') + '</div>';
     return h + '<div id="hints" class="hints">' + U.hintsHTML(p) + '</div>' + actionsHTML(p) + U.latih(p) + '</article>';
   }

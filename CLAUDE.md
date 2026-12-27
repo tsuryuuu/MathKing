@@ -40,6 +40,11 @@ Setiap mengubah kode aplikasi, menambah materi, atau memperbaiki bug, sebelum bu
   bukan di dalam paket; `tes/paket.js` memeriksa tiap paket berdiri sendiri.
 - Font lokal ada di `aset/font/`; jangan menambah tautan ke server font luar.
 
+## Roadmap / Next Update
+Untuk fase pemolesan akhir:
+- [ ] Pilih jenjang saat pertama buka (supaya anak SD tidak ikut mengunduh paket kalkulus).
+- [ ] Tombol simpan semua materi offline dengan progress bar.
+
 ## Gaya kerja
 - Bahasa Indonesia santai; jelaskan rencana 2-3 poin sebelum menulis kode.
 - Fitur lama harus tetap jalan; antisipasi input kosong, data rusak, dan jaringan putus.

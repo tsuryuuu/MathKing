@@ -19,6 +19,8 @@ berkas baru wajib didaftarkan di sana.
 - `tes/pwa.js`: manifest, service worker, font dan materi saat offline
 - `tes/paket.js`: tiap paket jenjang sama dengan versi satu berkas, gagal muat, tombol pasang
 
+- `tes/fase2.js`: keypad matematika, kertas coretan, banner versi baru
+
 ## Offline
 Font disimpan lokal (`aset/font/`, lisensi OFL). Materi jenjang tersimpan setelah pernah dibuka;
 aplikasi yang sudah dipasang menyimpan semuanya.

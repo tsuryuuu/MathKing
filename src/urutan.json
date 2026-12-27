@@ -120,6 +120,9 @@
  "src/js/ui/114_ui3.js",
  "src/js/ui/115_paket.js",
  "src/js/ui/116_pasang.js",
+ "src/js/ui/118_keypad.js",
+ "src/js/ui/119_coret.js",
+ "src/js/ui/120_baru.js",
  "src/js/ui/117_mulai.js",
  "src/kaki.html"
 ]
