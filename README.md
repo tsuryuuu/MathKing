@@ -21,6 +21,8 @@ berkas baru wajib didaftarkan di sana.
 
 - `tes/fase2.js`: keypad matematika, kertas coretan, banner versi baru
 
+- `tes/fase3.js`: keypad latihan per langkah, coretan setengah layar, jembatan fondasi
+
 ## Offline
 Font disimpan lokal (`aset/font/`, lisensi OFL). Materi jenjang tersimpan setelah pernah dibuka;
 aplikasi yang sudah dipasang menyimpan semuanya.

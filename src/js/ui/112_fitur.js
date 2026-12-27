@@ -479,7 +479,7 @@
         h += '<li class="' + (st.lihat[i] ? 'lihat' : 'ok') + '">' + hasil + '<span class="lt-tg">' + (st.lihat[i] ? 'Dibukakan' : 'Benar') + '</span></li>';
         continue;
       }
-      h += '<li class="kini">' + U.rich(b.soal) + '<div class="lt-isi"><input class="lt-in" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Isi kotak kosong pada baris ini" placeholder="isi di sini" value="' + U.esc(st.ketik) + '"><button type="button" class="btn lt-cek">Cek</button><button type="button" class="btn ghost lt-buka">Lihat jawabannya</button></div><p class="lt-pesan" role="status">' + U.esc(st.pesan) + '</p>' + (st.salah >= 2 && b.asli ? U.paham(b.asli, '') : '') + '</li>';
+      h += '<li class="kini">' + U.rich(b.soal) + '<div class="lt-isi"><input class="lt-in" type="text" inputmode="' + (U.keypad && U.keypad.pakaiMini() ? 'none' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Isi kotak kosong pada baris ini" placeholder="isi di sini" value="' + U.esc(st.ketik) + '"><button type="button" class="btn lt-cek">Cek</button><button type="button" class="btn ghost lt-buka">Lihat jawabannya</button></div>' + (U.keypad ? U.keypad.mini() : '') + '<p class="lt-pesan" role="status">' + U.esc(st.pesan) + '</p>' + (st.salah >= 2 && b.asli ? U.paham(b.asli, '') : '') + '</li>';
     }
     h += '</ol>';
     const lubang = baris.filter((b) => b.v !== undefined).length;

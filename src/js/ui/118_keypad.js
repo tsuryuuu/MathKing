@@ -33,11 +33,22 @@
     return '<div class="kp" role="group" aria-label="Papan ketik matematika"><div class="kp-grid">' + (t.sd ? ANGKA_SD : LENGKAP).map(tombol).join('') + '</div>' +
       '<div class="kp-kaki">' + lain.map(tombol).join('') + '<button type="button" class="kp-t" data-kp="bersih">Bersihkan</button>' + ganti + '</div></div>';
   }
-  U.keypad = { aktif, html };
+  // kotak "isi sendiri" pada latihan per langkah: jawabannya selalu angka
+  const MINI = [['7'], ['8'], ['9'], ['⌫', 'hapus'], ['4'], ['5'], ['6'], ['−'], ['1'], ['2'], ['3'], ['/'], ['0'], [','], ['.']];
+  const pakaiMini = () => sentuh.matches && !store.prefs.kbHP;
+  function mini() {
+    if (!sentuh.matches) return '';
+    const ganti = '<button type="button" class="btn sm ghost kp-ganti">' + (store.prefs.kbHP ? '⌨ Pakai keypad matematika' : '⌨ Keyboard HP') + '</button>';
+    if (!pakaiMini()) return '<div class="kp-kaki">' + ganti + '</div>';
+    return '<div class="kp kp-mini" role="group" aria-label="Papan ketik angka"><div class="kp-grid">' +
+      MINI.map(([label, ins]) => '<button type="button" class="kp-t' + (ins === 'hapus' ? ' kp-hapus' : ' kp-angka') + '" data-kp="' + (ins || label) + '"' + (ins === 'hapus' ? ' aria-label="Hapus"' : '') + '>' + label + '</button>').join('') +
+      '</div><div class="kp-kaki">' + ganti + '</div></div>';
+  }
+  U.keypad = { aktif, html, mini, pakaiMini };
 
   const UTUH = /(sin\(|cos\(|tan\(|abs\(|ln\(|√\(|divergen|inf|pi| \+ C)$/;
-  function tekan(k) {
-    const el = $('#ans'); if (!el || el.disabled) return;
+  function tekan(k, el) {
+    if (!el || el.disabled) return;
     let a = el.selectionStart == null ? el.value.length : el.selectionStart;
     const z = el.selectionEnd == null ? a : el.selectionEnd;
     let sisip = k;
@@ -48,14 +59,16 @@
       el.value = el.value.slice(0, a) + sisip + el.value.slice(z);
     }
     el.focus(); el.setSelectionRange(a + sisip.length, a + sisip.length);
-    S.typed = el.value; U.updatePreview();
+    if (el.id === 'ans') { S.typed = el.value; U.updatePreview(); }
+    else el.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   // cegah tombol mengambil fokus, supaya kursor tetap di kolom jawaban
   document.addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('.kp-t')) e.preventDefault(); });
   document.addEventListener('click', (e) => {
     const t = e.target.closest && e.target.closest('.kp-t, .kp-ganti'); if (!t) return;
-    if (t.classList.contains('kp-t')) return tekan(t.dataset.kp);
-    store.prefs.kbHP = !store.prefs.kbHP; U.save(); S.focusAns = true; U.render();
+    const latih = t.closest('details.latih');
+    if (t.classList.contains('kp-t')) return tekan(t.dataset.kp, latih ? latih.querySelector('.lt-in') : $('#ans'));
+    store.prefs.kbHP = !store.prefs.kbHP; U.save(); S.focusAns = !latih; U.render();
   });
 })();

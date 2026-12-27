@@ -4,15 +4,16 @@
   const KC = globalThis.KC, U = KC.ui, { $, $$, S } = U;
   const WARNA = { tinta: () => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000', merah: () => '#e0342b', biru: () => '#2673e8' };
   const NAMA = { tinta: 'Hitam atau putih sesuai tema', merah: 'Merah', biru: 'Biru' };
-  let goresan = [], kode = null, warna = 'tinta', penghapus = false, aktif = null, kotak = null, kanvas, ctx;
+  let setengah = false, diAtas = false, goresan = [], kode = null, warna = 'tinta', penghapus = false, aktif = null, kotak = null, kanvas, ctx;
 
   function buat() {
     kotak = document.createElement('div');
     kotak.id = 'coret'; kotak.hidden = true; kotak.setAttribute('role', 'dialog'); kotak.setAttribute('aria-modal', 'true'); kotak.setAttribute('aria-label', 'Kertas coretan');
     const alat = (a, label, nama) => '<button type="button" class="btn sm" data-alat="' + a + '" aria-label="' + nama + '" title="' + nama + '">' + label + '</button>';
-    kotak.innerHTML = '<div class="coret-atas"><b>Coretan</b>' + alat('tutup', '✕ Tutup', 'Tutup coretan') + '</div><div class="coret-soal"></div><canvas aria-label="Area menggambar"></canvas>' +
+    const teks = (t) => '<span class="coret-teks"> ' + t + '</span>';
+    kotak.innerHTML = '<div class="coret-atas"><b>Coretan</b><span class="sp"></span>' + alat('posisi', '↕', 'Pindah ke atas atau bawah') + alat('ukuran', '', 'Ganti ukuran kertas') + alat('tutup', '✕' + teks('Tutup'), 'Tutup coretan') + '</div><div class="coret-soal"></div><canvas aria-label="Area menggambar"></canvas>' +
       '<div class="coret-alat">' + Object.keys(WARNA).map((w) => '<button type="button" class="coret-warna w-' + w + '" data-warna="' + w + '" aria-label="' + NAMA[w] + '" title="' + NAMA[w] + '"></button>').join('') +
-      alat('hapus', '▭ Penghapus', 'Penghapus') + alat('undo', '↶ Undo', 'Batalkan goresan terakhir') + alat('kosong', '🗑 Semua', 'Hapus semua') + '</div>';
+      alat('hapus', '▭' + teks('Penghapus'), 'Penghapus') + alat('undo', '↶' + teks('Undo'), 'Batalkan goresan terakhir') + alat('kosong', '🗑' + teks('Semua'), 'Hapus semua') + '</div>';
     document.body.appendChild(kotak);
     kanvas = kotak.querySelector('canvas'); ctx = kanvas.getContext('2d');
 
@@ -41,6 +42,8 @@
       if (t.dataset.warna) { warna = t.dataset.warna; penghapus = false; }
       else if (t.dataset.alat === 'hapus') penghapus = !penghapus;
       else if (t.dataset.alat === 'undo') { goresan.pop(); gambarUlang(); }
+      else if (t.dataset.alat === 'ukuran') { setengah = !setengah; aturUkuran(); }
+      else if (t.dataset.alat === 'posisi') { diAtas = !diAtas; aturUkuran(); }
       else if (t.dataset.alat === 'kosong') { if (goresan.length && !goresan[goresan.length - 1].kosong) goresan.push({ kosong: true }); gambarUlang(); }
       else tutup();
       tandai();
@@ -68,6 +71,17 @@
     kanvas.width = Math.round(r.width * k); kanvas.height = Math.round(r.height * k);
     ctx.setTransform(k, 0, 0, k, 0, 0); gambarUlang();
   }
+  // setengah layar: halaman di belakangnya tetap bisa digulir dan diketuk
+  function aturUkuran() {
+    kotak.classList.toggle('setengah', setengah); kotak.classList.toggle('atas', setengah && diAtas);
+    kotak.setAttribute('aria-modal', String(!setengah));
+    const akar = document.documentElement.classList;
+    akar.toggle('coret-buka', !setengah); akar.toggle('coret-setengah', setengah && !diAtas); akar.toggle('coret-setengah-atas', setengah && diAtas);
+    kotak.querySelector('[data-alat="posisi"]').hidden = !setengah;
+    kotak.querySelector('[data-alat="ukuran"]').textContent = setengah ? '⛶ Penuh' : '⬒ Setengah Layar';
+    ukur();
+  }
+  const lepasKelas = () => document.documentElement.classList.remove('coret-buka', 'coret-setengah', 'coret-setengah-atas');
   function tandai() {
     $$('[data-warna]', kotak).forEach((b) => b.setAttribute('aria-pressed', String(!penghapus && b.dataset.warna === warna)));
     kotak.querySelector('[data-alat="hapus"]').setAttribute('aria-pressed', String(penghapus));
@@ -80,12 +94,12 @@
     const stem = $('#view .prob .stem'), opsi = $('#view .prob .opts');
     const soal = kotak.querySelector('.coret-soal');
     soal.innerHTML = (stem ? stem.innerHTML : '') + (opsi ? '<ul>' + $$('.opt', opsi).map((o) => '<li>' + o.innerHTML + '</li>').join('') + '</ul>' : '');
-    kotak.hidden = false; document.documentElement.classList.add('coret-buka');
-    tandai(); ukur(); kotak.querySelector('[data-alat="tutup"]').focus();
+    kotak.hidden = false;
+    tandai(); aturUkuran(); kotak.querySelector('[data-alat="tutup"]').focus();
   }
   function tutup() {
     if (!kotak || kotak.hidden) return;
-    kotak.hidden = true; aktif = null; document.documentElement.classList.remove('coret-buka');
+    kotak.hidden = true; aktif = null; lepasKelas();
     const b = $('[data-act="coret"]'); if (b) b.focus();
   }
 
@@ -93,8 +107,8 @@
   // selama kertas terbuka, pintasan keyboard aplikasi tidak boleh jalan
   window.addEventListener('keydown', (e) => {
     if (!kotak || kotak.hidden) return;
-    e.stopPropagation();
-    if (e.key === 'Escape') { e.preventDefault(); tutup(); }
+    if (!setengah) e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tutup(); }
   }, true);
   window.addEventListener('resize', ukur);
   window.addEventListener('hashchange', tutup);

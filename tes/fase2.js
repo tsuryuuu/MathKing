@@ -75,7 +75,7 @@ const HP = { viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: tr
   const gores = async (y) => { const r = await (await c.$('#coret canvas')).boundingBox(); await c.mouse.move(r.x + 40, r.y + y); await c.mouse.down(); await c.mouse.move(r.x + 200, r.y + y, { steps: 6 }); await c.mouse.up(); };
   await c.tap('[data-act="coret"]');
   cek('kertas coretan terbuka dengan soalnya', await c.isVisible('#coret') && (await c.innerText('#coret .coret-soal')).length > 5);
-  cek('coretan tidak melebar di 375px', await c.$$eval('#coret button', (x) => x.every((e) => e.getBoundingClientRect().right <= 375 && e.getBoundingClientRect().height >= 40)));
+  cek('coretan tidak melebar di 375px', await c.$$eval('#coret button', (x) => x.filter((e) => e.offsetParent).every((e) => e.getBoundingClientRect().right <= 375 && e.getBoundingClientRect().height >= 40)));
   cek('kanvas awal kosong', (await piksel()) === 0);
   await gores(40); const n1 = await piksel(); cek('bisa menggambar', n1 > 100, n1);
   await c.tap('#coret [data-warna="merah"]'); await gores(90); const n2 = await piksel(); cek('warna merah', n2 > n1 && await c.evaluate(() => { const k = document.querySelector('#coret canvas'); const a = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 200 && a[i] > 180 && a[i + 2] < 100) return true; return false; }));

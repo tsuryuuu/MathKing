@@ -422,3 +422,23 @@ details.kb>summary{cursor:pointer;font-weight:600}
 /* ---------- banner versi baru ---------- */
 .baru{position:fixed;z-index:88;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;display:flex;gap:8px;align-items:center;box-shadow:0 8px 30px rgb(0 0 0/.25)}
 .baru span{flex:1;min-width:0}
+
+/* ---------- keypad angka latihan per langkah ---------- */
+.kp-mini .kp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* ---------- coretan setengah layar ---------- */
+.coret-atas{gap:6px}
+.coret-atas .sp{flex:1}
+.coret-atas .btn,.coret-alat .btn{min-width:40px}
+#coret.setengah{top:auto;height:50vh;height:50dvh;border-top:2px solid var(--accent);box-shadow:0 -8px 24px rgb(0 0 0/.2);gap:6px;padding-top:6px}
+#coret.setengah.atas{top:0;bottom:auto;border-top:0;border-bottom:2px solid var(--accent);box-shadow:0 8px 24px rgb(0 0 0/.2);padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
+#coret.setengah .coret-soal,#coret.setengah .coret-alat .coret-teks{display:none}
+#coret.setengah .coret-alat{flex-wrap:nowrap}
+#coret.setengah .coret-warna{flex:none}
+.coret-setengah body{padding-bottom:52vh}
+.coret-setengah-atas body{padding-top:52vh}
+
+/* ---------- jembatan fondasi ---------- */
+.jembatan{border-color:var(--accent);background:var(--accent-soft)}
+.jembatan p{margin:0 0 6px}
+.pemanasan{margin-bottom:12px}
