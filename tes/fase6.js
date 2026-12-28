@@ -73,6 +73,16 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   await p.waitForSelector('.geser input');
   cek('slider grafik memakai touch-action pan-y', await p.evaluate(() => ['.geser', '.geser input'].every((s) => getComputedStyle(document.querySelector(s)).touchAction === 'pan-y')));
 
+  // kotak "Aku belum paham": daftar di dalamnya tidak boleh ikut gaya nomor langkah materi
+  await p.evaluate(() => document.querySelectorAll('.mat .steps details.bp').forEach((d) => { d.open = true; }));
+  await p.waitForSelector('.mat .steps .bpi li');
+  const jelas = await p.evaluate(() => {
+    const li = [...document.querySelectorAll('.mat .steps .bpi li')];
+    return { n: li.length, grid: li.filter((x) => getComputedStyle(x).display !== 'list-item' || getComputedStyle(x, '::before').content !== 'none').length, lebar: document.documentElement.scrollWidth };
+  });
+  cek('penjelasan "belum paham" tampil sebagai daftar biasa', jelas.n > 0 && !jelas.grid && jelas.lebar <= 375, JSON.stringify(jelas));
+  await p.locator('.mat .steps details.bp[open]').nth(1).screenshot({ path: path.join(__dirname, 'keluaran/f6-paham.png') });
+
   const kunci = await p.evaluate(() => Object.keys(localStorage));
   cek('kunci localStorage tidak berubah', kunci.join() === 'kalkulus-tanpa-batas.v1', kunci.join());
 
