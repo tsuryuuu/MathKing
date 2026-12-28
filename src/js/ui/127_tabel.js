@@ -30,7 +30,7 @@
   }
   const BS = (x) => (x === null ? '·' : x ? 'B' : 'S');
   function isiKartu() {
-    let h = '<h2>✍️ Latihan isi tabel kebenaran</h2>';
+    let h = '<h2>Latihan isi tabel kebenaran</h2>';
     if (!T) return h + '<p class="cap">Isi sendiri sel B/S, diperiksa baris demi baris. Tidak memengaruhi statistik.</p><button type="button" class="btn primary" data-tk="mulai">Mulai latihan tabel</button>';
     h += '<div class="seg" role="group" aria-label="Tingkat tabel">' + [1, 2, 3].map((v) => '<button type="button" data-tk="level" data-v="' + v + '" aria-pressed="' + (v === level) + '">' + NAMA[v] + '</button>').join('') + '</div>';
     h += '<p class="tk-rumus">' + esc(T.rumus) + '</p><div class="tk-gulir"><table><thead><tr>' + T.judul.map((j) => '<th scope="col">' + esc(j) + '</th>').join('') + '<th scope="col">Cek</th></tr></thead><tbody>';

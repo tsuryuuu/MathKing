@@ -35,11 +35,17 @@
   U.usingTyped = usingTyped;
 
   const seg = (act, cur, items) => '<div class="seg" role="group">' + items.map(([v, label]) => '<button data-act="' + act + '" data-v="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '">' + label + '</button>').join('') + '</div>';
+  // di ponsel pengaturan dilipat supaya soal langsung terlihat; di layar lebar selalu terbuka
+  const PONSEL = window.matchMedia('(max-width:900px)');
+  const NAMA_MODE = { latihan: 'Latihan', kuis: 'Kuis 10 soal', maraton: 'Maraton' }, NAMA_FMT = { mc: 'Pilihan ganda', flash: 'Flashcard', typed: 'Isian' };
+  if (PONSEL.addEventListener) PONSEL.addEventListener('change', () => { const d = $('.ctrl-lipat'); if (d) d.open = !PONSEL.matches || !!S.aturBuka; });
+  document.addEventListener('toggle', (e) => { if (PONSEL.matches && e.target.classList && e.target.classList.contains('ctrl-lipat')) S.aturBuka = e.target.open; }, true);
   function controlsHTML() {
-    return '<div class="ctrl"><div><label>Mode</label>' + seg('mode', S.mode, [['latihan', 'Latihan'], ['kuis', 'Kuis 10 soal'], ['maraton', 'Maraton']]) + '</div>' +
+    const ringkas = [NAMA_MODE[S.mode], S.level === 'auto' ? 'Otomatis' : LV[S.level], NAMA_FMT[S.format]].join(', ');
+    return '<details class="ctrl-lipat"' + (!PONSEL.matches || S.aturBuka ? ' open' : '') + '><summary><b>Atur latihan</b><span>' + ringkas + '</span></summary><div class="ctrl"><div><label>Mode</label>' + seg('mode', S.mode, [['latihan', 'Latihan'], ['kuis', 'Kuis 10 soal'], ['maraton', 'Maraton']]) + '</div>' +
       '<div><label>Tingkat</label>' + seg('level', S.level, [['auto', 'Otomatis'], [1, 'Mudah'], [2, 'Sedang'], [3, 'Sulit']]) + '</div>' +
       '<div><label>Jawaban</label>' + seg('format', S.format, [['mc', 'Pilihan ganda (ABCD)'], ['flash', 'Flashcard Soal'], ['typed', 'Isian']]) + '</div>' +
-      '<form class="codeform" id="codeform"><input id="codein" placeholder="Kode soal" aria-label="Kode soal" maxlength="16" autocomplete="off"><button class="btn sm" type="submit">Buka</button></form></div>';
+      '<form class="codeform" id="codeform"><input id="codein" placeholder="Kode soal" aria-label="Kode soal" maxlength="16" autocomplete="off"><button class="btn sm" type="submit">Buka</button></form></div></details>';
   }
   function statusHTML() {
     const s = S.session; if (!s) return '';
@@ -88,7 +94,7 @@
     }
     return h + '</div>';
   }
-  const CORET = '<button type="button" class="btn sm coret-btn" data-act="coret" aria-haspopup="dialog">✏️ Coretan</button>';
+  const CORET = '<button type="button" class="btn sm coret-btn" data-act="coret" aria-haspopup="dialog">Coretan</button>';
   // ---------- mode flashcard soal ----------
   function flashHTML(p) {
     const good = p.options.find((o) => o.ok), s = S.session;
@@ -99,7 +105,7 @@
     else if ((S.idea || '').trim()) h += '<div class="note"><b>Idemu tadi</b><div class="idea-was">' + esc(S.idea) + '</div></div>';
     h += '<div id="hints" class="hints">' + U.hintsHTML(p) + '</div><div class="actions">';
     if (!S.revealed) {
-      h += '<button class="btn primary flash-main" data-act="reveal">👁️ Lihat Jawaban &amp; Pembahasan</button>';
+      h += '<button class="btn primary flash-main" data-act="reveal">Lihat Jawaban &amp; Pembahasan</button>';
       h += '<button class="btn" data-act="hint" id="btnHint"' + (S.hints >= p.hints.length ? ' disabled' : '') + '>Petunjuk (' + S.hints + '/' + p.hints.length + ')</button>';
       if (s.type === 'latihan') h += '<button class="btn ghost" data-act="skip">Lewati</button>';
       return h + '</div></article>';
@@ -107,7 +113,7 @@
     h += '</div></article><div class="card sec explain" id="flashAns"><div class="flash-key"><span>Jawaban benar</span><div>' + (p.answerTex ? math(p.answerTex) : optInline(good)) + '</div></div>';
     h += '<div class="think"><h3>Cara berpikirnya</h3><div>' + rich(p.intuition) + '</div></div>' + U.tabel(p, p.answerTex ? math(p.answerTex) : optInline(good));
     if (p.plot) h += '<div class="plotbox">' + U.plotSVG(p.plot) + (p.plot.caption ? '<p class="cap">' + rich(p.plot.caption) + '</p>' : '') + '</div>';
-    h += '<p class="cap" style="margin-top:14px">Bandingkan dengan jawabanmu, lalu nilai sendiri dengan jujur:</p><div class="actions flash-eval"><button class="btn no" data-act="selfeval" data-v="0">❌ Masih Salah / Perlu Diulang</button><button class="btn yes" data-act="selfeval" data-v="1">✅ Jawaban Saya Benar</button></div>';
+    h += '<p class="cap" style="margin-top:14px">Bandingkan dengan jawabanmu, lalu nilai sendiri dengan jujur:</p><div class="actions flash-eval"><button class="btn no" data-act="selfeval" data-v="0">Masih Salah / Perlu Diulang</button><button class="btn yes" data-act="selfeval" data-v="1">Jawaban Saya Benar</button></div>';
     return h + '<div class="actions"><button class="btn ghost sm" data-act="read-topic" data-id="' + p.topic + '">Baca materinya</button></div></div>';
   }
   function problemHTML(p) {

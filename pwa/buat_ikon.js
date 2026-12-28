@@ -4,7 +4,7 @@ const path = require('path');
 const svg = (n, penuh) => {
   const garis = [1, 2, 3].map((i) => `<path d="M${i * 128} 0V512M0 ${i * 128}H512"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="${penuh ? 0 : 112}" fill="#1d5fe0"/>
+  <rect width="512" height="512" rx="${penuh ? 0 : 112}" fill="#1e40af"/>
   <g stroke="#fff" stroke-opacity=".18" stroke-width="6">${garis}</g>
   <path d="M318 118c-52-22-62 30-62 138s-10 160-62 138" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round"/></svg>`;
 };

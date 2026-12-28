@@ -112,7 +112,7 @@
     const root = $('#view'), soal = root.querySelector('.prob'); if (!soal) return;
     if (panas) {
       const n = panas.sesi.items.length, beres = selesai();
-      soal.insertAdjacentHTML('beforebegin', '<div class="card ingat pemanasan"><span>🔥 <b>Pemanasan ' + Math.min(JUMLAH, n + (S.checked ? 0 : 1)) + ' dari ' + JUMLAH + '</b>: ' + esc(KC.topicById[panas.id].title) + '</span><button type="button" class="btn sm" data-j="kembali">Kembali ke soal sebelumnya</button></div>');
+      soal.insertAdjacentHTML('beforebegin', '<div class="card ingat pemanasan"><span><b>Pemanasan ' + Math.min(JUMLAH, n + (S.checked ? 0 : 1)) + ' dari ' + JUMLAH + '</b>: ' + esc(KC.topicById[panas.id].title) + '</span><button type="button" class="btn sm" data-j="kembali">Kembali ke soal sebelumnya</button></div>');
       if (beres) {
         const lanjut = $('#btnNext'); if (lanjut) lanjut.hidden = true;
         const benar = panas.sesi.items.filter((x) => x.ok).length;

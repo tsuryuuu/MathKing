@@ -20,7 +20,7 @@
   U.viewPractice = function () {
     latihanLama();
     const n = U.dueCount();
-    if (n) $('#view').insertAdjacentHTML('afterbegin', '<div class="card ingat"><span>🔔 <b>' + n + ' kartu hafalan</b> perlu diulang hari ini.</span><button class="btn sm primary" data-f="tempo">Ulang sekarang</button></div>');
+    if (n) $('#view').insertAdjacentHTML('afterbegin', '<div class="card ingat"><span><b>' + n + ' kartu hafalan</b> perlu diulang hari ini.</span><button class="btn sm primary" data-f="tempo">Ulang sekarang</button></div>');
   };
 
   // ---------- rekap mingguan ----------
@@ -520,7 +520,7 @@
     if (p._latih === undefined) { const baris = susun(p); p._latih = baris ? { baris, buka: false } : null; if (p._latih) mulai(p); }
     kini = p;
     if (!p._latih) return '';
-    return '<details class="latih"' + (p._latih.buka ? ' open' : '') + '><summary>✍️ Latihan bertahap: isi tiap baris sendiri</summary><div class="ltb">' + (p._latih.buka ? badan(p) : '') + '</div></details>';
+    return '<details class="latih"' + (p._latih.buka ? ' open' : '') + '><summary>Latihan bertahap: isi tiap baris sendiri</summary><div class="ltb">' + (p._latih.buka ? badan(p) : '') + '</div></details>';
   };
   U.latih._lubangi = lubangi; U.latih._angka = angka; U.latih._susun = susun;
 

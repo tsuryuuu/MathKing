@@ -62,6 +62,7 @@
     else { t.run = Math.min(t.run, 0) - 1; if (t.run <= -2 && t.lv > 1) { t.lv--; t.run = 0; } }
     const d = dayKey(); store.days[d] = (store.days[d] || 0) + 1; U.save();
   };
+  U.dayKey = dayKey; U.dayStreak = () => dayStreak();
   U.autoLevel = (tid) => (store.topics[tid] && store.topics[tid].lv) || 1;
   const accOf = (tid) => { const t = store.topics[tid]; return t && t.n ? Math.round((100 * t.c) / t.n) : null; };
   function dayStreak() {
@@ -176,10 +177,8 @@
 
   // ---------- halaman statistik ----------
   U.viewStats = function () {
-    const tot = store.total, root = $('#view');
-    const accAll = tot.n ? Math.round((100 * tot.c) / tot.n) : 0;
-    let h = '<div class="stats"><div class="stat"><b>' + tot.n + '</b><span>soal dikerjakan</span></div><div class="stat"><b>' + (tot.n ? accAll + '%' : '–') + '</b><span>akurasi</span></div>' +
-      '<div class="stat"><b>' + dayStreak() + '</b><span>hari berturut-turut</span></div><div class="stat"><b>' + store.best.streak + '</b><span>rekor benar beruntun</span></div><div class="stat"><b>' + store.best.marathon + '</b><span>rekor maraton</span></div></div>';
+    const root = $('#view');
+    let h = U.bento() + '<div class="stats sec"><div class="stat"><b>' + store.best.streak + '</b><span>rekor benar beruntun</span></div><div class="stat"><b>' + store.best.marathon + '</b><span>rekor maraton</span></div></div>';
     h += '<div class="card sec"><h2 style="font-size:17px;margin-bottom:8px">Akurasi per bab</h2>';
     for (const g of [KC.groupById.trik].concat(KC.groups.filter((x) => x.track === S.track))) {
       let n = 0, c = 0; KC.topics.filter((t) => t.group === g.id).forEach((t) => { const s = store.topics[t.id]; if (s) { n += s.n; c += s.c; } });

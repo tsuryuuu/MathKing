@@ -77,7 +77,7 @@ shutil.copyfile(AKAR / 'aset/font/LICENSE.txt', DIST / 'fonts/LICENSE.txt')
 
 KEPALA_PWA = ('<link rel="manifest" href="manifest.json">\n'
               '<link rel="icon" href="ikon-192.png">\n<link rel="apple-touch-icon" href="ikon-192.png">\n'
-              '<meta name="theme-color" content="#1d5fe0">\n')
+              '<meta name="theme-color" content="#faf9f6">\n')
 DAFTAR_SW = ("<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') {\n"
              "  navigator.serviceWorker.register('sw.js').catch(() => {});\n}</script>\n")
 index = ('<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n'

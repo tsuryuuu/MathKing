@@ -33,6 +33,7 @@
     const s = !n ? 'belum' : n >= 5 && a >= 80 ? 'kuat' : n >= 3 && a < 60 ? 'lemah' : 'proses';
     return { s, n, a };
   }
+  U.statusTopik = status;
   const TANDA = { belum: '○', proses: '◐', lemah: '✕', kuat: '●' };
   const NAMA_S = { belum: 'belum dicoba', proses: 'sedang dilatih', lemah: 'masih lemah', kuat: 'sudah kuat' };
   const ubin = (id) => {
@@ -155,13 +156,13 @@
   U.viewPractice = function () {
     if (!S.cur && !S.salahMode) baru();
     latihan();
-    if (S.salahMode) $('#view').insertAdjacentHTML('afterbegin', '<div class="card ingat"><span>📕 <b>Mengulang Buku Salah</b> · tersisa ' + daftar().length + '</span><button class="btn sm" data-b="keluar">Selesai mengulang</button></div>');
+    if (S.salahMode) $('#view').insertAdjacentHTML('afterbegin', '<div class="card ingat"><span><b>Mengulang Buku Salah</b> · tersisa ' + daftar().length + '</span><button class="btn sm" data-b="keluar">Selesai mengulang</button></div>');
   };
 
   U.viewBelajar = function () {
     const sub = S.belajar || (S.belajar = 'rute');
-    const tabs = [['rute', '🧭 Rute'], ['fondasi', '🧱 Fondasi'], ['peta', '🗺️ Peta Progres'], ['salah', '📕 Buku Salah (' + daftar().length + ')']];
-    $('#view').innerHTML = '<h1 class="hf-title">Belajar</h1><div class="seg" role="group" aria-label="Bagian">' + tabs.map(([v, l]) => '<button data-b="sub" data-v="' + v + '" aria-pressed="' + (v === sub) + '">' + l + '</button>').join('') + '</div><div class="bj">' + (sub === 'rute' ? ruteHTML() : sub === 'fondasi' ? fondasiHTML() : sub === 'peta' ? petaHTML() : salahHTML()) + '</div>';
+    const tabs = [['rute', 'Rute'], ['fondasi', 'Fondasi'], ['peta', 'Peta Progres'], ['salah', 'Buku Salah (' + daftar().length + ')']];
+    $('#view').innerHTML = '<h1 class="hf-title">Belajar</h1>' + (sub === 'rute' ? U.bento() : '') + '<div class="seg sec" role="group" aria-label="Bagian">' + tabs.map(([v, l]) => '<button data-b="sub" data-v="' + v + '" aria-pressed="' + (v === sub) + '">' + l + '</button>').join('') + '</div><div class="bj">' + (sub === 'rute' ? ruteHTML() : sub === 'fondasi' ? fondasiHTML() : sub === 'peta' ? petaHTML() : salahHTML()) + '</div>';
   };
 
   // memilih hal lain mengakhiri mode mengulang (fase capture: jalan sebelum pengendali utama)

@@ -66,7 +66,7 @@
   function atur() {
     const el = $('#atur'); if (!el) return;
     const jj = nama(store.prefs.jenjang);
-    if (!el.firstChild) el.innerHTML = '<div class="atur"><b>⚙️ Pengaturan</b><p class="cap atur-jj"></p><button type="button" class="btn sm" data-so="jenjang">Ganti jenjang</button>' +
+    if (!el.firstChild) el.innerHTML = '<div class="atur"><b>Pengaturan</b><p class="cap atur-jj"></p><button type="button" class="btn sm" data-so="jenjang">Ganti jenjang</button>' +
       (KC.PAKET ? '<button type="button" class="btn sm" data-so="unduh">⤓ Simpan semua materi offline</button><progress hidden></progress><p class="cap atur-info" role="status"></p>' : '') + '</div>';
     el.querySelector('.atur-jj').textContent = 'Jenjang awal: ' + (jj || 'belum dipilih');
     tampilUnduh();

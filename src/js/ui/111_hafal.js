@@ -275,9 +275,9 @@
   function cardHTML(c) {
     const q = c.rumus ? '<p class="hf-name">' + rich(c.front) + '</p>' + c.q.map((t) => '<div class="hf-q">' + math(t, true) + '</div>').join('') + (c.tanya ? '<p>' + rich(c.tanya) + '</p>' : c.clue ? '<p class="cap">Petunjuk: ' + rich(c.clue) + '</p>' : c.q.length ? '' : '<p class="cap">Sebutkan rumusnya, lalu balik kartu.</p>')
       : '<div class="hf-front">' + rich(c.front) + '</div>';
-    if (!H.flipped) return '<article class="card hf">' + '' + (c.topik ? U.jejak(c.topik) : '<span class="chip">' + esc(c.cat) + '</span>') + '' + q + '<div class="actions hf-act">' + btn('flip', '🔄 Balik Kartu untuk Lihat Jawaban &amp; Contoh', 'btn primary') + '</div></article>';
+    if (!H.flipped) return '<article class="card hf">' + '' + (c.topik ? U.jejak(c.topik) : '<span class="chip">' + esc(c.cat) + '</span>') + '' + q + '<div class="actions hf-act">' + btn('flip', 'Balik Kartu untuk Lihat Jawaban &amp; Contoh', 'btn primary') + '</div></article>';
     const ans = c.rumus ? '<div class="formula">' + math(c.back, true) + '</div><p>' + rich(c.trik) + '</p>' : '<div class="hf-ans">' + rich(c.back) + '</div><p><b>Trik ingat:</b> ' + rich(c.trik) + '</p>';
-    return '<article class="card hf' + (H.fresh ? ' flip' : '') + '">' + (c.topik ? U.jejak(c.topik) : '<span class="chip">' + esc(c.cat) + '</span>') + '<div class="hf-small">' + q + '</div>' + ans + exHTML(c.ex) + '<div class="actions hf-act">' + btn('no', '🔄 Tandai Belum Hafal (Ulangi Nanti)', 'btn') + btn('yes', '✅ Sudah Hafal → Kartu Berikutnya', 'btn primary') + '</div></article>';
+    return '<article class="card hf' + (H.fresh ? ' flip' : '') + '">' + (c.topik ? U.jejak(c.topik) : '<span class="chip">' + esc(c.cat) + '</span>') + '<div class="hf-small">' + q + '</div>' + ans + exHTML(c.ex) + '<div class="actions hf-act">' + btn('no', 'Tandai Belum Hafal (Ulangi Nanti)', 'btn') + btn('yes', 'Sudah Hafal → Kartu Berikutnya', 'btn primary') + '</div></article>';
   }
   // ---------- tabel ringkas: semua isi pilihan yang sedang aktif ----------
   const judulGrup = (c) => { if (!c.topik) return c.cat; const t = KC.topicById[c.topik]; return KC.groupById[t.group].short + ' · ' + t.title; };
@@ -288,11 +288,11 @@
   const KB = { buka: false, op: 'kali', n: 1 };
   const batasAngka = (x) => Math.min(100, Math.max(1, Math.round(Number(x)) || 1));
   const barisKB = (op, n) => Array.from({ length: 100 }, (_, i) => { const k = i + 1; return '<li>' + (op === 'kali' ? n + ' × ' + k + ' = <b>' + n * k + '</b>' : n * k + ' ÷ ' + n + ' = <b>' + k + '</b>') + '</li>'; }).join('');
-  const isiKB = () => '<div class="seg" role="group" aria-label="Jenis tabel">' + btn('kbop', '✖️ Perkalian', '', 'kali', KB.op === 'kali') + btn('kbop', '➗ Pembagian', '', 'bagi', KB.op === 'bagi') + '</div>' +
+  const isiKB = () => '<div class="seg" role="group" aria-label="Jenis tabel">' + btn('kbop', 'Perkalian', '', 'kali', KB.op === 'kali') + btn('kbop', 'Pembagian', '', 'bagi', KB.op === 'bagi') + '</div>' +
     '<div class="kb-nav">' + btn('kbgeser', '◀', 'btn sm', -1) + '<label>Angka <select id="kbN">' + Array.from({ length: 100 }, (_, i) => opt(i + 1, i + 1, KB.n)).join('') + '</select></label>' + btn('kbgeser', '▶', 'btn sm', 1) + '</div>' +
     '<p class="cap">' + (KB.op === 'kali' ? 'Perkalian ' + KB.n + ', dari × 1 sampai × 100' : 'Pembagian dengan ' + KB.n + ', hasilnya 1 sampai 100') + '</p>' +
     '<ul class="tr-grid kb-grid" tabindex="0" aria-label="Isi tabel">' + barisKB(KB.op, KB.n) + '</ul>';
-  const kbHTML = () => '<details class="card kb"' + (KB.buka ? ' open' : '') + '><summary>✖️➗ Perkalian &amp; Pembagian 1–100</summary><div id="kbBox">' + isiKB() + '</div></details>';
+  const kbHTML = () => '<details class="card kb"' + (KB.buka ? ' open' : '') + '><summary>Perkalian &amp; Pembagian 1–100</summary><div id="kbBox">' + isiKB() + '</div></details>';
   function gambarKB(fokus) {
     const box = $('#kbBox'); if (!box) return;
     box.innerHTML = isiKB();
@@ -312,16 +312,16 @@
     if (H.deck === null) build();
     const root = $('#view'), c = H.queue[0];
     let h = '<h1 class="hf-title">Hafalan Rumus &amp; Nilai Istimewa (Flashcard)</h1><div class="card hf-ctrl">' +
-      '<div class="seg" role="group" aria-label="Cakupan kartu">' + [['tempo', '🔔 Jatuh Tempo (' + U.dueCount() + ')'], ['paket', '⭐ Paket Nilai Istimewa'], ['topik', 'Per Sub-Topik'], ['bab', 'Acak 1 Bab Penuh']].map(([v, l]) => btn('scope', l, '', v, H.scope === v)).join('') + '</div>' +
-      '<div class="seg" role="group" aria-label="Tampilan hafalan">' + btn('mode', '🃏 Kartu', '', 'kartu', !H.tabel) + btn('mode', '📋 Tabel Ringkas', '', 'tabel', !!H.tabel) + '</div>' +
-      '<div class="row">' + selectHTML() + (H.tabel ? '' : btn('shuffle', '🔀 Acak Ulang Kartu', 'btn sm')) + (H.tabel || H.scope === 'tempo' ? '' : '<select id="hfUrut" class="hf-urut" aria-label="Urutan kartu">' + opt('jadwal', 'Jadwal pintar (jatuh tempo + 10 baru)', H.urut) + opt('semua', 'Semua kartu di dek', H.urut) + '</select>') + '</div></div>';
+      '<div class="seg" role="group" aria-label="Cakupan kartu">' + [['tempo', 'Jatuh Tempo (' + U.dueCount() + ')'], ['paket', 'Paket Nilai Istimewa'], ['topik', 'Per Sub-Topik'], ['bab', 'Acak 1 Bab Penuh']].map(([v, l]) => btn('scope', l, '', v, H.scope === v)).join('') + '</div>' +
+      '<div class="seg" role="group" aria-label="Tampilan hafalan">' + btn('mode', 'Kartu', '', 'kartu', !H.tabel) + btn('mode', 'Tabel Ringkas', '', 'tabel', !!H.tabel) + '</div>' +
+      '<div class="row">' + selectHTML() + (H.tabel ? '' : btn('shuffle', 'Acak Ulang Kartu', 'btn sm')) + (H.tabel || H.scope === 'tempo' ? '' : '<select id="hfUrut" class="hf-urut" aria-label="Urutan kartu">' + opt('jadwal', 'Jadwal pintar (jatuh tempo + 10 baru)', H.urut) + opt('semua', 'Semua kartu di dek', H.urut) + '</select>') + '</div></div>';
     if (H.tabel) h += kbHTML() + tabelHTML();
     else if (c) {
       const isNew = !H.seen.has(c.id); H.seen.add(c.id);
       if (isNew) H.first = c.id;
       const pos = H.seen.size;
       h += '<div class="hf-prog"><b>Kartu ' + pos + ' dari ' + H.deck + '</b>' + (H.first !== c.id ? '<span class="chip">ulangan</span>' : '') + '<span class="chip">hafal ' + H.known + '</span><span class="chip">antrean ' + H.queue.length + '</span></div>' + cardHTML(c);
-    } else h += '<div class="card hf"><h2>' + (H.deck ? 'Dek selesai 🎉' : 'Tidak ada kartu yang perlu diulang hari ini.') + '</h2><p>' + (H.deck ? 'Kamu menandai ' + H.known + ' kartu sebagai hafal.' : 'Pilih "Semua kartu di dek" bila tetap ingin berlatih.') + '</p><div class="actions hf-act">' + btn('shuffle', '🔀 Ulangi dek ini', 'btn primary') + '</div></div>';
+    } else h += '<div class="card hf"><h2>' + (H.deck ? 'Dek selesai 🎉' : 'Tidak ada kartu yang perlu diulang hari ini.') + '</h2><p>' + (H.deck ? 'Kamu menandai ' + H.known + ' kartu sebagai hafal.' : 'Pilih "Semua kartu di dek" bila tetap ingin berlatih.') + '</p><div class="actions hf-act">' + btn('shuffle', 'Ulangi dek ini', 'btn primary') + '</div></div>';
     root.innerHTML = h; H.fresh = false;
     if (focus) { const b = root.querySelector('.hf-act .primary'); if (b) b.focus({ preventScroll: true }); }
   }
