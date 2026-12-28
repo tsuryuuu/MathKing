@@ -6,8 +6,12 @@
 
   // [label, sisipan]; 'hapus' dan 'bersih' adalah perintah
   const ANGKA_SD = [['7'], ['8'], ['9'], ['÷'], ['⌫', 'hapus'], ['4'], ['5'], ['6'], ['×'], ['/'], ['1'], ['2'], ['3'], ['−'], ['%'], ['0'], [','], ['␣', ' '], ['+'], ['(…', '(']];
-  const LENGKAP = [['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['√', '√('], ['x'], ['y'], ['π', 'pi'], ['e'], ['^'],
-    ['7'], ['8'], ['9'], ['('], [')'], ['4'], ['5'], ['6'], ['×'], ['÷'], ['1'], ['2'], ['3'], ['+'], ['−'], ['0'], ['.'], [','], ['/'], ['⌫', 'hapus']];
+  // enam kolom supaya keypad pendek: fungsi, lalu huruf, lalu blok angka
+  const LENGKAP = [['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['√', '√('], ['^'],
+    ['x'], ['y'], ['π', 'pi'], ['e'], ['('], [')'],
+    ['7'], ['8'], ['9'], ['×'], ['÷'], ['⌫', 'hapus'],
+    ['4'], ['5'], ['6'], ['+'], ['−'], ['/'],
+    ['1'], ['2'], ['3'], ['0'], ['.'], [',']];
 
   const aktif = (p) => !!p.typed && p.typed.kind !== 'text' && sentuh.matches && !store.prefs.kbHP;
 
@@ -30,8 +34,8 @@
       if (t.plusC) lain.push(['+ C', ' + C']);
       if (t.div !== undefined) lain.push(['divergen', 'divergen']);
     }
-    return '<div class="kp" role="group" aria-label="Papan ketik matematika"><div class="kp-grid">' + (t.sd ? ANGKA_SD : LENGKAP).map(tombol).join('') + '</div>' +
-      '<div class="kp-kaki">' + lain.map(tombol).join('') + '<button type="button" class="kp-t" data-kp="bersih">Bersihkan</button>' + ganti + '</div></div>';
+    return '<div class="kp" role="group" aria-label="Papan ketik matematika"><div class="kp-grid' + (t.sd ? '' : ' kp-6') + '">' + (t.sd ? ANGKA_SD : LENGKAP).map(tombol).join('') + '</div>' +
+      '<div class="kp-kaki">' + lain.map(tombol).join('') + '<button type="button" class="kp-t" data-kp="bersih">Bersihkan</button>' + ganti.replace('⌨ Keyboard HP', '⌨ HP').replace('kp-ganti"', 'kp-ganti" aria-label="Keyboard HP"') + '</div></div>';
   }
   // kotak "isi sendiri" pada latihan per langkah: jawabannya selalu angka
   const MINI = [['7'], ['8'], ['9'], ['⌫', 'hapus'], ['4'], ['5'], ['6'], ['−'], ['1'], ['2'], ['3'], ['/'], ['0'], [','], ['.']];

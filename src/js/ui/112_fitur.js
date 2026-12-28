@@ -64,7 +64,7 @@
     store.akhir = isi(d.akhir, (v) => String(v).replace(/[^01]/g, '').slice(-10));
     store.salah = {};
     for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; }
-    U.save(); return true;
+    U.save(true); return true;
   }
   const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {} } });
   let siap = null;

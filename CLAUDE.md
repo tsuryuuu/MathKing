@@ -47,6 +47,23 @@ Dikerjakan serentak setelah semua jalur materi lengkap.
 - [x] Tombol simpan semua materi offline dengan progress bar.
 - [x] Peta fondasi visual di tab Belajar (prasyarat tiap materi sampai tingkat SD).
 
+## Roadmap Jangka Panjang (Pasca-v49)
+Hasil audit v48 (2026-12-28); dikerjakan setelah kuota reset.
+- [ ] Tambah variasi soal pada 15 generator kalkulus terparah (pusat massa, deret, cakram). Terburuk: `apl-pusat-massa` Sulit hanya 2 soal unik dari 120 seed; `der-operasi`, `der-teleskop`, `mul-garis` hanya 3.
+- [ ] Fitur "Hari Ini Ngapain?": tombol aksi di dasbor Bento untuk mengulang soal salah dan kartu jatuh tempo.
+- [ ] Tes Penempatan singkat untuk pengguna baru dari nol, dan Target Harian sebagai patokan streak.
+- [ ] Grafik baru dan slider interaktif untuk Limit (5 dari 12 punya grafik, belum ada slider) dan Deret (belum ada grafik).
+- [ ] Pengingat berkala untuk menyalin cadangan data.
+
+### Temuan audit lain (belum dikerjakan)
+- [ ] `src/js/ui/111_hafal.js` memuat satu baris data 118 KB; pindahkan ke paket malas (memperkecil muatan awal).
+- [ ] Kunjungan pertama mengunduh `index.html` dan 5 font dua kali (halaman, lalu lagi oleh service worker).
+- [ ] `U.render` dibungkus bertumpuk oleh banyak modul; urutan berkas menentukan perilaku.
+- [ ] Sebagian soal konsep memakai `check: () => true`, tetapi keterangan verifikasinya masih menyebut "dicek ulang".
+- [ ] Coretan hilang saat halaman dimuat ulang; tombol Back Android tidak menutup coretan/laci.
+- [ ] Slider turunan hanya muncul di materi yang punya grafik (praktis 1 dari 15 turunan dasar).
+- [ ] Belum pernah diuji di HP asli maupun Safari/iOS.
+
 ## Gaya kerja
 - Bahasa Indonesia santai; jelaskan rencana 2-3 poin sebelum menulis kode.
 - Fitur lama harus tetap jalan; antisipasi input kosong, data rusak, dan jaringan putus.

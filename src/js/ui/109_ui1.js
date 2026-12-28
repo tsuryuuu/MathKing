@@ -28,7 +28,7 @@
   // pengguna baru = penyimpanan bisa dibaca tetapi masih kosong
   try { const raw = localStorage.getItem(KEY); U.penggunaBaru = raw === null; if (raw) Object.assign(store, JSON.parse(raw)); } catch (e) { /* tanpa penyimpanan: tetap jalan */ }
   // data simpanan yang bentuknya rusak dibuang per bagian, supaya aplikasi tetap bisa dibuka
-  (function sehatkan() {
+  function sehatkan(store) {
     const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v), angka = (v) => (Number.isFinite(v) && v >= 0 ? v : 0);
     const peta = (k, sah) => { const m = obj(store[k]) ? store[k] : (store[k] = {}); for (const id of Object.keys(m)) if (!sah(m[id])) delete m[id]; };
     peta('topics', (v) => obj(v) && Number.isFinite(v.n) && Number.isFinite(v.c));
@@ -38,9 +38,34 @@
     const t = obj(store.total) ? store.total : {}, b = obj(store.best) ? store.best : {};
     store.total = { n: angka(t.n), c: angka(t.c) };
     store.best = { streak: angka(b.streak), marathon: angka(b.marathon) };
-  })();
+    return store;
+  }
+  sehatkan(store);
   U.store = store;
-  U.save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* abaikan */ } };
+
+  // beberapa tab berbagi satu simpanan: baca ulang dan gabungkan dulu, baru tulis
+  let dasar = KC.gabung.salin(store); // isi simpanan yang terakhir diketahui tab ini
+  function bacaSimpanan() {
+    try {
+      const x = JSON.parse(localStorage.getItem(KEY));
+      return x && typeof x === 'object' && !Array.isArray(x) ? sehatkan(x) : null;
+    } catch (e) { return null; }
+  }
+  function serap() {
+    const mereka = bacaSimpanan(); if (!mereka) return false;
+    KC.gabung.terapkan(store, KC.gabung.salin(KC.gabung.tiga(dasar, store, mereka))); // salinan: titik pijak tidak boleh ikut berubah
+    dasar = mereka;
+    return true;
+  }
+  // ganti = true untuk hapus statistik dan pulihkan cadangan: isi tab ini sengaja menimpa
+  U.save = (ganti) => {
+    if (ganti !== true) serap();
+    try { localStorage.setItem(KEY, JSON.stringify(store)); dasar = KC.gabung.salin(store); } catch (e) { /* abaikan */ }
+  };
+  window.addEventListener('storage', (e) => {
+    if ((e.key !== KEY && e.key !== null) || !serap()) return;
+    if (U.tersinkron) U.tersinkron();
+  });
 
   const S = (U.S = { view: 'latihan', track: 'univ', scope: { type: 'all' }, mode: 'latihan', level: 'auto', format: 'mc', cur: null, picked: null, typed: '', checked: null, hints: 0, session: null, openGroups: {}, query: '', confirmReset: false });
   const P = store.prefs || {};
@@ -95,7 +120,7 @@
   // ---------- menu materi ----------
   const starBadge = '<span class="pre-badge">★ Prasyarat Kalkulus</span>';
   U.renderMenu = function () {
-    if (!$('#q')) $('#menu').innerHTML = '<div id="trikBox"></div><div id="trk" class="trk" role="group" aria-label="Pilih jalur kurikulum"></div><input id="q" class="side-search" type="search" placeholder="Cari materi…" autocomplete="off" aria-label="Cari materi"><div id="menuList"></div>';
+    if (!$('#q')) $('#menu').innerHTML = '<div id="trk" class="trk" role="group" aria-label="Pilih jalur kurikulum"></div><input id="q" class="side-search" type="search" placeholder="Cari materi…" autocomplete="off" aria-label="Cari materi"><div id="menuList"></div><div id="trikBox"></div>';
     $('#trk').innerHTML = KC.tracks.map((tr) => '<button data-act="track" data-v="' + tr.id + '" aria-pressed="' + (S.track === tr.id) + '">' + (esc(tr.label) + '<small>' + esc(tr.sub) + '</small>') + '</button>').join('');
     const q = S.query.trim().toLowerCase(), sc = S.scope, curTopic = sc.type === 'topic' ? KC.topicById[sc.id] : null;
     const match = (t) => !q || (t.title + ' ' + t.blurb + (t.prereq ? ' prasyarat kalkulus' : '')).toLowerCase().includes(q);
@@ -105,7 +130,7 @@
       return '<details class="grp" data-g="' + g.id + '"' + (open ? ' open' : '') + '><summary>' + esc(g.title) + '<span class="acc">' + ts.length + '</span></summary><button class="scope mix" data-act="scope" data-type="group" data-id="' + g.id + '"' + (sc.type === 'group' && sc.id === g.id ? ' aria-current="true"' : '') + '><span>Campuran ' + (g.track === 'sekolah' ? 'kelas' : g.track === 'olim' ? 'kelompok' : 'bab') + ' ini</span></button>' + ts.map(topicBtn).join('') + '</details>';
     };
     const tracks = q ? KC.tracks.map((x) => x.id) : [S.track]; let h = '';
-    { const g = KC.groupById.trik, ts = KC.topics.filter((t) => t.group === 'trik' && match(t)); if (S.openGroups.trik === undefined) S.openGroups.trik = true; $('#trikBox').innerHTML = ts.length ? grpHTML(g, ts) : ''; $('#trikBox').hidden = !ts.length; }
+    { const g = KC.groupById.trik, ts = KC.topics.filter((t) => t.group === 'trik' && match(t)); $('#trikBox').innerHTML = ts.length ? grpHTML(g, ts) : ''; $('#trikBox').hidden = !ts.length; }
     for (const tid of tracks) {
       const gs = KC.groups.filter((g) => g.track === tid); let part = '';
       if (tid === 'olim') {
@@ -192,7 +217,7 @@
       : '<button class="btn sm ghost" data-act="reset-ask">Hapus statistik</button>') + '</div>';
     root.innerHTML = h;
   };
-  U.resetStats = () => { store.topics = {}; store.total = { n: 0, c: 0 }; store.best = { streak: 0, marathon: 0 }; store.days = {}; store.cards = {}; U.save(); };
+  U.resetStats = () => { store.topics = {}; store.total = { n: 0, c: 0 }; store.best = { streak: 0, marathon: 0 }; store.days = {}; store.cards = {}; U.save(true); };
 })();
 
 ;

@@ -140,7 +140,18 @@
     return null;
   };
   // typed = {kind:'number'|'expr'|'tuple'|'text', ...}; kembalikan {ok, note?, msg?}
+  // "1.050" bisa berarti seribu lima puluh (pemisah ribuan) atau 1,05: coba apa adanya dulu, lalu cara Indonesia
+  const RIBUAN = /(?<![\d.,])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])/g;
+  KC.tanpaRibuan = (s) => String(s).replace(RIBUAN, (m) => m.replace(/\./g, ''));
   KC.checkTyped = function (typed, text) {
+    const hasil = periksa(typed, text);
+    if (hasil.ok || (typed.kind !== 'number' && typed.kind !== 'tuple')) return hasil;
+    const lain = KC.tanpaRibuan(text);
+    if (lain === String(text)) return hasil;
+    const h2 = periksa(typed, lain);
+    return h2.ok ? Object.assign(h2, { dibaca: lain }) : hasil;
+  };
+  function periksa(typed, text) {
     const vars = typed.vars || ['x'];
     try {
       if (typed.kind === 'text') {
@@ -184,7 +195,7 @@
       }
     } catch (err) { return { ok: false, msg: err.message, parseError: true }; }
     return { ok: false };
-  };
+  }
 })();
 
 ;

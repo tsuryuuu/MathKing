@@ -81,10 +81,12 @@
   }
   U.hintsHTML = (p) => p.hints.slice(0, S.hints).map((t, i) => '<div class="hint"><b>Petunjuk ' + (i + 1) + '</b>' + rich(t) + '</div>').join('');
   function actionsHTML(p) {
-    const s = S.session; let h = '<div class="actions">';
+    const s = S.session, lengket = !S.checked && usingTyped(p); let h = '<div class="actions' + (lengket ? ' lengket' : '') + '">';
     if (!S.checked) {
       h += '<button class="btn primary" data-act="check" id="btnCheck"' + (usingTyped(p) || S.picked ? '' : ' disabled') + '>Periksa jawaban</button>';
-      h += '<button class="btn" data-act="hint" id="btnHint"' + (S.hints >= p.hints.length ? ' disabled' : '') + '>Petunjuk (' + S.hints + '/' + p.hints.length + ')</button><span class="sp"></span>';
+      h += '<button class="btn" data-act="hint" id="btnHint"' + (S.hints >= p.hints.length ? ' disabled' : '') + '>Petunjuk (' + S.hints + '/' + p.hints.length + ')</button>';
+      // di mode isian, baris pertama menempel di bawah layar HP; tombol sisanya di baris sendiri
+      h += lengket ? '</div><div class="actions lain">' : '<span class="sp"></span>';
       if (s.type === 'latihan') h += '<button class="btn ghost" data-act="skip">Lewati</button>';
       h += '<button class="btn ghost" data-act="giveup">Menyerah, lihat pembahasan</button>';
     } else {
@@ -134,7 +136,7 @@
     let msg;
     if (c.ok) msg = (c.via === 'typed' ? 'Jawabanmu setara dengan kunci yang dihitung mesin.' + (c.note ? ' ' + esc(c.note) : '') : 'Pilihan ' + c.letter + ' tepat.') + (c.hints ? ' Kamu memakai ' + c.hints + ' petunjuk.' : '');
     else if (c.gaveUp) msg = 'Tidak apa-apa, ini pembahasannya. Jawaban yang benar: ' + goodShow + '.';
-    else if (c.via === 'typed') { let mine = esc(c.text); try { if (p.typed.kind === 'expr' || p.typed.kind === 'number') mine = math(A.tex(KC.parse(p.typed.sd ? KC.SD.normalize(c.text) : c.text, { vars: p.typed.vars || ['x'], plusC: !!p.typed.plusC })) + (p.typed.plusC && /\+\s*[cC]\s*$/.test(c.text) ? ' + C' : '')); } catch (e) { /* tampilkan apa adanya */ } msg = 'Jawabanmu ' + mine + ' belum sama dengan kunci. Jawaban yang benar: ' + goodShow + '.'; }
+    else if (c.via === 'typed') { let mine = esc(c.text); try { if (p.typed.kind === 'expr' || p.typed.kind === 'number') mine = math(A.tex(KC.parse(p.typed.sd ? KC.SD.normalize(c.text) : c.dibaca || c.text, { vars: p.typed.vars || ['x'], plusC: !!p.typed.plusC })) + (p.typed.plusC && /\+\s*[cC]\s*$/.test(c.text) ? ' + C' : '')); } catch (e) { /* tampilkan apa adanya */ } msg = 'Jawabanmu ' + mine + ' belum sama dengan kunci. Jawaban yang benar: ' + goodShow + '.'; }
     else msg = 'Kamu memilih ' + c.letter + '. Jawaban yang benar adalah ' + good.letter + ': ' + optInline(good) + '.';
     let h = '<div class="sec banner ' + (c.ok ? 'ok' : 'bad') + '" role="status"><div><h2>' + (c.ok ? 'Benar!' : c.gaveUp ? 'Pembahasan' : 'Belum tepat') + '</h2><p>' + msg + '</p>';
     if (c.guess) h += '<p><b>Kemungkinan kesalahanmu:</b> ' + rich(c.guess.why) + '</p>';

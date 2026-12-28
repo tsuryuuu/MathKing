@@ -115,7 +115,8 @@
       const text = S.typed.trim(); if (!text) { U.toast('Tulis jawabanmu dulu'); return; }
       const r = KC.checkTyped(p.typed, text);
       if (r.parseError) { U.toast(r.msg); return; }
-      res = { ok: !!r.ok, via: 'typed', text, note: r.note, guess: r.ok ? null : matchDistractor(p, text) };
+      const tebak = r.ok ? null : matchDistractor(p, text) || matchDistractor(p, KC.tanpaRibuan(text));
+      res = { ok: !!r.ok, via: 'typed', text, dibaca: r.dibaca, note: r.note, guess: tebak };
     } else {
       if (!S.picked) { U.toast('Pilih salah satu jawaban dulu'); return; }
       res = { ok: !!p.options.find((o) => o.letter === S.picked).ok, via: 'mc', letter: S.picked };
