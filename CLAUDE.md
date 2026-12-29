@@ -24,6 +24,9 @@ siklus ini sampai tuntas sebelum memberi laporan akhir.
 4. **Konfirmasi di akhir jawaban:** hash commit singkat, pesan commit, dan bahwa perubahan
    sudah masuk `main` di GitHub.
 
+Permintaan lewat komentar di Artifact juga mengikuti siklus ini: ubah `src/`, jangan mengedit
+halaman Artifact langsung (perubahannya akan tertimpa saat Artifact dirakit ulang dari repo).
+
 ## Aturan versi cache PWA (wajib)
 
 Setiap mengubah kode aplikasi, menambah materi, atau memperbaiki bug, sebelum build dan push:

@@ -89,8 +89,27 @@
     return lapis.filter(Boolean).reverse(); // paling dasar dulu
   }
   U.rantaiFondasi = rantai;
+  // ---------- cari materi tujuan ----------
+  const punyaPeta = () => KC.topics.filter((t) => pra(t.id).length);
+  const cocokTujuan = (q) => {
+    const kata = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!kata.length) return [];
+    return punyaPeta().filter((t) => { const teks = (t.title + ' ' + ((KC.groupById[t.group] || {}).title || '')).toLowerCase(); return kata.every((k) => teks.includes(k)); })
+      .sort((a, b) => kata.every((k) => b.title.toLowerCase().includes(k)) - kata.every((k) => a.title.toLowerCase().includes(k))).slice(0, 8); // cocok di judul didahulukan
+  };
+  const hasilTujuan = () => {
+    if (!(S.pfCari || '').trim()) return '';
+    const hit = cocokTujuan(S.pfCari);
+    return hit.length ? hit.map((t) => '<button class="btn ghost sm" data-b="tujuan" data-v="' + t.id + '"><span>' + esc(t.title) + '</span><small>' + esc((KC.groupById[t.group] || {}).title || '') + '</small></button>').join('')
+      : '<p class="cap">Tidak ada materi yang cocok.</p>';
+  };
+  function pilihTujuan(id) { S.fondasi = id; S.pfCari = ''; U.render(); }
+  document.addEventListener('input', (e) => { if (e.target.id === 'pfCari') { S.pfCari = e.target.value; $('#pfHasil').innerHTML = hasilTujuan(); } });
+  document.addEventListener('keydown', (e) => { if (e.target.id !== 'pfCari' || e.key !== 'Enter') return; e.preventDefault(); const hit = cocokTujuan(S.pfCari); if (hit.length) pilihTujuan(hit[0].id); });
+  document.addEventListener('click', (e) => { const t = e.target.closest('[data-b="tujuan"]'); if (t) pilihTujuan(t.dataset.v); });
+
   function fondasiHTML() {
-    const punya = KC.topics.filter((t) => pra(t.id).length);
+    const punya = punyaPeta();
     const bisa = (id) => !!id && punya.some((t) => t.id === id);
     if (!bisa(S.fondasi)) S.fondasi = [S.scope.type === 'topic' ? S.scope.id : '', S.track === 'diskrit' ? 'dk-proposisi' : 'tur-pangkat'].find(bisa) || (punya[0] || {}).id;
     if (!S.fondasi) return '<p class="cap">Belum ada peta prasyarat.</p>';
@@ -100,7 +119,7 @@
     const mulai = lemah[0] || semua.find((i) => status(i).s !== 'kuat');
     const pakai = (id) => semua.filter((x) => pra(x).includes(id)).map((x) => KC.topicById[x].title);
     const simpul = (id) => { const p = pakai(id); return '<div class="pf-simpul">' + ubin(id) + '<small><b>' + (JENJANG[KC.paketTopik(KC.topicById[id])] || '') + '</b>' + (p.length ? ' · fondasi untuk ' + esc(p.slice(0, 2).join(', ')) + (p.length > 2 ? ' +' + (p.length - 2) : '') : '') + '</small></div>'; };
-    return '<label class="cap" for="pfTujuan">Materi tujuan</label><select id="pfTujuan" class="pf-pilih">' + opsi + '</select>' +
+    return '<input id="pfCari" class="side-search" type="search" placeholder="🔍 Cari materi tujuan…" aria-label="Cari materi tujuan" autocomplete="off" value="' + esc(S.pfCari || '') + '"><div id="pfHasil" class="pf-hasil">' + hasilTujuan() + '</div><label class="cap" for="pfTujuan">Materi tujuan</label><select id="pfTujuan" class="pf-pilih">' + opsi + '</select>' +
       '<p><b>' + kuat + ' dari ' + dasar.length + ' fondasi sudah kuat</b> · ' + lemah.length + ' masih lemah. Baca dari atas (paling dasar) ke bawah.</p>' +
       (mulai ? '<div class="card ingat"><span>Mulai dari: <b>' + esc(KC.topicById[mulai].title) + '</b>' + (lemah.includes(mulai) ? ' (masih lemah)' : '') + '</span><button class="btn sm primary" data-act="practice-topic" data-id="' + mulai + '">Latih sekarang</button></div>' : '<div class="card ingat"><span>🎉 Seluruh rantai sudah kuat.</span></div>') +
       legenda() + '<ol class="pf">' + lapis.map((ids, i) => '<li class="card sec"><h2 class="bj-h">' + (i === lapis.length - 1 ? 'Tujuan' : 'Langkah ' + (i + 1)) + '</h2><div class="pt-grid">' + ids.map(simpul).join('') + '</div></li>').join('') + '</ol>';

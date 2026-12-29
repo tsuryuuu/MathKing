@@ -86,6 +86,21 @@ const KUNCI = 'kalkulus-tanpa-batas.v1';
   const s = await simpanan(p);
   cek('hapus statistik ikut menghapus catatan target dan cadangan', !Object.keys(s.capai || {}).length && !s.cadang);
 
+  // ---------- cari materi tujuan di Fondasi ----------
+  await p.evaluate(() => { KC.ui.S.belajar = 'fondasi'; }); await tab(p, 'belajar');
+  await p.fill('#pfCari', 'turunan');
+  const hit = await p.$$eval('#pfHasil [data-b="tujuan"]', (l) => l.map((x) => x.dataset.v));
+  cek('cari materi tujuan: ada hasil, paling banyak 8, fokus tetap di kolom cari', hit.length > 0 && hit.length <= 8 && (await p.evaluate(() => document.activeElement.id)) === 'pfCari', JSON.stringify(hit));
+  cek('fondasi tidak melebar di 375px', (await p.evaluate(() => document.documentElement.scrollWidth)) <= 375);
+  await p.screenshot({ path: '/tmp/v50-cari.png' });
+  const tujuan = hit[hit.length - 1];
+  await p.click('#pfHasil [data-v="' + tujuan + '"]');
+  cek('mengetuk hasil mengganti materi tujuan', (await p.$eval('#pfTujuan', (e) => e.value)) === tujuan && (await p.$eval('#pfCari', (e) => e.value)) === '');
+  await p.fill('#pfCari', 'turunan'); await p.press('#pfCari', 'Enter');
+  cek('Enter memilih hasil pertama', (await p.$eval('#pfTujuan', (e) => e.value)) === hit[0]);
+  await p.fill('#pfCari', 'zzzz');
+  cek('pencarian tanpa hasil diberi tahu', /Tidak ada materi/.test(await teks(p, '#pfHasil')));
+
   // ---------- pratinjau angka ribuan ----------
   for (const [topik, nama] of [['tur-pangkat', 'Universitas'], ['dk-himpunan', 'Diskrit']]) {
     await tab(p, 'latihan');

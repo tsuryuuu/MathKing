@@ -510,6 +510,10 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .tk .tk-cek{min-height:40px;min-width:40px;padding-left:6px;padding-right:6px}
 
 /* ---------- peta fondasi ---------- */
+.pf-hasil{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}
+.pf-hasil:empty{margin:0 0 10px}
+.pf-hasil .btn{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;text-align:left}
+.pf-hasil .btn small{color:var(--ink2);text-align:right}
 .pf-pilih{width:100%;max-width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
 .pf{list-style:none;margin:0;padding:0}
 .pf li+li{margin-top:30px;position:relative}
