@@ -34,7 +34,9 @@
     peta('topics', (v) => obj(v) && Number.isFinite(v.n) && Number.isFinite(v.c));
     peta('days', Number.isFinite); peta('cards', obj); peta('salah', obj); peta('akhir', (v) => typeof v === 'string');
     peta('log', (v) => obj(v) && obj(v.g));
-    peta('prefs', () => true);
+    peta('prefs', () => true); peta('capai', (v) => v === 1);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(store.mulaiTarget)) delete store.mulaiTarget;
+    if (!obj(store.cadang) || !Number.isFinite(store.cadang.n)) delete store.cadang;
     const t = obj(store.total) ? store.total : {}, b = obj(store.best) ? store.best : {};
     store.total = { n: angka(t.n), c: angka(t.c) };
     store.best = { streak: angka(b.streak), marathon: angka(b.marathon) };
@@ -60,6 +62,8 @@
   // ganti = true untuk hapus statistik dan pulihkan cadangan: isi tab ini sengaja menimpa
   U.save = (ganti) => {
     if (ganti !== true) serap();
+    // hari yang pernah memenuhi target tetap sah, walau targetnya kemudian dinaikkan
+    if (store.days[dayKey()] >= U.target()) (store.capai = store.capai || {})[dayKey()] = 1;
     try { localStorage.setItem(KEY, JSON.stringify(store)); dasar = KC.gabung.salin(store); } catch (e) { /* abaikan */ }
   };
   window.addEventListener('storage', (e) => {
@@ -74,7 +78,7 @@
   if (['mc', 'flash', 'typed'].includes(P.format)) S.format = P.format;
   if (['sekolah', 'olim', 'univ', 'diskrit'].includes(P.track)) S.track = P.track;
   if (P.scope && (P.scope.type === 'all' || (P.scope.type === 'level' && KC.schoolLevels.some((l) => l.id === P.scope.id)) || (P.scope.type === 'group' && KC.groups.some((g) => g.id === P.scope.id)) || (P.scope.type === 'topic' && KC.topicById[P.scope.id]))) S.scope = P.scope;
-  U.savePrefs = () => { store.prefs = { mode: S.mode, level: S.level, format: S.format, scope: S.scope, track: S.track, theme: store.prefs.theme, kbHP: store.prefs.kbHP, jenjang: store.prefs.jenjang, offline: store.prefs.offline }; U.save(); };
+  U.savePrefs = () => { store.prefs = { mode: S.mode, level: S.level, format: S.format, scope: S.scope, track: S.track, theme: store.prefs.theme, kbHP: store.prefs.kbHP, jenjang: store.prefs.jenjang, offline: store.prefs.offline, target: store.prefs.target }; U.save(); };
 
   U.toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(U._tt); U._tt = setTimeout(() => { t.hidden = true; }, 2200); };
 
@@ -88,12 +92,17 @@
     const d = dayKey(); store.days[d] = (store.days[d] || 0) + 1; U.save();
   };
   U.dayKey = dayKey; U.dayStreak = () => dayStreak();
+  U.PILIHAN_TARGET = [5, 10, 15, 20, 30, 50];
+  U.target = () => (U.PILIHAN_TARGET.includes(store.prefs.target) ? store.prefs.target : 10);
+  // sah untuk streak: target tercapai; hari sebelum fitur target ada cukup pernah berlatih
+  U.hariSah = (k) => !!(store.capai || {})[k] || (k < store.mulaiTarget && store.days[k] > 0);
+  if (!store.mulaiTarget) { store.mulaiTarget = dayKey(); if (!U.penggunaBaru) U.save(); } // pengguna baru belum ditulis: layar pilih jenjang harus tetap muncul
   U.autoLevel = (tid) => (store.topics[tid] && store.topics[tid].lv) || 1;
   const accOf = (tid) => { const t = store.topics[tid]; return t && t.n ? Math.round((100 * t.c) / t.n) : null; };
   function dayStreak() {
     let n = 0; const d = new Date();
-    if (!store.days[dayKey(d)]) d.setDate(d.getDate() - 1);
-    while (store.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    if (!U.hariSah(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (U.hariSah(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
 
@@ -105,6 +114,7 @@
   U.scopeTopics = () => {
     const sc = S.scope;
     if (sc.type === 'topic') return [KC.topicById[sc.id]].filter(Boolean);
+    if (sc.type === 'lemah') return sc.ids.map((id) => KC.topicById[id]).filter(Boolean);
     if (sc.type === 'group') return KC.topics.filter((t) => t.group === sc.id);
     if (sc.type === 'level') return KC.topics.filter((t) => (KC.groupById[t.group] || {}).level === sc.id);
     return KC.topics.filter((t) => trackOf(t) === S.track);
@@ -112,6 +122,7 @@
   U.scopeTitle = () => {
     const sc = S.scope;
     if (sc.type === 'topic') return KC.topicById[sc.id].title;
+    if (sc.type === 'lemah') return 'Latihan kelemahan (' + sc.ids.length + ' topik)';
     if (sc.type === 'group') return 'Campuran: ' + KC.groups.find((g) => g.id === sc.id).title;
     if (sc.type === 'level') return 'Campuran: ' + KC.schoolLevels.find((l) => l.id === sc.id).title;
     return S.track === 'sekolah' ? 'Semua materi sekolah (campuran)' : S.track === 'olim' ? 'Semua materi olimpiade (campuran)' : S.track === 'diskrit' ? 'Semua materi diskrit (campuran)' : 'Semua materi (campuran)';
@@ -217,7 +228,7 @@
       : '<button class="btn sm ghost" data-act="reset-ask">Hapus statistik</button>') + '</div>';
     root.innerHTML = h;
   };
-  U.resetStats = () => { store.topics = {}; store.total = { n: 0, c: 0 }; store.best = { streak: 0, marathon: 0 }; store.days = {}; store.cards = {}; U.save(true); };
+  U.resetStats = () => { store.topics = {}; store.total = { n: 0, c: 0 }; store.best = { streak: 0, marathon: 0 }; store.days = {}; store.cards = {}; store.capai = {}; delete store.cadang; U.save(true); };
 })();
 
 ;

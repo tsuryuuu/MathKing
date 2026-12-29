@@ -136,7 +136,7 @@
     let msg;
     if (c.ok) msg = (c.via === 'typed' ? 'Jawabanmu setara dengan kunci yang dihitung mesin.' + (c.note ? ' ' + esc(c.note) : '') : 'Pilihan ' + c.letter + ' tepat.') + (c.hints ? ' Kamu memakai ' + c.hints + ' petunjuk.' : '');
     else if (c.gaveUp) msg = 'Tidak apa-apa, ini pembahasannya. Jawaban yang benar: ' + goodShow + '.';
-    else if (c.via === 'typed') { let mine = esc(c.text); try { if (p.typed.kind === 'expr' || p.typed.kind === 'number') mine = math(A.tex(KC.parse(p.typed.sd ? KC.SD.normalize(c.text) : c.dibaca || c.text, { vars: p.typed.vars || ['x'], plusC: !!p.typed.plusC })) + (p.typed.plusC && /\+\s*[cC]\s*$/.test(c.text) ? ' + C' : '')); } catch (e) { /* tampilkan apa adanya */ } msg = 'Jawabanmu ' + mine + ' belum sama dengan kunci. Jawaban yang benar: ' + goodShow + '.'; }
+    else if (c.via === 'typed') { let mine = esc(c.text); try { if (p.typed.kind === 'expr' || p.typed.kind === 'number') mine = math(texKetik(p.typed.kind === 'number' ? c.text : '', p.typed.sd ? KC.SD.normalize(c.text) : c.dibaca || c.text, (s) => KC.parse(s, { vars: p.typed.vars || ['x'], plusC: !!p.typed.plusC })) + (p.typed.plusC && /\+\s*[cC]\s*$/.test(c.text) ? ' + C' : '')); } catch (e) { /* tampilkan apa adanya */ } msg = 'Jawabanmu ' + mine + ' belum sama dengan kunci. Jawaban yang benar: ' + goodShow + '.'; }
     else msg = 'Kamu memilih ' + c.letter + '. Jawaban yang benar adalah ' + good.letter + ': ' + optInline(good) + '.';
     let h = '<div class="sec banner ' + (c.ok ? 'ok' : 'bad') + '" role="status"><div><h2>' + (c.ok ? 'Benar!' : c.gaveUp ? 'Pembahasan' : 'Belum tepat') + '</h2><p>' + msg + '</p>';
     if (c.guess) h += '<p><b>Kemungkinan kesalahanmu:</b> ' + rich(c.guess.why) + '</p>';
@@ -151,6 +151,14 @@
     return h;
   }
 
+  // tampilkan titik ribuan persis seperti yang diketik (1.050 jangan jadi 1,05)
+  function texKetik(mentah, bersih, baca) {
+    const grup = KC.kelompokRibuan(mentah);
+    let tex = A.tex(baca(grup.length ? KC.tanpaRibuan(bersih) : bersih));
+    for (const g of grup) tex = tex.replace(new RegExp('(?<![\\d.])' + g.replace(/\./g, '') + '(?![\\d.])'), g.replace(/\./g, '{.}'));
+    return tex;
+  }
+
   U.updatePreview = function () {
     const el = $('#prev'); if (!el || !S.cur) return;
     const t = S.cur.typed, text = t && t.sd ? KC.SD.normalize(S.typed.trim()) : S.typed.trim();
@@ -158,9 +166,10 @@
     try {
       let html;
       if (t.kind === 'text') html = esc(text);
-      else if (t.kind === 'tuple') html = KC.parseTuple(text, { vars: [] }).map((a) => math(A.tex(a))).join(' ; ');
+      else if (t.kind === 'tuple') html = KC.parseTuple(KC.tanpaRibuan(text), { vars: [] }).map((a) => A.tex(a)).map((x) => math(KC.kelompokRibuan(S.typed).reduce((h, g) => h.replace(g.replace(/\./g, ''), g.replace(/\./g, '{.}')), x))).join(' ; ');
       else if (t.kind === 'number' && t.div !== undefined && KC.divWord(text)) html = esc(text);
-      else html = math(A.tex(KC.parse(text, { vars: t.kind === 'expr' ? t.vars || ['x'] : [], plusC: !!t.plusC })) + (t.plusC && /\+\s*[cC]\s*$/.test(text) ? ' + C' : ''));
+      else if (t.kind === 'number') html = math(texKetik(S.typed.trim(), text, (s) => KC.parse(s, { vars: [] })));
+      else html = math(A.tex(KC.parse(text, { vars: t.vars || ['x'], plusC: !!t.plusC })) + (t.plusC && /\+\s*[cC]\s*$/.test(text) ? ' + C' : ''));
       el.className = 'prev'; el.innerHTML = html;
     } catch (e) { el.className = 'prev err'; el.textContent = e.message; }
   };

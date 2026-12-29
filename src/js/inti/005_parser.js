@@ -143,6 +143,7 @@
   // "1.050" bisa berarti seribu lima puluh (pemisah ribuan) atau 1,05: coba apa adanya dulu, lalu cara Indonesia
   const RIBUAN = /(?<![\d.,])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])/g;
   KC.tanpaRibuan = (s) => String(s).replace(RIBUAN, (m) => m.replace(/\./g, ''));
+  KC.kelompokRibuan = (s) => String(s).match(RIBUAN) || [];
   KC.checkTyped = function (typed, text) {
     const hasil = periksa(typed, text);
     if (hasil.ok || (typed.kind !== 'number' && typed.kind !== 'tuple')) return hasil;

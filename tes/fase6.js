@@ -58,9 +58,11 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   await p.tap('[data-act="next"]');
   cek('soal berikutnya: transisi 150ms', await p.evaluate(() => { const e = document.querySelector('.prob.masuk'); return !!e && getComputedStyle(e).animationDuration === '0.15s'; }));
 
+  // streak baru menyala setelah target harian (10 soal) terpenuhi
+  await p.evaluate(() => { for (let i = 0; i < 9; i++) KC.ui.record({ topic: 'lim-substitusi', level: 1 }, true); });
   await p.tap('#tabs a[data-view="statistik"]');
   const bento = await p.evaluate(() => ({ kotak: document.querySelectorAll('.bento .bn').length, cincin: !!document.querySelector('.cincin'), n: document.querySelector('.bn-soal .angka').textContent, streak: document.querySelector('#btnRuntun').textContent }));
-  cek('statistik: bento 4 kotak dengan cincin, streak di header', bento.kotak === 4 && bento.cincin && bento.n === '1' && bento.streak === '1', JSON.stringify(bento));
+  cek('statistik: bento 4 kotak dengan cincin, streak di header', bento.kotak === 4 && bento.cincin && bento.n === '10' && bento.streak === '1', JSON.stringify(bento));
   await p.tap('.bn-peta [data-bn="fondasi"]');
   cek('tombol peta fondasi membuka sub-tab Fondasi', await p.evaluate(() => KC.ui.S.view === 'belajar' && !!document.querySelector('#pfTujuan')));
   await p.tap('#btnRuntun');

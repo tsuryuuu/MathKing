@@ -8,7 +8,7 @@
   // tujuh hari terakhir, paling kanan hari ini
   function pekan() {
     const d = new Date(), titik = [];
-    for (let i = 0; i < 7; i++) { titik.unshift(!!store.days[U.dayKey(d)]); d.setDate(d.getDate() - 1); }
+    for (let i = 0; i < 7; i++) { titik.unshift(U.hariSah(U.dayKey(d))); d.setDate(d.getDate() - 1); }
     return titik;
   }
   function peta() {

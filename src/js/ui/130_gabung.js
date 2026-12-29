@@ -8,7 +8,7 @@
 
   // angka yang bertambah dari dua tab harus dijumlahkan selisihnya, bukan diambil salah satu
   const JUMLAH = /^(total\.[nc]|topics\.[^.]+\.[nc]|days\.[^.]+|log\.[^.]+\.[nc]|log\.[^.]+\.g\.[^.]+\.\d|cards\.[^.]+\.(n|salah)|salah\.[^.]+\.salah)$/;
-  const TERBESAR = /^(best\.[^.]+|salah\.[^.]+\.waktu)$/;
+  const TERBESAR = /^(best\.[^.]+|salah\.[^.]+\.waktu|cadang\.n)$/;
   const UTUH = /^prefs\.[^.]+$/;
 
   // isi lama dengan hitungan dinolkan: pijakan bila tab lain sudah menghapus sesuatu yang di sini masih bertambah
@@ -29,6 +29,7 @@
     if (sama(mereka, dasar)) return kita;
     if (kita === undefined) return mereka;
     if (mereka === undefined) mereka = nol(dasar, jalur);
+    if (jalur === 'mulaiTarget' && mereka) return kita < mereka ? kita : mereka;
     if (JUMLAH.test(jalur)) return Math.max(0, (mereka || 0) + kita - (dasar || 0));
     if (TERBESAR.test(jalur)) return Math.max(mereka || 0, kita);
     if (/^akhir\.[^.]+$/.test(jalur) && typeof mereka === 'string') return riwayat(dasar || '', kita, mereka);

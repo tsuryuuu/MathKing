@@ -62,11 +62,29 @@
     store.cards = isi(d.cards, (v) => { const r = obj(v), o = { ok: r.ok ? 1 : 0, n: angka(r.n) }; if (tgl.test(r.due)) { o.due = r.due; o.box = Math.min(5, angka(r.box)); } if (r.salah) o.salah = angka(r.salah); return o; });
     store.log = isi(d.log, (v) => ({ n: angka(obj(v).n), c: angka(obj(v).c), g: isi(obj(v).g, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]) }), tgl);
     store.akhir = isi(d.akhir, (v) => String(v).replace(/[^01]/g, '').slice(-10));
+    store.capai = isi(d.capai, () => 1, tgl);
+    store.mulaiTarget = tgl.test(d.mulaiTarget) ? d.mulaiTarget : U.dayKey();
+    if (U.PILIHAN_TARGET.includes(d.target)) store.prefs.target = d.target;
+    store.cadang = { n: store.total.n }; // teksnya sedang dipegang pengguna
     store.salah = {};
     for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; }
     U.save(true); return true;
   }
-  const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {} } });
+  const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target() } });
+  // dicatat hanya bila teksnya benar-benar masuk papan klip
+  function tandaiCadang(n) {
+    store.cadang = { n }; U.save();
+    const x = $('#view .cadang-ingat'); if (x) x.remove();
+  }
+  U.salinCadangan = () => {
+    const el = $('#cad'), n = store.total.n; el.value = cadangan(); el.select();
+    const gagal = () => { el.scrollIntoView({ block: 'center' }); U.toast('Teks sudah dipilih. Salin secara manual.'); };
+    try { navigator.clipboard.writeText(el.value).then(() => { tandaiCadang(n); U.toast('Cadangan disalin'); }, gagal); } catch (err) { gagal(); }
+  };
+  document.addEventListener('copy', (e) => {
+    const el = e.target;
+    if (el && el.id === 'cad' && el.selectionStart === 0 && el.selectionEnd === el.value.length && el.value.startsWith('{"app":"kalkulus-tanpa-batas"')) tandaiCadang(store.total.n);
+  });
   let siap = null;
   const statLama = U.viewStats;
   U.viewStats = function () {
@@ -80,10 +98,7 @@
     const t = e.target.closest('[data-f]'); if (!t) return;
     const a = t.dataset.f;
     if (a === 'tempo') { U.bukaTempo(); const tab = $('#tabs a[data-view="hafalan"]'); tab.click(); }
-    else if (a === 'salin') {
-      const el = $('#cad'); el.value = cadangan(); el.select();
-      const gagal = () => U.toast('Teks sudah dipilih. Salin secara manual.');
-      try { navigator.clipboard.writeText(el.value).then(() => U.toast('Cadangan disalin'), gagal); } catch (err) { gagal(); }
+    else if (a === 'salin') { U.salinCadangan();
     } else if (a === 'pulih') { siap = $('#cad').value.trim(); if (!siap) U.toast('Tempel teks cadangan dulu'); else $('#pulihYa').hidden = false; }
     else if (a === 'ya') { const ok = pulihkan(siap || ''); siap = null; if (ok) { U.render(); U.toast('Data dipulihkan'); } else { $('#pulihYa').hidden = true; U.toast('Teks cadangan tidak dikenali'); } }
   });

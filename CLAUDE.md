@@ -48,12 +48,18 @@ Dikerjakan serentak setelah semua jalur materi lengkap.
 - [x] Peta fondasi visual di tab Belajar (prasyarat tiap materi sampai tingkat SD).
 
 ## Roadmap Jangka Panjang (Pasca-v49)
-Hasil audit v48 (2026-12-28); dikerjakan setelah kuota reset.
+Hasil audit v48 (2026-12-28).
+
+### Selesai di v50 (Smart Daily Coach & Data Safety)
+- [x] Kartu "Hari Ini Ngapain?" di Statistik dan ringkasannya di Belajar: latih topik lemah dan ulang kartu jatuh tempo.
+- [x] Target Harian (default 10, diatur di kartunya) sebagai patokan streak; riwayat sebelum v50 tetap dihitung.
+- [x] Pengingat menyalin cadangan data setiap 25 soal baru (atau bila belum pernah).
+- [x] Pratinjau jawaban Universitas/Diskrit menampilkan titik ribuan seperti yang diketik.
+
+### Fokus utama v51
 - [ ] Tambah variasi soal pada 15 generator kalkulus terparah (pusat massa, deret, cakram). Terburuk: `apl-pusat-massa` Sulit hanya 2 soal unik dari 120 seed; `der-operasi`, `der-teleskop`, `mul-garis` hanya 3.
-- [ ] Fitur "Hari Ini Ngapain?": tombol aksi di dasbor Bento untuk mengulang soal salah dan kartu jatuh tempo.
-- [ ] Tes Penempatan singkat untuk pengguna baru dari nol, dan Target Harian sebagai patokan streak.
+- [ ] Tes Penempatan singkat untuk pengguna baru dari nol.
 - [ ] Grafik baru dan slider interaktif untuk Limit (5 dari 12 punya grafik, belum ada slider) dan Deret (belum ada grafik).
-- [ ] Pengingat berkala untuk menyalin cadangan data.
 
 ### Temuan audit lain (belum dikerjakan)
 - [ ] `src/js/ui/111_hafal.js` memuat satu baris data 118 KB; pindahkan ke paket malas (memperkecil muatan awal).
