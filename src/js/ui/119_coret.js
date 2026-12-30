@@ -142,6 +142,5 @@
   }, true);
   window.addEventListener('resize', ukur);
   window.addEventListener('hashchange', tutup);
-  const gambar = U.render;
-  U.render = function () { const hasil = gambar.apply(this, arguments); if (S.cur && S.cur.code !== kode) { soalBaru(); tutup(); } if (S.cur && S.checked) lupakan(); return hasil; };
+  U.kait.coret = () => { if (S.cur && S.cur.code !== kode) { soalBaru(); tutup(); } if (S.cur && S.checked) lupakan(); };
 })();

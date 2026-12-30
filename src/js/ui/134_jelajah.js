@@ -105,7 +105,6 @@
     const id = S.readTopic || (S.scope.type === 'topic' ? S.scope.id : ''), artikel = $('#view article.card.mat');
     if (DATA[id] && artikel && !$('.jelajah', artikel)) pasang(artikel, id);
   }
-  const render = U.render;
-  U.render = function () { const hasil = render.apply(this, arguments); hias(); return hasil; };
+  U.kait.jelajah = hias;
   document.addEventListener('input', (e) => { const k = e.target.closest && e.target.closest('.geser.jl'); if (k) gambar(k); });
 })();

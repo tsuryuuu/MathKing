@@ -16,7 +16,13 @@
   const soal = (r, o) => {
     const a = nil(o.ans), skala = (k) => mul(q(Math.round(k * 2), 2), o.ans);
     const mist = o.mist.concat(CADANGAN.map(([k, why]) => [skala(k), why])).filter((m) => { const v = nil(m[0]); return Math.abs(v - a) > 0.02 * Math.max(Math.abs(a), 0.5); });
-    return L.numSpec(r, { stem: o.stem, ans: o.ans, okWhy: 'Benar. ' + o.alasan, mist, intuition: o.ide, steps: o.steps, hints: o.hints, verify: () => { const got = o.cek(), ex = nil(o.ans), ok = KC.close(got, ex, 1e-5, 1e-6); return { ok, detail: 'Mesin ' + o.cara + ': ' + fmt(got) + ' dibandingkan ' + fmt(ex) + (ok ? ' ✓' : ' ✗') }; } });
+    const hasil = L.numSpec(r, { stem: o.stem, ans: o.ans, okWhy: 'Benar. ' + o.alasan, mist, intuition: o.ide, steps: o.steps, hints: o.hints, verify: () => { const got = o.cek(), ex = nil(o.ans), ok = KC.close(got, ex, 1e-5, 1e-6); return { ok, detail: 'Mesin ' + o.cara + ': ' + fmt(got) + ' dibandingkan ' + fmt(ex) + (ok ? ' ✓' : ' ✗') }; } });
+    // soal "f(x)=…, tentukan f'(a)": pasang grafik f dengan titik soalnya
+    if (/^Jika \$f\(x\)=.*tentukan \$f'\(/.test(o.stem)) {
+      terakhir = null; o.cek();
+      if (terakhir) hasil.plot = G.grafikTurunan(terakhir.f, [terakhir.x - 1, terakhir.x + 1], terakhir.x);
+    }
+    return hasil;
   };
   const wrap = (id, baru) => {
     const t = KC.topicById[id]; if (!t) throw new Error('topik tak ada: ' + id);
@@ -29,7 +35,8 @@
   };
   const jumlah = (f, a, b) => { let s = 0; for (let n = a; n <= b; n++) s += f(n); return s; };
   const int = (f, a, b) => N.integrate(f, a, b);
-  const turun = (f, x) => N.diff(f, x, 1e-4);
+  let terakhir = null; // fungsi dan titik yang terakhir diturunkan cek(), dipakai untuk grafik pembahasan
+  const turun = (f, x) => { terakhir = { f, x }; return N.diff(f, x, 1e-4); };
 
   // ------------------------------------------------------------ apl-pusat-massa
   const PM = 'Pusat massa adalah rata-rata posisi yang dibobot massa: momen dibagi massa total, $\\bar x=\\dfrac{\\int x\\,\\rho\\,dx}{\\int\\rho\\,dx}$.';

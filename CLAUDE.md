@@ -68,12 +68,12 @@ Hasil audit v48 (2026-12-28).
 ### Temuan audit lain (belum dikerjakan)
 - [x] Nama kartu hafalan (116 KB) jadi paket malas `src/js/hafal/200_nama.js`; halaman utama 1178 KB → 1063 KB (dijaga `tes/fase12.js`).
 - [x] Kunjungan pertama tidak lagi mengunduh `index.html` dan font dua kali (service worker memakai `no-cache`, dijawab 304).
-- [ ] `U.render` dibungkus bertumpuk oleh banyak modul; urutan berkas menentukan perilaku.
+- [x] Urutan lapisan `U.render` dirakit di satu tempat (`src/js/ui/136_render.js`, kait di `U.kait`). Modul baru menambah kait di sana, jangan membungkus `U.render` lagi (dijaga `tes/fase16.js`).
 - [x] Soal konsep diberi label jujur ("Soal konsep: kunci dari definisi"), verifikasi yang tadinya cuma teks dijadikan hitungan, dan kunci salah di Galat hampiran deret level sedang diperbaiki (dijaga `tes/fase14.js`).
 - [x] Audit kunci vs pembahasan (2026-12-30): tidak ada kunci salah lain yang ditemukan lewat pindaian otomatis + cek sampel; pengecoh mati di Luas permukaan diperbaiki. Beberapa pembahasan limit berhenti di pecahan (mis. 6/2) tanpa hasil akhir.
 - [x] Pembahasan limit selalu menyebut hasil akhirnya, dan teks "Idenya/Caranya" mengikuti jenis soal di topik campuran (dijaga `tes/fase15.js`).
 - [x] Coretan soal yang belum dijawab bertahan setelah muat ulang (12 jam, kunci terpisah `mathking.coret`); Back Android menutup coretan/laci lewat `CloseWatcher` (dijaga `tes/fase13.js`).
-- [x] Pembahasan turunan dasar (soal jalur `G.deriv`) punya grafik dan slider garis singgung; pilihan kembar di akar kompleks diperbaiki; soal limit di titik berhingga memakai slider mendekati titik (`tes/fase16.js`, `tes/fase14.js`).
+- [x] Pembahasan turunan dasar (soal jalur `G.deriv`) punya grafik dan slider garis singgung; pilihan kembar di akar kompleks diperbaiki; soal limit di titik berhingga memakai slider mendekati titik (`tes/fase16.js`, `tes/fase14.js`). Variasi turunan "f(x)=…, tentukan f'(a)" juga bergrafik.
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja

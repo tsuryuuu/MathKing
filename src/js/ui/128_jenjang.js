@@ -78,8 +78,7 @@
   }
   const menu = U.renderMenu;
   U.renderMenu = function () { menu.apply(this, arguments); atur(); };
-  const render = U.render;
-  U.render = function () { return S.view === 'jenjang' ? layar() : render.apply(this, arguments); };
+  U.kait.jenjang = () => { if (S.view !== 'jenjang') return false; layar(); return true; };
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest && e.target.closest('[data-so]'); if (!t) return;

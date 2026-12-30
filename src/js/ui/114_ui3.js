@@ -138,6 +138,8 @@
     const p = S.cur; if (!p || S.checked || S.hints >= p.hints.length) return;
     S.hints++; $('#hints').innerHTML = U.hintsHTML(p); const b = $('#btnHint'); if (b) { b.textContent = 'Petunjuk (' + S.hints + '/' + p.hints.length + ')'; if (S.hints >= p.hints.length) b.disabled = true; }
   }
+  // lapisan tambahan diisi modul lain; urutan jalannya ditentukan di 136_render.js
+  U.kait = {};
   U.render = function () {
     $$('#tabs a').forEach((a) => { if (a.dataset.view === (S.view === 'ringkasan' ? 'latihan' : S.view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     U.renderMenu();

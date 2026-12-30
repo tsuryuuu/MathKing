@@ -68,6 +68,24 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
     const m = Number((t.split('kemiringan singgung ≈ ')[1] || 'x').replace('−', '-').replace(',', '.'));
     cek(id + ': kemiringan di titik soal = kunci', Math.abs(m - nilai) <= 0.02 * Math.max(1, Math.abs(nilai)), nilai + ' | ' + t);
   }
+  // variasi "Jika f(x)=…, tentukan f'(a)": semuanya bergrafik, dan kemiringan kurva di titiknya = kunci
+  const lolos = await p.evaluate(() => {
+    const buruk = []; let n = 0;
+    for (const id of ['tur-trig', 'tur-eksplog', 'tur-hiperbolik', 'tur-arc']) for (let l = 1; l <= 3; l++) for (let s = 1; s <= 80; s++) {
+      const q = KC.generate(id, l, s); if (!/^Jika \$f\(x\)=.*tentukan \$f'\(/.test(q.stem)) continue;
+      n++; const pt = q.plot && (q.plot.points || [])[0];
+      if (!pt) { buruk.push(q.code + ' tanpa grafik'); continue; }
+      const f = q.plot.curves[0].f, h = 1e-5, m = (f(pt.x + h) - f(pt.x - h)) / (2 * h), ok = q.options.find((o) => o.ok);
+      const kunci = typeof ok.v === 'number' ? ok.v : ok.q ? Number(ok.q.n) / Number(ok.q.d) : KC.A.constVal(ok.ast);
+      if (!(Math.abs(m - kunci) <= 1e-3 * Math.max(1, Math.abs(kunci)))) buruk.push(q.code + ' ' + m + ' vs ' + kunci);
+    }
+    return { n, buruk };
+  });
+  cek('variasi turunan: semua bergrafik dan cocok dengan kunci (' + lolos.n + ' soal)', lolos.n > 100 && lolos.buruk.length === 0, lolos.buruk.length + 'x ' + lolos.buruk.slice(0, 4).join(' ; '));
+  // urutan lapisan tampilan ditentukan di satu tempat saja (136_render.js)
+  const fs = require('fs'), dirUI = path.resolve(__dirname, '../src/js/ui');
+  const pembungkus = fs.readdirSync(dirUI).filter((f) => /U\.render\s*=/.test(fs.readFileSync(path.join(dirUI, f), 'utf8'))).sort().join();
+  cek('U.render hanya dirakit di 114, 115, dan 136', pembungkus === '114_ui3.js,115_paket.js,136_render.js', pembungkus);
   cek('tanpa galat halaman', galat.length === 0, galat.join(' | '));
   await b.close();
   console.log(gagal ? gagal + ' GAGAL' : 'SEMUA LULUS'); process.exit(gagal ? 1 : 0);

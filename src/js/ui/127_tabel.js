@@ -59,8 +59,7 @@
     const k = document.createElement('section'); k.className = 'card sec tk'; k.innerHTML = isiKartu();
     $('#view').appendChild(k);
   }
-  const render = U.render;
-  U.render = function () { const hasil = render.apply(this, arguments); hias(); return hasil; };
+  U.kait.tabel = hias;
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest && e.target.closest('[data-tk]'); if (!t) return;

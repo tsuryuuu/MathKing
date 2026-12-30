@@ -125,8 +125,7 @@
     const t = KC.topicById[id]; if (!t) return;
     $$('#view svg.plot[data-plot]').forEach((svg) => { if (!svg.nextElementSibling || !svg.nextElementSibling.classList.contains('geser')) pasang(svg, t.group); });
   }
-  const render = U.render;
-  U.render = function () { const hasil = render.apply(this, arguments); hias(); return hasil; };
+  U.kait.geser = hias;
   // slider dengan step="any" bergeser terlalu halus lewat keyboard, jadi panah diberi langkah 1/100
   document.addEventListener('keydown', (e) => {
     const el = e.target, k = el.closest && el.closest('.geser:not(.jl)'); if (!k) return;

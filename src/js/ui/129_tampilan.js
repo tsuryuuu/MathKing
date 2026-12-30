@@ -57,8 +57,7 @@
     if (meta && warna) meta.content = warna;
   }
 
-  const render = U.render;
-  U.render = function () { const hasil = render.apply(this, arguments); lencana(); transisi(); return hasil; };
+  U.kait.tampilan = () => { lencana(); transisi(); };
 
   const buka = (view) => { const a = $('#tabs a[data-view="' + view + '"]'); if (a) a.click(); };
   document.addEventListener('click', (e) => {

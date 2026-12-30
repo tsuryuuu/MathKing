@@ -128,8 +128,7 @@
       }
     }
   }
-  const gambar = U.render;
-  U.render = function () { const hasil = gambar.apply(this, arguments); hias(); return hasil; };
+  U.kait.jembatan = hias;
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest && e.target.closest('[data-j]'); if (!t) return;

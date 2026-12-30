@@ -74,8 +74,7 @@
       ? '<div class="card tp"><p><b>Soal tes belum bisa dimuat.</b> Sambungkan internet, lalu coba lagi.</p><div class="actions"><button type="button" class="btn" data-tp="ulang">Coba lagi</button><button type="button" class="btn ghost" data-tp="keluar">Pilih jenjang sendiri</button></div></div>'
       : t.soal ? layarSoal() : '<p class="loading" role="status">Menyiapkan soal…</p>';
   }
-  const render = U.render;
-  U.render = function () { return S.view === 'tes' && t ? layar() : render.apply(this, arguments); };
+  U.kait.tes = () => { if (S.view !== 'tes' || !t) return false; layar(); return true; };
   U.tes = { keadaan: () => t };
 
   document.addEventListener('click', (e) => {
