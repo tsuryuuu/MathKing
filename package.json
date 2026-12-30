@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "python3 build.py",
-    "test": "python3 build.py && node tes/perilaku.js && node tes/teks.js && node tes/layar.js && node tes/pwa.js && node tes/paket.js && node tes/fase2.js && node tes/fase3.js && node tes/diskrit.js && node tes/fase5.js && node tes/fase6.js && node tes/fase7.js && node tes/fase8.js && node tes/fase9.js && node tes/fase10.js && node tes/fase11.js && node tes/fase12.js && node tes/fase13.js && node tes/fase14.js && node tes/fase15.js"
+    "test": "python3 build.py && node tes/perilaku.js && node tes/teks.js && node tes/layar.js && node tes/pwa.js && node tes/paket.js && node tes/fase2.js && node tes/fase3.js && node tes/diskrit.js && node tes/fase5.js && node tes/fase6.js && node tes/fase7.js && node tes/fase8.js && node tes/fase9.js && node tes/fase10.js && node tes/fase11.js && node tes/fase12.js && node tes/fase13.js && node tes/fase14.js && node tes/fase15.js && node tes/fase16.js"
   },
   "devDependencies": {
     "playwright": "1.63.0"

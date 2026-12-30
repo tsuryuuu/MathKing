@@ -63,7 +63,7 @@ Hasil audit v48 (2026-12-28).
 - [x] Tambah variasi soal pada 15 generator kalkulus terparah: tiap level kini minimal 30 soal unik dari 120 seed (bentuk baru di `src/js/kalkulus/066_gen_zvar6.js`, dijaga `tes/fase9.js`).
 - [x] Tes Penempatan singkat untuk pengguna baru dari nol (`src/js/ui/133_tes.js`; hasil tidak dicatat ke statistik).
 - [x] Variasi tahap dua: 15 level pada 12 topik yang ragamnya di bawah 10 kini minimal 30 dari 120 seed (`src/js/kalkulus/066_gen_zvar7.js`, dijaga `tes/fase9.js`). Sisanya paling tipis 10 ragam.
-- [x] Kartu "Coba geser" di 12 materi Limit dan 9 materi Deret (`src/js/ui/134_jelajah.js`, dijaga `tes/fase11.js`). Grafik soal latihan Limit/Deret belum punya slider.
+- [x] Kartu "Coba geser" di 12 materi Limit dan 9 materi Deret (`src/js/ui/134_jelajah.js`, dijaga `tes/fase11.js`). Grafik pembahasan soal latihan Limit sudah punya slider (dekat / makin jauh, dijaga `tes/fase16.js`); soal latihan Deret tidak punya grafik.
 
 ### Temuan audit lain (belum dikerjakan)
 - [x] Nama kartu hafalan (116 KB) jadi paket malas `src/js/hafal/200_nama.js`; halaman utama 1178 KB → 1063 KB (dijaga `tes/fase12.js`).

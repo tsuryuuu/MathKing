@@ -1,4 +1,4 @@
-/* geser.js: slider pada grafik pembahasan turunan (garis singgung) dan integral (luas daerah). */
+/* geser.js: slider pada grafik pembahasan turunan (garis singgung), integral (luas daerah), dan limit (x mendekat / menjauh). */
 (function () {
   'use strict';
   const KC = globalThis.KC, U = KC.ui, { $$, S } = U;
@@ -27,7 +27,17 @@
   }
   U.geser = { singgung, luas };
 
+  // angka untuk limit: 5 desimal, ribuan pakai titik
+  const rinci = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('id-ID') : String(Number(v.toFixed(5)) || 0).replace('.', ',')).replace('-', '−');
+  const nilaiF = (v) => (Number.isFinite(v) ? 'f(x) ≈ ' + rinci(v) : 'f(x) tidak terdefinisi');
+
   function jenis(spec, grup) {
+    if (grup === 'limit') {
+      const c = (spec.curves || [])[0], h = (spec.hlines || [])[0], p = (spec.points || [])[0];
+      if (S.view !== 'latihan' || !c || !c.f || !h) return null;
+      if (S.cur.topic === 'lim-tak-hingga') return 'jauh';
+      return p && Math.abs(p.y - h.y) < 1e-9 && p.x > spec.xmin && p.x < spec.xmax ? 'dekat' : null; // titiknya harus benar-benar titik limit
+    }
     if (spec.shade) return grup === 'integral' || grup === 'aplintegral' ? 'luas' : null;
     const c = (spec.curves || [])[0];
     return (grup === 'turunan' || grup === 'aplturunan') && c && c.f ? 'singgung' : null;
@@ -35,7 +45,21 @@
 
   function gambar(kotak) {
     const g = kotak.geser, x = Number(kotak.input.value), { spec, sx, sy } = g;
-    if (g.jenis === 'singgung') {
+    if (g.jenis === 'dekat') {
+      const k = x / 100, h = g.h0 * Math.pow(1e-4 / g.h0, k), f = spec.curves[0].f;
+      let titik = '';
+      const baris = [['kiri', g.a - h, 'gs-titik'], ['kanan', g.a + h, 'pt']].map(([sisi, u, kelas]) => {
+        const y = aman(f, u);
+        if (Number.isFinite(y)) titik += '<circle class="' + kelas + '" cx="' + sx(u) + '" cy="' + sy(y) + '" r="5"/>';
+        return sisi + ': x = ' + rinci(u) + ' → ' + nilaiF(y);
+      });
+      kotak.lapis.innerHTML = titik; kotak.hasil.textContent = baris.join('\n') + '\nlimitnya: ' + rinci(spec.hlines[0].y);
+    } else if (g.jenis === 'jauh') {
+      // skala log supaya x bisa sampai sangat jauh; titiknya ditahan di tepi grafik bila sudah keluar
+      const u = g.arah * g.x0 * Math.pow(g.xjauh / g.x0, x / 100), y = aman(spec.curves[0].f, u), tepi = Math.max(g.xmin, Math.min(g.xmax, u));
+      kotak.lapis.innerHTML = Number.isFinite(y) ? '<circle class="gs-titik" cx="' + sx(tepi) + '" cy="' + sy(y) + '" r="5"/>' : '';
+      kotak.hasil.textContent = 'x = ' + rinci(u) + (tepi !== u ? ' (di luar grafik, titik ditahan di tepi)' : '') + '\n' + nilaiF(y) + '\nasimtot datar: y = ' + rinci(spec.hlines[0].y);
+    } else if (g.jenis === 'singgung') {
       const r = singgung(spec.curves[0].f, x, g.xmax - g.xmin);
       const titik = Number.isFinite(r.y) ? '<circle class="gs-titik" cx="' + sx(x) + '" cy="' + sy(r.y) + '" r="5"/>' : '';
       if (r.pesan) { kotak.lapis.innerHTML = titik; kotak.hasil.textContent = 'x = ' + fmt(x) + ': ' + r.pesan + '.'; return; }
@@ -57,16 +81,30 @@
   function pasang(svg, grup) {
     const g = U.grafik.get(Number(svg.dataset.plot)); if (!g) return;
     const j = jenis(g.spec, grup); if (!j) return;
-    const id = 'gs' + svg.dataset.plot, sh = g.spec.shade;
-    const min = j === 'luas' ? Math.min(sh.a, sh.b) : g.xmin, max = j === 'luas' ? Math.max(sh.a, sh.b) : g.xmax;
+    const id = 'gs' + svg.dataset.plot, sh = g.spec.shade, tambah = {};
+    let min = g.xmin, max = g.xmax, awal, label;
+    if (j === 'dekat') {
+      const a = g.spec.points[0].x;
+      Object.assign(tambah, { a, h0: Math.min(a - g.xmin, g.xmax - a) * 0.8 });
+      min = 0; max = 100; awal = 20; label = 'Geser untuk mendekatkan x ke titiknya';
+    } else if (j === 'jauh') {
+      const arah = /\\to\s*-\s*\\infty/.test(S.cur.stem || '') ? -1 : 1; // soal x → −∞ digeser ke kiri
+      // mulai setelah asimtot tegak terluar supaya tidak melompati daerah yang meledak
+      const x0 = Math.max(0, ...(g.spec.vlines || []).map((v) => arah * v.x)) + 1;
+      Object.assign(tambah, { arah, x0, xjauh: x0 * 1e4 });
+      min = 0; max = 100; awal = 15; label = 'Geser x makin jauh ke ' + (arah > 0 ? 'kanan' : 'kiri');
+    } else if (j === 'luas') {
+      min = Math.min(sh.a, sh.b); max = Math.max(sh.a, sh.b); awal = sh.b; label = 'Geser batas kanan x';
+    } else {
+      awal = ((g.spec.points || []).find((p) => p.x >= min && p.x <= max) || { x: (min + max) / 2 }).x; label = 'Geser titik x pada kurva';
+    }
     if (!(max > min)) return;
-    const awal = j === 'luas' ? sh.b : ((g.spec.points || []).find((p) => p.x >= min && p.x <= max) || { x: (min + max) / 2 }).x;
     const kotak = document.createElement('div'); kotak.className = 'geser';
-    kotak.innerHTML = '<label for="' + id + '">' + (j === 'luas' ? 'Geser batas kanan x' : 'Geser titik x pada kurva') + '</label><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="any"><output></output>';
+    kotak.innerHTML = '<label for="' + id + '">' + label + '</label><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="any"><output></output>';
     svg.after(kotak);
     const lapis = document.createElementNS('http://www.w3.org/2000/svg', 'g'); lapis.setAttribute('clip-path', 'url(#' + g.klip + ')'); svg.appendChild(lapis);
     if (j === 'luas') { const asli = svg.querySelector('.sh'); if (asli) asli.classList.add('redup'); }
-    Object.assign(kotak, { geser: Object.assign({ jenis: j }, g), lapis, input: kotak.querySelector('input'), hasil: kotak.querySelector('output') });
+    Object.assign(kotak, { geser: Object.assign({ jenis: j }, g, tambah), lapis, input: kotak.querySelector('input'), hasil: kotak.querySelector('output') });
     kotak.input.value = awal; gambar(kotak);
   }
 
