@@ -599,6 +599,50 @@
     return q;
   };
 })();
+/* pembahasan limit yang berhenti di bentuk antara (mis. 6/2) ditutup dengan hasilnya */
+(function () {
+  const KC = globalThis.KC, asal = KC.generate;
+  const rapi = (s) => String(s).replace(/\\left|\\right|\\[,;!: ]|[\s$]/g, '').replace(/[.]+$/, '');
+  KC.generate = function (id) {
+    const q = asal.apply(this, arguments);
+    const o = q && /^lim-/.test(id) && q.options.find((x) => x.ok);
+    if (o && o.tex != null && o.why) {
+      const a = rapi(o.tex), disebut = (o.why.match(/\$[^$]+\$/g) || []).map(rapi).some((m) => m === a || ['=', '\\to', '\\approx'].some((t) => m.endsWith(t + a)));
+      if (!disebut) o.why += ' Jadi hasilnya $' + o.tex + '$.';
+    }
+    return q;
+  };
+})();
+/* teks "Idenya/Caranya" berlaku per topik; jenis soal yang berbeda di dalam topik itu diberi teksnya sendiri */
+(function () {
+  const KC = globalThis.KC, asal = KC.generate;
+  const LAIN = {
+    'smp8-pythagoras': [[/sudut (keliling|pusat)|\\angle|busur|juring/i, 'Sudut, busur, dan juring lingkaran saling sebanding: semuanya ditentukan oleh besar sudut pusatnya.', 'Kenali hubungan sudutnya atau hitung bagian lingkarannya (sudut pusat dibagi 360°).']],
+    'smp8-statpeluang': [[/Jangkauan|Kuartil|Median/, 'Statistik sebaran menunjukkan seberapa menyebar data dan di mana bagian-bagiannya berada.', 'Urutkan data dulu, lalu cari nilai terkecil, terbesar, atau median tiap kelompok.']],
+    'sma10-statkel': [[/Varians|Simpangan baku/, 'Varians dan simpangan baku mengukur seberapa jauh data menyebar dari rata-ratanya.', 'Hitung rata-rata, kuadratkan tiap selisih terhadapnya, rata-ratakan, lalu akarkan bila diminta simpangan baku.']],
+    'sma10-fungsi': [[/Domain|Daerah hasil/, 'Domain adalah masukan yang boleh dipakai; daerah hasil adalah semua keluaran yang mungkin.', 'Buang masukan yang membuat penyebut nol atau isi akar negatif; untuk daerah hasil cari nilai terkecil dan terbesarnya.']],
+    'sma10-real': [
+      [/irasional|bilangan bulat yang terletak/i, 'Bilangan irasional tidak bisa ditulis sebagai pecahan, misalnya akar dari bilangan yang bukan kuadrat sempurna.', 'Sederhanakan akarnya atau apit di antara dua bilangan kuadrat.'],
+      [/menunjukkan sifat/i, 'Sifat operasi (komutatif, asosiatif, distributif, dan lainnya) dikenali dari apa yang berubah antara kedua ruas.', 'Bandingkan ruas kiri dan kanan: urutan, pengelompokan, atau penyebaran perkalian.'],
+    ],
+    'sma11-barisan': [
+      [/aritmetika|disisipkan/i, 'Barisan aritmetika punya beda (selisih) yang tetap antar suku.', 'Tentukan suku pertama dan bedanya, lalu pakai rumus suku atau jumlah.'],
+      [/majemuk/i, 'Bunga majemuk adalah barisan geometri: tiap tahun modal dikali faktor yang sama.', 'Kalikan modal dengan (1 + bunga) sebanyak jumlah tahunnya.'],
+    ],
+    'sma11-logika': [[/Ingkaran|Konvers|Invers|Kontraposisi|tabel kebenaran/i, 'Pernyataan logika dinilai dari nilai kebenaran; implikasi punya bentuk turunan yang berbeda-beda.', 'Tulis simbolnya, lalu terapkan aturan ingkaran, pembalikan implikasi, atau tabel kebenaran.']],
+    'sma11-kalkulus': [[/\\lim/, 'Limit menanyakan nilai yang didekati fungsi, meski di titik itu sendiri bisa tak terdefinisi.', 'Substitusi dulu; kalau 0/0, faktorkan atau sederhanakan lalu substitusi lagi.']],
+    'sma12-kalkulus': [[/\\lim/, 'Limit trigonometri bertumpu pada satu fakta: sin u / u mendekati 1 saat u mendekati 0.', 'Bentuk pembilang dan penyebut agar muncul sin u / u, lalu ambil limitnya.']],
+    'sma12-bayes': [[/Tipe I|sampel|signifikansi/i, 'Uji hipotesis menilai dugaan tentang populasi lewat data sampel, dengan risiko salah yang dibatasi.', 'Kenali hipotesis, populasi, sampel, dan jenis galat yang mungkin sebelum memutuskan.']],
+    'sma12-inferensial': [[/H_0|Hasil uji|nilai kritis/, 'Uji hipotesis menanyakan: seandainya H0 benar, apakah hasil sampel ini terlalu aneh?', 'Hitung statistik ujinya, bandingkan dengan nilai kritis (satu atau dua arah), lalu putuskan.']],
+    'olD-rekurensi': [[/graf|turnamen|berderajat/i, 'Setiap sisi graf (atau pertandingan) dihitung dua kali bila derajat semua titik dijumlahkan.', 'Jumlahkan derajat atau pasangan, lalu bagi dua untuk mendapat banyak sisi.']],
+  };
+  KC.generate = function (id) {
+    const q = asal.apply(this, arguments);
+    const aturan = q && LAIN[id] && LAIN[id].find((x) => x[0].test(q.stem));
+    if (aturan && q.steps) q.steps = ['Idenya: ' + aturan[1], 'Caranya: ' + aturan[2]].concat(q.steps.filter((x) => !/^(Idenya|Caranya): /.test(x)));
+    return q;
+  };
+})();
 /* rumus TeX yang tercecer di kalimat biasa dibungkus $...$ agar tampil rapi */
 (function () {
   const KC = globalThis.KC, asal = KC.generate;
