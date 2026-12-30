@@ -70,7 +70,7 @@ Hasil audit v48 (2026-12-28).
 - [x] Kunjungan pertama tidak lagi mengunduh `index.html` dan font dua kali (service worker memakai `no-cache`, dijawab 304).
 - [ ] `U.render` dibungkus bertumpuk oleh banyak modul; urutan berkas menentukan perilaku.
 - [ ] Sebagian soal konsep memakai `check: () => true`, tetapi keterangan verifikasinya masih menyebut "dicek ulang".
-- [ ] Coretan hilang saat halaman dimuat ulang; tombol Back Android tidak menutup coretan/laci.
+- [x] Coretan soal yang belum dijawab bertahan setelah muat ulang (12 jam, kunci terpisah `mathking.coret`); Back Android menutup coretan/laci lewat `CloseWatcher` (dijaga `tes/fase13.js`).
 - [ ] Slider turunan hanya muncul di materi yang punya grafik (praktis 1 dari 15 turunan dasar).
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 

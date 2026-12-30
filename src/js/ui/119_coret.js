@@ -6,6 +6,27 @@
   const NAMA = { tinta: 'Hitam atau putih sesuai tema', merah: 'Merah', biru: 'Biru' };
   let setengah = false, diAtas = false, goresan = [], kode = null, warna = 'tinta', penghapus = false, aktif = null, kotak = null, kanvas, ctx;
 
+  // coretan soal yang belum dijawab disimpan, supaya tidak hilang bila HP memuat ulang halaman
+  const SIMPAN = 'mathking.coret', UMUR = 12 * 3600 * 1000;
+  let lepasKembali = null;
+  function baca() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SIMPAN));
+      return d && typeof d.kode === 'string' && Array.isArray(d.goresan) && d.goresan.every((g) => g && (g.kosong || Array.isArray(g.t))) && Date.now() - d.waktu < UMUR ? d : null;
+    } catch (e) { return null; }
+  }
+  const lupakan = () => { try { localStorage.removeItem(SIMPAN); } catch (e) { /* tanpa penyimpanan */ } };
+  function simpan() {
+    let mulai = 0; goresan.forEach((g, i) => { if (g.kosong) mulai = i + 1; });
+    if (!kode || S.checked || mulai === goresan.length) return lupakan();
+    const isi = goresan.slice(mulai).map((g) => ({ warna: g.warna, hapus: g.hapus, t: g.t.map(([x, y]) => [Math.round(x), Math.round(y)]) }));
+    let teks = JSON.stringify({ kode, goresan: isi, waktu: Date.now() });
+    // coretan sangat panjang: goresan terlama dilepas supaya tidak memenuhi kuota statistik
+    while (teks.length > 200000 && isi.length > 1) { isi.splice(0, Math.ceil(isi.length / 10)); teks = JSON.stringify({ kode, goresan: isi, waktu: Date.now() }); }
+    try { localStorage.setItem(SIMPAN, teks); } catch (e) { /* kuota penuh: coretan tetap ada di layar */ }
+  }
+  U.coretKode = () => { const d = baca(); return d ? d.kode : null; };
+
   function buat() {
     kotak = document.createElement('div');
     kotak.id = 'coret'; kotak.hidden = true; kotak.setAttribute('role', 'dialog'); kotak.setAttribute('aria-modal', 'true'); kotak.setAttribute('aria-label', 'Kertas coretan');
@@ -34,7 +55,7 @@
       const dulu = aktif.g.t[aktif.g.t.length - 1], kini = titik(e);
       aktif.g.t.push(kini); garis(aktif.g, [dulu, kini]);
     });
-    const selesai = (e) => { if (aktif && e.pointerId === aktif.id) { aktif = null; gambarUlang(); } };
+    const selesai = (e) => { if (aktif && e.pointerId === aktif.id) { aktif = null; gambarUlang(); simpan(); } };
     kanvas.addEventListener('pointerup', selesai); kanvas.addEventListener('pointercancel', selesai);
 
     kotak.addEventListener('click', (e) => {
@@ -46,6 +67,7 @@
       else if (t.dataset.alat === 'posisi') { diAtas = !diAtas; aturUkuran(); }
       else if (t.dataset.alat === 'kosong') { if (goresan.length && !goresan[goresan.length - 1].kosong) goresan.push({ kosong: true }); gambarUlang(); }
       else tutup();
+      if (t.dataset.alat === 'undo' || t.dataset.alat === 'kosong') simpan();
       tandai();
     });
   }
@@ -86,7 +108,12 @@
     $$('[data-warna]', kotak).forEach((b) => b.setAttribute('aria-pressed', String(!penghapus && b.dataset.warna === warna)));
     kotak.querySelector('[data-alat="hapus"]').setAttribute('aria-pressed', String(penghapus));
   }
-  const soalBaru = () => { const k = S.cur ? S.cur.code : null; if (k !== kode) { kode = k; goresan = []; aktif = null; } };
+  const soalBaru = () => {
+    const k = S.cur ? S.cur.code : null; if (k === kode) return;
+    const d = baca(); kode = k; aktif = null;
+    goresan = d && d.kode === k ? d.goresan : [];
+    if (d && d.kode !== k) lupakan();
+  };
   function buka() {
     if (!S.cur) return;
     if (!kotak) buat();
@@ -95,11 +122,14 @@
     const soal = kotak.querySelector('.coret-soal');
     soal.innerHTML = (stem ? stem.innerHTML : '') + (opsi ? '<ul>' + $$('.opt', opsi).map((o) => '<li>' + o.innerHTML + '</li>').join('') + '</ul>' : '');
     kotak.hidden = false;
+    if (lepasKembali) lepasKembali();
+    lepasKembali = U.tahanKembali(tutup);
     tandai(); aturUkuran(); kotak.querySelector('[data-alat="tutup"]').focus();
   }
   function tutup() {
     if (!kotak || kotak.hidden) return;
     kotak.hidden = true; aktif = null; lepasKelas();
+    if (lepasKembali) { lepasKembali(); lepasKembali = null; }
     const b = $('[data-act="coret"]'); if (b) b.focus();
   }
 
@@ -113,5 +143,5 @@
   window.addEventListener('resize', ukur);
   window.addEventListener('hashchange', tutup);
   const gambar = U.render;
-  U.render = function () { const hasil = gambar.apply(this, arguments); if (S.cur && S.cur.code !== kode) { soalBaru(); tutup(); } return hasil; };
+  U.render = function () { const hasil = gambar.apply(this, arguments); if (S.cur && S.cur.code !== kode) { soalBaru(); tutup(); } if (S.cur && S.checked) lupakan(); return hasil; };
 })();

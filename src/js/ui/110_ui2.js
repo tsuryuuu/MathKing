@@ -11,14 +11,15 @@
   U.needsList = needsList;
 
   const sesiHabis = (s) => !!s && ((s.type === 'kuis' && s.items.length >= s.n) || (s.type === 'maraton' && s.lives <= 0));
-  U.newProblem = function (code) {
+  U.newProblem = function (code, tetap) {
     // ganti level/format/kode setelah kuis atau maraton habis = mulai sesi baru
     if (sesiHabis(S.session)) U.startSession(S.mode);
     let cur = null, tid, level, seed;
     if (code) {
       const c = KC.parseCode(code);
       if (!c) { U.toast('Kode soal tidak dikenali'); return false; }
-      S.scope = { type: 'topic', id: c.topic }; U.syncTrack(c.topic); tid = c.topic; level = c.level; seed = c.seed;
+      if (!tetap) { S.scope = { type: 'topic', id: c.topic }; U.syncTrack(c.topic); } // tetap: memulihkan soal tanpa mengubah lingkup
+      tid = c.topic; level = c.level; seed = c.seed;
     }
     for (let i = 0; i < 8 && !cur; i++) {
       try {

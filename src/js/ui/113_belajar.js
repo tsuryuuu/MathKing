@@ -163,13 +163,13 @@
     return false;
   }
   const baru = U.newProblem;
-  U.newProblem = (code) => {
+  U.newProblem = (code, tetap) => {
     if (S.salahMode && !code) {
       if (soalUlang()) return true;
       S.salahMode = false; S.cur = null; S.view = 'belajar'; S.belajar = 'salah'; U.toast('Buku Salah sudah bersih 🎉');
       return false;
     }
-    return baru(code);
+    return baru(code, tetap);
   };
   const latihan = U.viewPractice;
   U.viewPractice = function () {

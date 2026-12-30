@@ -44,11 +44,11 @@
 
   const buatSoal = U.newProblem, gambar = U.render;
   let tunda = null; // soal yang menunggu paketnya
-  U.newProblem = (kode) => {
-    if (!belum(perluSoal(kode)).length) { tunda = null; return buatSoal(kode); }
+  U.newProblem = (kode, tetap) => {
+    if (!belum(perluSoal(kode)).length) { tunda = null; return buatSoal(kode, tetap); }
     const c = kode && KC.parseCode(kode);
-    if (c) { S.scope = { type: 'topic', id: c.topic }; U.syncTrack(c.topic); }
-    tunda = { kode }; S.cur = null;
+    if (c && !tetap) { S.scope = { type: 'topic', id: c.topic }; U.syncTrack(c.topic); }
+    tunda = { kode, tetap }; S.cur = null;
     return true;
   };
 
@@ -63,7 +63,7 @@
     const hafal = () => (S.view === 'hafalan' && ALAMAT.hafal && !selesai.hafal ? ['hafal'] : []);
     const kurang = belum(menunggu ? perluSoal(tunda.kode) : perluTampil()).concat(hafal());
     if (!kurang.length) {
-      if (menunggu) { const { kode } = tunda; tunda = null; buatSoal(kode); }
+      if (menunggu) { const { kode, tetap } = tunda; tunda = null; buatSoal(kode, tetap); }
       return gambar();
     }
     layarTunggu('<p class="loading" role="status">Memuat materi…</p>');
