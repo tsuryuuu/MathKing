@@ -39,6 +39,9 @@ const berkas = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e)
 
   cek('galat deret 1/n: kunci sama dengan pembahasan (N = T)', r.galat.length === 0, r.galat.join(' | '));
 
+  const mati = await p.evaluate(() => { let ada = 0; for (let s = 1; s <= 80; s++) if (KC.generate('apl-permukaan', 1, s).options.some((o) => !o.ok && /Salah mengintegralkan/.test(o.why))) ada++; return ada; });
+  cek('pengecoh "salah mengintegralkan" di luas permukaan benar-benar muncul', mati > 20, mati + ' dari 80');
+
   // tampilan: judul panel mengikuti jenis soal
   // tiap jenis soal dibuka di halaman baru supaya sisa soal sebelumnya tidak ikut campur
   const label = async (mau) => {
