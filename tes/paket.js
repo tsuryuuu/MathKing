@@ -38,7 +38,8 @@ const potret = (nama) => {
   cek('daftar topik sama dengan artifact', (await urut(w0)) === (await urut(a)));
 
   const nama = await w0.evaluate(() => Object.keys(KC.PAKET));
-  for (const n of nama) {
+  // paket 'hafal' tidak berisi topik; diuji di fase12.js
+  for (const n of nama.filter((x) => x !== 'hafal')) {
     const p = await buka('index.html', '#statistik');
     await p.evaluate((x) => KC.muatPaket(x), n);
     // soal hanya bergantung pada seed, jadi hasilnya harus identik

@@ -66,13 +66,13 @@ Hasil audit v48 (2026-12-28).
 - [x] Kartu "Coba geser" di 12 materi Limit dan 9 materi Deret (`src/js/ui/134_jelajah.js`, dijaga `tes/fase11.js`). Grafik soal latihan Limit/Deret belum punya slider.
 
 ### Temuan audit lain (belum dikerjakan)
-- [ ] `src/js/ui/111_hafal.js` memuat satu baris data 118 KB; pindahkan ke paket malas (memperkecil muatan awal).
-- [ ] Kunjungan pertama mengunduh `index.html` dan 5 font dua kali (halaman, lalu lagi oleh service worker).
+- [x] Nama kartu hafalan (116 KB) jadi paket malas `src/js/hafal/200_nama.js`; halaman utama 1178 KB → 1063 KB (dijaga `tes/fase12.js`).
+- [x] Kunjungan pertama tidak lagi mengunduh `index.html` dan font dua kali (service worker memakai `no-cache`, dijawab 304).
 - [ ] `U.render` dibungkus bertumpuk oleh banyak modul; urutan berkas menentukan perilaku.
 - [ ] Sebagian soal konsep memakai `check: () => true`, tetapi keterangan verifikasinya masih menyebut "dicek ulang".
 - [ ] Coretan hilang saat halaman dimuat ulang; tombol Back Android tidak menutup coretan/laci.
 - [ ] Slider turunan hanya muncul di materi yang punya grafik (praktis 1 dari 15 turunan dasar).
-- [ ] Belum pernah diuji di HP asli maupun Safari/iOS.
+- [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja
 - Bahasa Indonesia santai; jelaskan rencana 2-3 poin sebelum menulis kode.

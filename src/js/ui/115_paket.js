@@ -59,14 +59,16 @@
   };
   U.render = () => {
     const menunggu = tunda && S.view === 'latihan';
-    const kurang = belum(menunggu ? perluSoal(tunda.kode) : perluTampil());
+    // menu Hafalan juga butuh paket berisi nama kartunya
+    const hafal = () => (S.view === 'hafalan' && ALAMAT.hafal && !selesai.hafal ? ['hafal'] : []);
+    const kurang = belum(menunggu ? perluSoal(tunda.kode) : perluTampil()).concat(hafal());
     if (!kurang.length) {
       if (menunggu) { const { kode } = tunda; tunda = null; buatSoal(kode); }
       return gambar();
     }
     layarTunggu('<p class="loading" role="status">Memuat materi…</p>');
     Promise.all(kurang.map(KC.muatPaket)).then(() => U.render(), () => {
-      if (!belum(menunggu && tunda ? perluSoal(tunda.kode) : perluTampil()).length) return U.render();
+      if (!belum(menunggu && tunda ? perluSoal(tunda.kode) : perluTampil()).concat(hafal()).length) return U.render();
       layarTunggu('<div class="card"><p><b>Materi ini belum bisa dimuat.</b> Sambungkan internet, lalu coba lagi.</p><div class="row"><button class="btn" data-paket="ulang">Coba lagi</button><button class="btn ghost" data-paket="segarkan">Muat ulang aplikasi</button></div></div>');
     });
   };

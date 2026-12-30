@@ -4,8 +4,9 @@ const CACHE = AWALAN + 'v__VERSI__';
 const INTI = __INTI__;
 const PAKET = __PAKET__; // materi per jenjang, disimpan saat dipakai (atau semuanya bila aplikasi dipasang)
 
-// cache: 'reload' supaya versi baru tidak terisi salinan lama dari cache HTTP
-const baru = (u) => new Request(u, { cache: 'reload' });
+// cache: 'no-cache' selalu bertanya ke server, jadi versi baru tidak terisi salinan lama; berkas yang
+// belum berubah (baru saja diunduh halaman) cukup dijawab 304 dan tidak diunduh dua kali
+const baru = (u) => new Request(u, { cache: 'no-cache' });
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(INTI.map(baru))));
 });

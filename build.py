@@ -19,6 +19,7 @@ PAKET = {
     'olim': range(99, 104),
     'trik': range(107, 109),
     'diskrit': range(123, 126),
+    'hafal': [200],
 }
 
 def baca(p):
@@ -31,7 +32,7 @@ def tulis(p, teks):
         f.write(teks)
 
 def paket_berkas(p):
-    m = re.match(r'src/js/(?:kalkulus|sekolah|trik|diskrit)/(\d+)_', p)
+    m = re.match(r'src/js/(?:kalkulus|sekolah|trik|diskrit|hafal)/(\d+)_', p)
     return next((nama for nama, no in PAKET.items() if m and int(m.group(1)) in no), None)
 
 def font_data(m):
