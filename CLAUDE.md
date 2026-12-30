@@ -60,7 +60,7 @@ Hasil audit v48 (2026-12-28).
 - [x] Pratinjau jawaban Universitas/Diskrit menampilkan titik ribuan seperti yang diketik.
 
 ### Fokus utama v51
-- [ ] Tambah variasi soal pada 15 generator kalkulus terparah (pusat massa, deret, cakram). Terburuk: `apl-pusat-massa` Sulit hanya 2 soal unik dari 120 seed; `der-operasi`, `der-teleskop`, `mul-garis` hanya 3.
+- [x] Tambah variasi soal pada 15 generator kalkulus terparah: tiap level kini minimal 30 soal unik dari 120 seed (bentuk baru di `src/js/kalkulus/066_gen_zvar6.js`, dijaga `tes/fase9.js`).
 - [ ] Tes Penempatan singkat untuk pengguna baru dari nol.
 - [ ] Grafik baru dan slider interaktif untuk Limit (5 dari 12 punya grafik, belum ada slider) dan Deret (belum ada grafik).
 
