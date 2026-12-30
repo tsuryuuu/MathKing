@@ -31,11 +31,17 @@
   const rinci = (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('id-ID') : String(Number(v.toFixed(5)) || 0).replace('.', ',')).replace('-', '−');
   const nilaiF = (v) => (Number.isFinite(v) ? 'f(x) ≈ ' + rinci(v) : 'f(x) tidak terdefinisi');
 
+  // soal limit di titik berhingga: {a, sisi}; null bila x menuju tak hingga atau tidak menanyakan limit
+  function tujuan() {
+    const m = /\\to\s*\{?(-?\d+)(\^\{?([+-])\}?)?\}/.exec(S.cur.stem || '');
+    return m ? { a: Number(m[1]), sisi: m[3] === '+' ? ['kanan'] : m[3] === '-' ? ['kiri'] : ['kiri', 'kanan'] } : null;
+  }
+
   function jenis(spec, grup) {
     if (grup === 'limit') {
       const c = (spec.curves || [])[0], h = (spec.hlines || [])[0], p = (spec.points || [])[0];
       if (S.view !== 'latihan' || !c || !c.f || !h) return null;
-      if (S.cur.topic === 'lim-tak-hingga') return 'jauh';
+      if (S.cur.topic === 'lim-tak-hingga') return tujuan() ? 'dekat' : 'jauh';
       return p && Math.abs(p.y - h.y) < 1e-9 && p.x > spec.xmin && p.x < spec.xmax ? 'dekat' : null; // titiknya harus benar-benar titik limit
     }
     if (spec.shade) return grup === 'integral' || grup === 'aplintegral' ? 'luas' : null;
@@ -48,12 +54,15 @@
     if (g.jenis === 'dekat') {
       const k = x / 100, h = g.h0 * Math.pow(1e-4 / g.h0, k), f = spec.curves[0].f;
       let titik = '';
-      const baris = [['kiri', g.a - h, 'gs-titik'], ['kanan', g.a + h, 'pt']].map(([sisi, u, kelas]) => {
-        const y = aman(f, u);
-        if (Number.isFinite(y)) titik += '<circle class="' + kelas + '" cx="' + sx(u) + '" cy="' + sy(y) + '" r="5"/>';
+      const baris = g.sisi.map((sisi) => {
+        const u = sisi === 'kiri' ? g.a - h : g.a + h, y = aman(f, u), Y = Number.isFinite(y) ? sy(y) : NaN;
+        // titik yang melesat keluar grafik ditahan di tepi atas atau bawah
+        const tepi = spec.ymin == null ? Y : Math.max(sy(spec.ymax), Math.min(sy(spec.ymin), Y));
+        if (Number.isFinite(tepi)) titik += '<circle class="' + (sisi === 'kiri' ? 'gs-titik' : 'pt') + '" cx="' + sx(u) + '" cy="' + tepi + '" r="5"/>';
         return sisi + ': x = ' + rinci(u) + ' → ' + nilaiF(y);
       });
-      kotak.lapis.innerHTML = titik; kotak.hasil.textContent = baris.join('\n') + '\nlimitnya: ' + rinci(spec.hlines[0].y);
+      if (g.L !== undefined) baris.push('limitnya: ' + rinci(g.L));
+      kotak.lapis.innerHTML = titik; kotak.hasil.textContent = baris.join('\n');
     } else if (g.jenis === 'jauh') {
       // skala log supaya x bisa sampai sangat jauh; titiknya ditahan di tepi grafik bila sudah keluar
       const u = g.arah * g.x0 * Math.pow(g.xjauh / g.x0, x / 100), y = aman(spec.curves[0].f, u), tepi = Math.max(g.xmin, Math.min(g.xmax, u));
@@ -84,9 +93,12 @@
     const id = 'gs' + svg.dataset.plot, sh = g.spec.shade, tambah = {};
     let min = g.xmin, max = g.xmax, awal, label;
     if (j === 'dekat') {
-      const a = g.spec.points[0].x;
-      Object.assign(tambah, { a, h0: Math.min(a - g.xmin, g.xmax - a) * 0.8 });
-      min = 0; max = 100; awal = 20; label = 'Geser untuk mendekatkan x ke titiknya';
+      const t = S.cur.topic === 'lim-tak-hingga' ? tujuan() : null, a = t ? t.a : g.spec.points[0].x;
+      // jangan sampai melompati asimtot tegak lain
+      const lain = (g.spec.vlines || []).map((v) => Math.abs(v.x - a)).filter((d) => d > 1e-9);
+      Object.assign(tambah, { a, sisi: t ? t.sisi : ['kiri', 'kanan'], L: t ? undefined : g.spec.hlines[0].y, h0: Math.min(a - g.xmin, g.xmax - a, ...lain) * 0.8 });
+      if (!(tambah.h0 > 0)) return;
+      min = 0; max = 100; awal = 20; label = 'Geser untuk mendekatkan x ke ' + (t ? rinci(a) + (t.sisi.length === 1 ? ' dari ' + t.sisi[0] : '') : 'titiknya');
     } else if (j === 'jauh') {
       const arah = /\\to\s*-\s*\\infty/.test(S.cur.stem || '') ? -1 : 1; // soal x → −∞ digeser ke kiri
       // mulai setelah asimtot tegak terluar supaya tidak melompati daerah yang meledak

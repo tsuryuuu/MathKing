@@ -51,6 +51,23 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
 
   await buka('lim-tak-hingga', 'q.plot && !(q.plot.hlines || []).length');
   cek('grafik tanpa garis limit tidak diberi slider', (await p.locator('#view .geser').count()) === 0);
+  // soal limit di titik berhingga: slider mendekati titik itu, bukan menjauh
+  for (const [nama, pola, sisi] of [['x → a⁺', '\\^\\{\\+\\}', ['kanan']], ['x → a⁻', '\\^\\{-\\}', ['kiri']], ['x → a dua sisi', '\\} \\\\frac', ['kiri', 'kanan']]]) {
+    await buka('lim-tak-hingga', '/\\\\to\\s*\\{?-?\\d+' + pola + '/.test(q.stem) && q.plot && (q.plot.hlines || []).length > 0');
+    const label = await p.locator('#view .geser label').textContent(); await geser(100);
+    const t = await hasil();
+    cek('lim-tak-hingga ' + nama + ': slider mendekati titik', /mendekatkan/.test(label) && sisi.every((x) => t.includes(x + ': x =')) && (sisi.length === 2 || !t.includes(sisi[0] === 'kiri' ? 'kanan:' : 'kiri:')), label + ' | ' + t);
+  }
+  // turunan dasar: pembahasan punya grafik, slider mulai di titik soal dan kemiringannya sama dengan kuncinya
+  for (const id of ['tur-pangkat', 'tur-hasilkali', 'tur-hasilbagi', 'tur-rantai', 'tur-trig', 'tur-eksplog']) {
+    // jalur G.deriv: stem "Hitung f'(a) …" (kunci angka) atau "Tentukan f'(x) …" (kunci ekspresi)
+    await buka(id, "/^(Hitung .f'|Tentukan .f'.x)/.test(q.stem) && q.typed && (q.typed.kind === 'expr' || Math.abs(q.typed.value) < 500)");
+    if ((await p.locator('#view .geser').count()) !== 1) { cek(id + ': slider garis singgung muncul', false); continue; }
+    const x0 = Number(await p.locator('#view .geser input').inputValue());
+    const nilai = await p.evaluate((x) => { const ty = KC.ui.S.cur.typed; return ty.kind === 'number' ? ty.value : KC.A.compile(ty.ast, ['x'])(x); }, x0), t = await hasil();
+    const m = Number((t.split('kemiringan singgung ≈ ')[1] || 'x').replace('−', '-').replace(',', '.'));
+    cek(id + ': kemiringan di titik soal = kunci', Math.abs(m - nilai) <= 0.02 * Math.max(1, Math.abs(nilai)), nilai + ' | ' + t);
+  }
   cek('tanpa galat halaman', galat.length === 0, galat.join(' | '));
   await b.close();
   console.log(gagal ? gagal + ' GAGAL' : 'SEMUA LULUS'); process.exit(gagal ? 1 : 0);

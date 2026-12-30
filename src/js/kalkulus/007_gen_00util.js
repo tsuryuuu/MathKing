@@ -79,6 +79,11 @@
 
   // ---------------------------------------------------------------- pembangun soal turunan
   // o: {f, d?, mist:[[ast, why],...], pt?, mode?:'fx'|'pt', dom?, okWhy?, intuition, steps?:(dTex)=>[], hints:[3], plot?}
+  // grafik pembahasan turunan: f(x) di sekitar domain uji, plus titik soal bila ada (slider garis singgung menempel di sini)
+  const grafikTurunan = (f, dom, x0) => {
+    const F = A.compile(f, ['x']), ada = Number.isFinite(x0), y0 = ada ? F(x0) : NaN;
+    return { curves: [{ f: F, label: 'f(x)' }], xmin: ada ? Math.min(dom[0], x0 - 0.5) : dom[0], xmax: ada ? Math.max(dom[1], x0 + 0.5) : dom[1], points: Number.isFinite(y0) ? [{ x: x0, y: y0 }] : [] };
+  };
   G.deriv = function (r, o) {
     const f = o.f, dom = o.dom || [0.4, 2.4], d = S(o.d || D(f));
     let usePt = o.pt !== undefined && (o.mode ? o.mode === 'pt' : r.chance(0.5));
@@ -117,7 +122,7 @@
     return {
       stem: usePt ? 'Hitung $f\'(' + aT + ')$ jika $f(x)=' + fT + '$.' : "Tentukan $f'(x)$ jika $f(x)=" + fT + '$.',
       vars: ['x'], options: [okOpt].concat(r.shuffle(wrongs).slice(0, 4)), typed, intuition: o.intuition, steps, hints: o.hints,
-      verify: () => G.vDeriv(f, d, dom, usePt ? A.constVal(a) : undefined), plot: o.plot,
+      verify: () => G.vDeriv(f, d, dom, usePt ? A.constVal(a) : undefined), plot: o.plot || grafikTurunan(f, dom, usePt ? A.constVal(a) : NaN),
     };
   };
   // ---------------------------------------------------------------- gabungan suku (dipakai turunan & integral)

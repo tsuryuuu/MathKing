@@ -297,9 +297,9 @@
   'Jadi $i^{' + n + '}=' + ans + '$.']; })(), hints: ['Siklus empat.', 'Cari sisa mod 4.'], plot: tb(['Sisa mod 4', 'i^n'], [[0, '1'], [1, 'i'], [2, '-1'], [3, '-i']], 'Siklus i^n') });
     },
     akar(r, lv) {
-      const p = r.int(1, 5), m = r.int(1, 5), q = p * p + m * m, ans = '-' + p + '\\pm ' + (m === 1 ? '' : m) + 'i';
+      const p = r.int(1, 5), m = r.int(1, 5), q = p * p + m * m, bi = (k) => (k === 1 ? '' : k) + 'i', ans = '-' + p + '\\pm ' + bi(m);
       return SM.mcx(r, { stem: 'Akar-akar persamaan $x^2+' + 2 * p + 'x+' + q + '=0$ adalah ….', ok: [ans, 'Benar. Diskriminan $' + (4 * p * p - 4 * q) + '<0$, akar $\\dfrac{-' + 2 * p + '\\pm ' + 2 * m + 'i}{2}$.'],
-        bad: uqt([['-' + p + '\\pm ' + (m * m) + 'i', 'Akar dari diskriminan negatif: $\\sqrt{-' + 4 * m * m + '}=' + 2 * m + 'i$, bukan $' + 4 * m * m + 'i$.'], ['' + p + '\\pm ' + (m === 1 ? '' : m) + 'i', 'Bagian real adalah $-\\frac b{2a}=-' + p + '$, bukan $' + p + '$.'], ['-' + p + '\\pm ' + (2 * m) + 'i', 'Pembagi $2a=2$ belum dilakukan pada bagian imajiner.'], ['-' + (2 * p) + '\\pm ' + (m === 1 ? '' : m) + 'i', 'Bagian real $=-\\frac{b}{2a}=-' + p + '$, bukan $-b$.'], ['-' + p + '\\pm ' + (m + 1) + 'i', 'Hitungan diskriminan meleset: $b^2-4ac=' + (4 * p * p - 4 * q) + '$.']], ans),
+        bad: uqt([['-' + p + '\\pm ' + bi(m * m), 'Akar dari diskriminan negatif: $\\sqrt{-' + 4 * m * m + '}=' + 2 * m + 'i$, bukan $' + 4 * m * m + 'i$.'], ['' + p + '\\pm ' + bi(m), 'Bagian real adalah $-\\frac b{2a}=-' + p + '$, bukan $' + p + '$.'], ['-' + p + '\\pm ' + bi(2 * m), 'Pembagi $2a=2$ belum dilakukan pada bagian imajiner.'], ['-' + (2 * p) + '\\pm ' + bi(m), 'Bagian real $=-\\frac{b}{2a}=-' + p + '$, bukan $-b$.'], ['-' + p + '\\pm ' + bi(m + 1), 'Hitungan diskriminan meleset: $b^2-4ac=' + (4 * p * p - 4 * q) + '$.']], ans),
         check: () => { const D = 4 * p * p - 4 * q; return D === -4 * m * m; },
         intuition: 'Rumus kuadrat tetap berlaku bila diskriminan negatif. Akar kuadrat bilangan negatif menghasilkan bilangan imajiner: $\\sqrt{-k}=\\sqrt k\\,i$. Akarnya selalu berpasangan sekawan.',
         steps: (() => { const kr = (v) => v < 0 ? '(' + v + ')' : '' + v; return ['Pakai rumus akar kuadrat $x=\\frac{-b\\pm\\sqrt{D}}{2a}$ dengan $D=b^2-4ac$.',

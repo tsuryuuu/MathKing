@@ -61,6 +61,17 @@ const berkas = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e)
   const k = await label(true), h = await label(false);
   cek('panel soal konsep tidak mengaku memverifikasi', /Soal konsep/.test(k) && !/memverifikasi/.test(k), k.slice(0, 160));
   cek('panel soal hitungan tetap "Mesin sudah memverifikasi"', /Mesin sudah memverifikasi/.test(h), h.slice(0, 160));
+  // akar kompleks: tidak boleh ada dua pilihan yang tulisannya setara ("1i" tampil sama dengan "i")
+  const kembar = await p.evaluate(() => {
+    const buruk = [];
+    for (let l = 1; l <= 3; l++) for (let s = 1; s <= 200; s++) {
+      const q = KC.generate('olE-kompleks', l, s); if (!q.options || q.options.some((o) => o.tex === undefined)) continue;
+      const t = q.options.map((o) => String(o.tex).replace(/(^|[^\d])1i/g, '$1i').replace(/\s+/g, ''));
+      if (new Set(t).size !== t.length) buruk.push(q.code + ' ' + t.join(' | '));
+    }
+    return buruk;
+  });
+  cek('akar kompleks: tidak ada pilihan kembar', kembar.length === 0, kembar.length + 'x ' + kembar[0]);
   cek('tanpa galat halaman', galat.length === 0, galat.join(' | '));
   await b.close();
   console.log(gagal ? gagal + ' GAGAL' : 'SEMUA LULUS'); process.exit(gagal ? 1 : 0);
