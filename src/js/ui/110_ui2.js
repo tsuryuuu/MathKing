@@ -148,7 +148,8 @@
       const mine = c.via === 'mc' && c.letter === o.letter && !o.ok;
       return '<div class="rv ' + (o.ok ? 'ok' : mine ? 'mine' : '') + '"><span class="L">' + o.letter + '</span><div><div class="hd">' + optInline(o) + '<span class="tg">' + (o.ok ? 'Benar' : mine ? 'Pilihanmu' : '') + '</span></div><p>' + rich(o.why) + '</p></div></div>';
     }).join('') + '</div>';
-    h += '<details class="verify"><summary>Mesin sudah memverifikasi soal ini ✓</summary><p>' + rich((p.verified && p.verified.detail) || 'Jawaban dicek ulang dengan perhitungan numerik independen.') + '</p></details></div>';
+    const konsep = !!(p.verified && p.verified.konsep);
+    h += '<details class="verify"><summary>' + (konsep ? 'Soal konsep: kunci dari definisi' : 'Mesin sudah memverifikasi soal ini ✓') + '</summary><p>' + rich((p.verified && p.verified.detail) || (konsep ? 'Jawabannya mengikuti definisi atau aturan di bagian Materi; mesin tidak menghitungnya ulang. Kalau ada yang terasa janggal, cocokkan dengan materinya.' : 'Jawaban dicek ulang dengan perhitungan numerik independen.')) + '</p></details></div>';
     return h;
   }
 

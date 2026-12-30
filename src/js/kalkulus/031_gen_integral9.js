@@ -207,7 +207,7 @@
           mk(I(a, b), 'Itu integralnya sendiri, belum diturunkan. Integral tentu dengan batas konstan adalah bilangan, jadi turunannya $0$.')];
         steps = ['Kedua batas, $' + a + '$ dan $' + b + '$, konstanta.', 'Maka $\\int_{' + a + '}^{' + b + '}f(' + v + ')\\,d' + v + '$ adalah satu bilangan tertentu (tidak bergantung pada $x$).', 'Turunan sebuah konstanta adalah $0$.'];
       }
-      return { stem, options: [ok].concat(r.shuffle(wr)), typed: null, intuition: IN1, steps, hints: ['Lihat dulu batas-batas integralnya: batas mana yang memuat $x$, dan mana yang konstanta?', 'Ingat gambaran luas yang menggelembung: hanya tepi yang bergerak yang mengubah luas.', 'Kalau tepinya tidak bergerak, luas tidak berubah.'], verify: () => ({ ok: true, detail: 'Soal konsep: jawabannya dipastikan dengan Teorema Dasar Kalkulus bagian 1 (rumus baku di bagian Materi).' }) };
+      return { stem, options: [ok].concat(r.shuffle(wr)), typed: null, intuition: IN1, steps, hints: ['Lihat dulu batas-batas integralnya: batas mana yang memuat $x$, dan mana yang konstanta?', 'Ingat gambaran luas yang menggelembung: hanya tepi yang bergerak yang mengubah luas.', 'Kalau tepinya tidak bergerak, luas tidak berubah.'], verify: () => ({ ok: true, konsep: true, detail: 'Soal konsep: jawabannya dipastikan dengan Teorema Dasar Kalkulus bagian 1 (rumus baku di bagian Materi).' }) };
     },
 
     // ---- fungsi diberikan lewat tabel nilai (f kontinu; di antara titik data dianggap lurus)

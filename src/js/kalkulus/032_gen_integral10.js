@@ -158,7 +158,7 @@
         mk('(b-a)' + I, 'Itu mengalikan luas dengan lebar. Rata-rata justru membagi luas dengan lebar.'),
         mk('\\frac{1}{b-a}\\left(' + fn + '(b)-' + fn + '(a)\\right)', 'Itu laju perubahan rata-rata ($\\frac{\\Delta f}{\\Delta x}$), bukan nilai rata-rata fungsi. Dua hal yang berbeda: yang satu kemiringan, yang lain tinggi rata-rata.')];
       return { stem: 'Nilai rata-rata fungsi kontinu $' + fn + '$ pada selang $[a,b]$ dinyatakan oleh...', options: [ok].concat(r.shuffle(wr).slice(0, 4)), typed: null, intuition: IN1,
-        steps: ['Nilai rata-rata adalah tinggi persegi panjang beralas $b-a$ yang luasnya sama dengan luas di bawah kurva.', 'Luas di bawah kurva: ' + '$' + I + '$.', 'Tinggi = luas $\\div$ alas: $\\frac{1}{b-a}' + I + '$.'], hints: ['Bayangkan meratakan kurva menjadi persegi panjang dengan luas yang sama.', 'Luas = alas $\\times$ tinggi, jadi tinggi = luas $\\div$ alas.', 'Alasnya adalah lebar selang.'], verify: () => ({ ok: true, detail: 'Soal konsep: jawabannya adalah definisi baku nilai rata-rata fungsi (lihat bagian Materi).' }) };
+        steps: ['Nilai rata-rata adalah tinggi persegi panjang beralas $b-a$ yang luasnya sama dengan luas di bawah kurva.', 'Luas di bawah kurva: ' + '$' + I + '$.', 'Tinggi = luas $\\div$ alas: $\\frac{1}{b-a}' + I + '$.'], hints: ['Bayangkan meratakan kurva menjadi persegi panjang dengan luas yang sama.', 'Luas = alas $\\times$ tinggi, jadi tinggi = luas $\\div$ alas.', 'Alasnya adalah lebar selang.'], verify: () => ({ ok: true, konsep: true, detail: 'Soal konsep: jawabannya adalah definisi baku nilai rata-rata fungsi (lihat bagian Materi).' }) };
     },
 
     // ---- tingkat 3: cari titik c (teorema nilai rata-rata untuk integral)

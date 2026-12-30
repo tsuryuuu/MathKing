@@ -124,8 +124,9 @@
     for (const b of o.bad) { const k = key(b); if (seen.has(k)) continue; if (!nonEmpty(b.why)) throw new Error('SD.mc: alasan pengecoh kosong'); seen.add(k); bad.push(b); }
     if (bad.length < 3) throw new Error('SD.mc: pengecoh kurang dari 3'); if (!nonEmpty(o.ok.why)) throw new Error('SD.mc: alasan jawaban benar kosong');
     const typed = o.accept ? { kind: 'text', accept: o.accept } : null;
+    const konsep = /^(\(\)=>true|function\(\)\{returntrue;?\})$/.test(String(o.check).replace(/\s/g, '')); // tidak ada yang bisa dihitung
     return { stem: o.stem, options: [Object.assign({}, o.ok, { ok: true })].concat(r.shuffle(bad).slice(0, 4).map((b) => Object.assign({}, b, { ok: false }))), typed, intuition: o.intuition, steps: o.steps, hints: o.hints, plot: o.plot,
-      verify: () => { let c; try { c = o.check(); } catch (e) { return { ok: false, detail: 'check error: ' + e.message }; } return c === true ? { ok: true, detail: o.verifyNote || 'Jawaban dicek ulang lewat aturan/hitungan kedua dan hasilnya sama.' } : { ok: false, detail: 'check mengembalikan ' + c }; } };
+      verify: () => { let c; try { c = o.check(); } catch (e) { return { ok: false, detail: 'check error: ' + e.message }; } return c === true ? { ok: true, konsep, detail: o.verifyNote || (konsep ? '' : 'Jawaban dicek ulang lewat aturan/hitungan kedua dan hasilnya sama.') } : { ok: false, detail: 'check mengembalikan ' + c }; } };
   };
 })();
 

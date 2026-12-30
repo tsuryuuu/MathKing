@@ -129,7 +129,7 @@
       try {
         const spec = topic.gen(r, level);
         const fin = finalize(spec, r, topic, level);
-        let vr = { ok: true, detail: '' };
+        let vr = { ok: true, konsep: true, detail: '' };
         if (fin.verify) vr = fin.verify();
         if (!vr || !vr.ok) throw new Error('verifikasi gagal: ' + (vr && vr.detail));
         return Object.assign(rapikanSoal(fin), { topic: topic.id, topicTitle: topic.title, group: topic.group, level, seed, attempt, code: KC.makeCode(topic, level, seed), verified: vr });
