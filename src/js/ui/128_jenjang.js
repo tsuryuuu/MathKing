@@ -17,16 +17,20 @@
     U.renderMenu();
     $('#view').innerHTML = '<div class="card jj"><h1>Kamu belajar di jenjang mana?</h1><p>Latihan dimulai dari jenjang itu, jadi materi lain tidak perlu diunduh dulu. Bisa diubah kapan saja lewat menu, bagian Pengaturan.</p><div class="jj-grid">' +
       PILIHAN.map(([v, l, k]) => '<button type="button" class="tile" data-so="pilih" data-v="' + v + '"' + (kini === v ? ' aria-current="true"' : '') + '><b>' + l + '</b><span>' + k + '</span></button>').join('') + '</div>' +
+      '<div class="jj-tes"><p class="cap">Belum yakin harus mulai dari mana?</p><button type="button" class="btn" data-tp="mulai">Ikut Tes Penempatan (sekitar 5 menit)</button></div>' +
       (U.penggunaBaru ? '' : '<button type="button" class="btn ghost" data-so="batal">Batal</button>') + '</div>';
   }
-  function pilih(v) {
+  function pilih(v, topik) {
     if (!nama(v)) return;
     store.prefs.jenjang = v; U.penggunaBaru = false; S.salahMode = false; S.readTopic = null; S.cur = null;
     S.track = v === 'univ' ? 'univ' : 'sekolah';
     S.scope = v === 'univ' ? { type: 'all' } : { type: 'level', id: v };
+    if (topik && KC.topicById[topik]) { S.scope = { type: 'topic', id: topik }; U.syncTrack(topik); }
     U.savePrefs(); U.startSession(S.mode); S.view = 'latihan'; U.newProblem(); U.render(); window.scrollTo(0, 0);
     try { location.hash = 'latihan'; } catch (e) { /* abaikan */ }
   }
+
+  U.pilihJenjang = pilih;
 
   // ---------- simpan semua materi offline (hanya versi web) ----------
   const bisaSimpan = () => 'serviceWorker' in navigator && 'caches' in window && location.protocol !== 'file:';
@@ -67,6 +71,7 @@
     const el = $('#atur'); if (!el) return;
     const jj = nama(store.prefs.jenjang);
     if (!el.firstChild) el.innerHTML = '<div class="atur"><b>Pengaturan</b><p class="cap atur-jj"></p><button type="button" class="btn sm" data-so="jenjang">Ganti jenjang</button>' +
+      '<button type="button" class="btn sm" data-tp="mulai">Tes Penempatan</button>' +
       (KC.PAKET ? '<button type="button" class="btn sm" data-so="unduh">⤓ Simpan semua materi offline</button><progress hidden></progress><p class="cap atur-info" role="status"></p>' : '') + '</div>';
     el.querySelector('.atur-jj').textContent = 'Jenjang awal: ' + (jj || 'belum dipilih');
     tampilUnduh();
