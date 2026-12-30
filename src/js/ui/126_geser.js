@@ -79,9 +79,9 @@
   U.render = function () { const hasil = render.apply(this, arguments); hias(); return hasil; };
   // slider dengan step="any" bergeser terlalu halus lewat keyboard, jadi panah diberi langkah 1/100
   document.addEventListener('keydown', (e) => {
-    const el = e.target, k = el.closest && el.closest('.geser'); if (!k) return;
+    const el = e.target, k = el.closest && el.closest('.geser:not(.jl)'); if (!k) return;
     const arah = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0; if (!arah) return;
     e.preventDefault(); el.value = Number(el.value) + (arah * (el.max - el.min)) / 100; gambar(k);
   });
-  document.addEventListener('input', (e) => { const k = e.target.closest && e.target.closest('.geser'); if (k) gambar(k); });
+  document.addEventListener('input', (e) => { const k = e.target.closest && e.target.closest('.geser:not(.jl)'); if (k) gambar(k); });
 })();

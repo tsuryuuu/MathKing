@@ -590,3 +590,11 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .hr-atur{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .hr-atur select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
 .harian .btn,.harian-ringkas .btn,.cadang-ingat .btn{min-height:44px}
+
+/* kartu "Coba geser" di materi Limit dan Deret */
+.jelajah{margin:14px 0 4px}
+.jelajah h3{margin:0 0 6px}
+.jelajah .plotbox{margin:8px 0}
+.jelajah output{white-space:pre-line}
+.plot .jl-bolong{fill:var(--bg);stroke:var(--accent);stroke-width:2}
+.plot .jl-hampir{stroke:var(--curve2);stroke-width:2.2;fill:none}

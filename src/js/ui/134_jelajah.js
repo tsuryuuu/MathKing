@@ -1,0 +1,111 @@
+/* jelajah.js: kartu "Coba geser" di materi Limit dan Deret. Satu contoh per topik, berdiri sendiri (tidak butuh generator soal). */
+(function () {
+  'use strict';
+  const KC = globalThis.KC, U = KC.ui, { $, S, math } = U;
+  const R = String.raw, sin = Math.sin;
+  const deret = (n, suku) => { let s = 0; for (let i = 1; i <= n; i++) s += suku(i); return s; };
+  const fakt = (n) => deret(n, (i) => Math.log(i)); // ln n!
+
+  // dekat: x menjepit a dari dua sisi · jauh: x membesar · titik: x berjalan di selang
+  // barisan: suku/jumlah parsial sampai N · hampir: kurva hampiran N suku
+  const DATA = {
+    'lim-substitusi': { jenis: 'dekat', tex: R`\lim_{x\to 2}(x^2-2x+3)=3`, f: (x) => x * x - 2 * x + 3, a: 2, kiri: 3, kanan: 3, x: [-1, 4], y: [0, 9], pesan: 'Fungsinya mulus, jadi limitnya sama dengan nilai di x = 2.' },
+    'lim-faktor': { jenis: 'dekat', tex: R`\lim_{x\to 2}\frac{x^2-4}{x-2}=4`, f: (x) => (x * x - 4) / (x - 2), a: 2, kiri: 4, kanan: 4, x: [-1, 5], y: [0, 7], lubang: [4], pesan: 'Di x = 2 fungsinya bolong (0/0), tetapi kedua sisi tetap menuju 4.' },
+    'lim-akar': { jenis: 'dekat', tex: R`\lim_{x\to 0}\frac{\sqrt{x+4}-2}{x}=\tfrac14`, f: (x) => (Math.sqrt(x + 4) - 2) / x, a: 0, kiri: 0.25, kanan: 0.25, x: [-3.5, 4], y: [0.15, 0.4], lubang: [0.25], pesan: 'Bentuk 0/0, dan kedua sisi menuju 0,25.' },
+    'lim-trig': { jenis: 'dekat', tex: R`\lim_{x\to 0}\frac{\sin x}{x}=1`, f: (x) => sin(x) / x, a: 0, kiri: 1, kanan: 1, x: [-8, 8], y: [-0.4, 1.3], h0: 6, lubang: [1], pesan: 'x = 0 tidak boleh disubstitusi, tetapi nilainya merapat ke 1 (x dalam radian).' },
+    'lim-e': { jenis: 'dekat', tex: R`\lim_{x\to 0}(1+x)^{1/x}=e\approx 2{,}71828`, f: (x) => Math.pow(1 + x, 1 / x), a: 0, kiri: Math.E, kanan: Math.E, x: [-0.6, 3], y: [1, 5], h0: 0.5, lubang: [Math.E], pesan: 'Kedua sisi merapat ke bilangan e.' },
+    'lim-lhopital': { jenis: 'dekat', tex: R`\lim_{x\to 0}\frac{e^x-1-x}{x^2}=\tfrac12`, f: (x) => (Math.exp(x) - 1 - x) / (x * x), a: 0, kiri: 0.5, kanan: 0.5, x: [-3, 2], y: [0, 1.4], lubang: [0.5], pesan: 'Turunkan atas dan bawah dua kali, hasilnya sama: 0,5.' },
+    'lim-kontinu': { jenis: 'dekat', tex: R`f(x)=x+1\ (x\ne 1),\quad f(1)=4`, f: (x) => x + 1, a: 1, kiri: 2, kanan: 2, x: [-2, 4], y: [-1, 5], lubang: [2], isi: 4, pesan: 'Limitnya 2 tetapi f(1) = 4, jadi fungsi ini tidak kontinu di x = 1.' },
+    'lim-satu-sisi': { jenis: 'dekat', tex: R`f(x)=\begin{cases}x+1 & x<1\\ 4-x & x\ge 1\end{cases}`, f: (x) => (x < 1 ? x + 1 : 4 - x), a: 1, kiri: 2, kanan: 3, x: [-2, 4], y: [-1, 5], patah: true, lubang: [2], isi: 3, pesan: 'Kiri menuju 2, kanan menuju 3. Karena beda, limit dua sisinya tidak ada.' },
+    'lim-apit': { jenis: 'dekat', tex: R`-x^2\le x^2\sin\tfrac1x\le x^2\ \Rightarrow\ \lim_{x\to 0}=0`, f: (x) => x * x * sin(1 / x), a: 0, kiri: 0, kanan: 0, x: [-0.6, 0.6], y: [-0.36, 0.36], h0: 0.5, apit: [(x) => x * x, (x) => -x * x], pesan: 'Kurvanya bergoyang, tetapi terjepit di antara dua parabola yang sama-sama menuju 0.' },
+    'lim-asimtot': { jenis: 'dekat', tex: R`f(x)=\frac{1}{x-2}+1`, f: (x) => 1 / (x - 2) + 1, a: 2, x: [-1, 5], y: [-9, 11], patah: true, vl: 2, pesan: 'Kiri terjun ke −∞, kanan melesat ke +∞: garis x = 2 adalah asimtot tegak.' },
+    'lim-tak-hingga': { jenis: 'jauh', tex: R`\lim_{x\to\infty}\frac{3x^2+x}{x^2+4}=3`, f: (x) => (3 * x * x + x) / (x * x + 4), L: 3, x: [0, 40], y: [0, 4] },
+    'lim-ivt': { jenis: 'titik', tex: R`f(x)=x^3-x-1\ \text{pada}\ [1,2]`, f: (x) => x * x * x - x - 1, x: [1, 2], y: [-1.5, 5.5] },
+
+    'der-barisan': { jenis: 'barisan', tex: R`a_n=\frac{2n+1}{n+3}\to 2`, suku: (n) => (2 * n + 1) / (n + 3), parsial: false, L: 2, nMax: 40, y: [0, 2.4], nama: 'suku ke-N' },
+    'der-geometri': { jenis: 'barisan', tex: R`\sum_{n=1}^{\infty}\left(\tfrac12\right)^n=1`, suku: (n) => Math.pow(0.5, n), L: 1, nMax: 20, y: [0, 1.2] },
+    'der-teleskop': { jenis: 'barisan', tex: R`\sum_{n=1}^{\infty}\frac{1}{n(n+1)}=1`, suku: (n) => 1 / (n * (n + 1)), L: 1, nMax: 30, y: [0, 1.2] },
+    'der-uji': { jenis: 'barisan', tex: R`\sum\frac1n\ \text{(divergen)}\quad\text{vs}\quad\sum\frac1{n^2}=\frac{\pi^2}{6}`, suku: (n) => 1 / (n * n), L: Math.PI * Math.PI / 6, nMax: 60, y: [0, 5], banding: (n) => 1 / n, pesan: 'Titik oranye (1/n) terus naik tanpa batas, titik biru (1/n²) berhenti di bawah garis.' },
+    'der-galat': { jenis: 'barisan', tex: R`\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}=\ln 2`, suku: (n) => (n % 2 ? 1 : -1) / n, L: Math.LN2, nMax: 40, y: [0, 1.1], galat: true },
+    'der-rasio': { jenis: 'hampir', tex: R`\sum_{n=0}^{\infty}x^n=\frac{1}{1-x},\ |x|<1`, f: (x) => (x < 1 ? 1 / (1 - x) : NaN), g: (x, n) => 1 + deret(n, (i) => Math.pow(x, i)), x: [-1.6, 1.4], y: [-2, 8], nMax: 20, coba: 0.5, tol: 1e-4, batas: [-1, 1], pesan: 'Di dalam |x| < 1 kurvanya makin menempel; di luar itu malah makin liar. Jari-jarinya R = 1.' },
+    'der-operasi': { jenis: 'hampir', tex: R`\sum_{n=1}^{\infty}n x^{n-1}=\frac{1}{(1-x)^2}`, f: (x) => (x < 1 ? 1 / ((1 - x) * (1 - x)) : NaN), g: (x, n) => deret(n, (i) => i * Math.pow(x, i - 1)), x: [-0.9, 0.9], y: [-1, 12], nMax: 20, coba: 0.4, tol: 1e-4, pesan: 'Hasil menurunkan deret geometri suku demi suku.' },
+    'der-taylor': { jenis: 'hampir', tex: R`\sin x=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots`, f: sin, g: (x, n) => deret(n, (i) => (i % 2 ? 1 : -1) * Math.pow(x, 2 * i - 1) / Math.exp(fakt(2 * i - 1))), x: [-9, 9], y: [-2.5, 2.5], nMax: 10, coba: 2, tol: 1e-6, pesan: 'Tiap suku tambahan membuat polinomnya menempel pada sin x lebih jauh.' },
+    'der-fourier': { jenis: 'hampir', tex: R`f(x)=\frac4\pi\sum_{k=1}^{\infty}\frac{\sin(2k-1)x}{2k-1}`, f: (x) => Math.sign(sin(x)), g: (x, n) => (4 / Math.PI) * deret(n, (k) => sin((2 * k - 1) * x) / (2 * k - 1)), x: [-6.3, 6.3], y: [-1.6, 1.6], nMax: 25, coba: Math.PI / 2, tol: 0.03, patahDi: Math.PI, pesan: 'Gelombang kotak tersusun dari sinus. Tonjolan di dekat loncatan tidak hilang (gejala Gibbs).' }
+  };
+
+  const fmt = (v, d = 5) => (Math.abs(v) >= 1e4 ? (v < 0 ? '−' : '') + Math.round(Math.abs(v)).toLocaleString('id-ID') : String(Number(v.toFixed(d)) || 0).replace('.', ',').replace('-', '−'));
+  // suku (atau jumlah parsial) ke-1..N
+  function nilai(d, N, suku = d.suku) { const hasil = []; let s = 0; for (let n = 1; n <= N; n++) { s = d.parsial === false ? suku(n) : s + suku(n); hasil.push(s); } return hasil; }
+  U.jelajah = { DATA, nilai };
+
+  function spek(d) {
+    const o = { xmin: d.x ? d.x[0] : 0, xmax: d.x ? d.x[1] : d.nMax + 1, ymin: d.y[0], ymax: d.y[1], curves: [] };
+    if (d.jenis === 'barisan') { o.xmin = 0; o.xmax = d.nMax + 1; if (d.L !== undefined) o.hlines = [{ y: d.L }]; return o; }
+    // putus di titik loncatan supaya tidak tergambar garis tegak palsu
+    const celah = (o.xmax - o.xmin) / 250, patah = (x) => (d.patah && Math.abs(x - d.a) < celah) || (d.patahDi && Math.abs(x / d.patahDi - Math.round(x / d.patahDi)) * d.patahDi < celah);
+    o.curves.push({ f: (x) => (patah(x) ? NaN : d.f(x)) });
+    (d.apit || []).forEach((g) => o.curves.push({ f: g }));
+    if (d.L !== undefined) o.hlines = [{ y: d.L }];
+    const garis = d.vl !== undefined ? [d.vl] : d.batas || [];
+    if (garis.length) o.vlines = garis.map((x) => ({ x }));
+    return o;
+  }
+
+  function gambar(kotak) {
+    const { d, peta } = kotak.jl, { sx, sy } = peta, k = Number(kotak.input.value);
+    const bulat = (x, y, cls, r = 5) => (Number.isFinite(y) && y >= d.y[0] && y <= d.y[1] ? '<circle class="' + cls + '" cx="' + sx(x) + '" cy="' + sy(y) + '" r="' + r + '"/>' : '');
+    let lapis = '', teks = '';
+    if (d.jenis === 'dekat') {
+      const h0 = d.h0 || (d.x[1] - d.x[0]) / 4, h = h0 * Math.pow(1e-4 / h0, k / 100), xl = d.a - h, xr = d.a + h, yl = d.f(xl), yr = d.f(xr);
+      (d.lubang || []).forEach((y) => { lapis += bulat(d.a, y, 'jl-bolong'); });
+      if (d.isi !== undefined) lapis += bulat(d.a, d.isi, 'gs-titik');
+      lapis += bulat(xl, yl, 'gs-titik') + bulat(xr, yr, 'pt');
+      teks = 'kiri: x = ' + fmt(xl) + ' → f ≈ ' + fmt(yl) + '\nkanan: x = ' + fmt(xr) + ' → f ≈ ' + fmt(yr);
+    } else if (d.jenis === 'jauh' || d.jenis === 'titik') {
+      const x = d.jenis === 'jauh' ? d.x[1] * k / 100 : d.x[0] + (d.x[1] - d.x[0]) * k / 100, y = d.f(x);
+      lapis = bulat(x, y, 'gs-titik');
+      teks = 'x = ' + fmt(x, 3) + ' → f(x) ≈ ' + fmt(y) + (d.jenis === 'jauh' ? '\njarak ke ' + fmt(d.L) + ': ' + fmt(Math.abs(y - d.L)) : '\ntandanya ' + (y < 0 ? 'negatif' : y > 0 ? 'positif' : 'nol') + (y < 0 ? ', akar ada di sebelah kanan' : y > 0 ? ', akar ada di sebelah kiri' : ': ini akarnya'));
+    } else if (d.jenis === 'barisan') {
+      const s = nilai(d, k), akhir = s[k - 1];
+      s.forEach((y, i) => { lapis += bulat(i + 1, y, 'gs-titik', d.nMax > 45 ? 3 : 4); });
+      teks = 'N = ' + k + ' → ' + (d.nama || 'jumlah N suku') + ' ≈ ' + fmt(akhir);
+      if (d.banding) { const t = nilai(d, k, d.banding); t.forEach((y, i) => { lapis += bulat(i + 1, y, 'pt', 3); }); teks = 'N = ' + k + '\nΣ 1/n² ≈ ' + fmt(akhir) + '\nΣ 1/n ≈ ' + fmt(t[k - 1]); }
+      else teks += '\njarak ke limit: ' + fmt(Math.abs(d.L - akhir));
+      if (d.galat) teks += '\nbatas galat (suku berikutnya): ' + fmt(1 / (k + 1));
+    } else {
+      let jalur = '', pena = false;
+      for (let i = 0; i <= 360; i++) {
+        const x = d.x[0] + (d.x[1] - d.x[0]) * i / 360, y = d.g(x, k), luas = d.y[1] - d.y[0];
+        if (!(y > d.y[0] - luas && y < d.y[1] + luas)) { pena = false; continue; }
+        jalur += (pena ? 'L' : 'M') + sx(x).toFixed(1) + ' ' + sy(y).toFixed(1); pena = true;
+      }
+      lapis = '<path class="jl-hampir" d="' + jalur + '"/>';
+      teks = 'N = ' + k + ' suku\ngaris oranye = hampiran, biru = fungsi asli\ndi x = ' + fmt(d.coba, 3) + ': hampiran ' + fmt(d.g(d.coba, k)) + ', asli ' + fmt(d.f(d.coba));
+    }
+    kotak.lapis.innerHTML = lapis; kotak.hasil.textContent = teks;
+  }
+
+  const LABEL = { dekat: 'Geser untuk mendekatkan x ke titiknya', jauh: 'Geser x makin jauh ke kanan', titik: 'Geser x di dalam selang', barisan: 'Geser banyak suku N', hampir: 'Geser banyak suku N' };
+
+  function pasang(artikel, id) {
+    const d = DATA[id], o = spek(d), svg = U.plotSVG(o), nomor = Number((svg.match(/data-plot="(\d+)"/) || [])[1]), peta = U.grafik.get(nomor);
+    const suku = d.jenis === 'barisan' || d.jenis === 'hampir', awal = d.jenis === 'hampir' ? 2 : d.jenis === 'barisan' ? 4 : 20;
+    const kotak = document.createElement('div'); kotak.className = 'jelajah';
+    const catatan = d.pesan || (d.jenis === 'jauh' ? 'Makin jauh x, kurvanya makin merapat ke garis putus-putus.' : d.jenis === 'titik' ? 'f(1) negatif dan f(2) positif, jadi ada akar di antaranya.' : 'Garis putus-putus adalah limitnya.');
+    kotak.innerHTML = '<h3>Coba geser</h3><div class="formula">' + math(d.tex, true) + '</div><div class="plotbox">' + svg + '<div class="geser jl"><label for="jl-' + id + '">' + LABEL[d.jenis] + '</label><input type="range" id="jl-' + id + '" min="' + (suku ? 1 : 0) + '" max="' + (suku ? d.nMax : 100) + '" step="1" value="' + awal + '"><output></output></div></div><p class="cap">' + U.esc(catatan) + '</p>';
+    const lead = artikel.querySelector('p.lead'); if (lead) lead.after(kotak); else artikel.prepend(kotak);
+    const elSvg = $('svg.plot', kotak), lapis = document.createElementNS('http://www.w3.org/2000/svg', 'g'); lapis.setAttribute('class', 'jl-lapis'); lapis.setAttribute('clip-path', 'url(#' + peta.klip + ')'); elSvg.appendChild(lapis);
+    const atur = $('.jl', kotak);
+    Object.assign(atur, { jl: { d, peta }, lapis, input: $('input', atur), hasil: $('output', atur) });
+    gambar(atur);
+  }
+
+  function hias() {
+    if (S.view !== 'materi') return;
+    const id = S.readTopic || (S.scope.type === 'topic' ? S.scope.id : ''), artikel = $('#view article.card.mat');
+    if (DATA[id] && artikel && !$('.jelajah', artikel)) pasang(artikel, id);
+  }
+  const render = U.render;
+  U.render = function () { const hasil = render.apply(this, arguments); hias(); return hasil; };
+  document.addEventListener('input', (e) => { const k = e.target.closest && e.target.closest('.geser.jl'); if (k) gambar(k); });
+})();

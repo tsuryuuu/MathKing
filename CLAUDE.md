@@ -62,7 +62,7 @@ Hasil audit v48 (2026-12-28).
 ### Fokus utama v51
 - [x] Tambah variasi soal pada 15 generator kalkulus terparah: tiap level kini minimal 30 soal unik dari 120 seed (bentuk baru di `src/js/kalkulus/066_gen_zvar6.js`, dijaga `tes/fase9.js`).
 - [x] Tes Penempatan singkat untuk pengguna baru dari nol (`src/js/ui/133_tes.js`; hasil tidak dicatat ke statistik).
-- [ ] Grafik baru dan slider interaktif untuk Limit (5 dari 12 punya grafik, belum ada slider) dan Deret (belum ada grafik).
+- [x] Kartu "Coba geser" di 12 materi Limit dan 9 materi Deret (`src/js/ui/134_jelajah.js`, dijaga `tes/fase11.js`). Grafik soal latihan Limit/Deret belum punya slider.
 
 ### Temuan audit lain (belum dikerjakan)
 - [ ] `src/js/ui/111_hafal.js` memuat satu baris data 118 KB; pindahkan ke paket malas (memperkecil muatan awal).
