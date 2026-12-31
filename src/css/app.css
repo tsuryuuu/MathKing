@@ -608,5 +608,6 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .jelajah h3{margin:0 0 6px}
 .jelajah .plotbox{margin:8px 0}
 .jelajah output{white-space:pre-line}
+.plot .jl-pita{stroke:var(--curve2);stroke-width:1.6;stroke-dasharray:6 4}
 .plot .jl-bolong{fill:var(--bg);stroke:var(--accent);stroke-width:2}
 .plot .jl-hampir{stroke:var(--curve2);stroke-width:2.2;fill:none}

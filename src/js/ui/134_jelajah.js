@@ -22,6 +22,8 @@
     'lim-tak-hingga': { jenis: 'jauh', tex: R`\lim_{x\to\infty}\frac{3x^2+x}{x^2+4}=3`, f: (x) => (3 * x * x + x) / (x * x + 4), L: 3, x: [0, 40], y: [0, 4] },
     'lim-ivt': { jenis: 'titik', tex: R`f(x)=x^3-x-1\ \text{pada}\ [1,2]`, f: (x) => x * x * x - x - 1, x: [1, 2], y: [-1.5, 5.5] },
 
+    'lim-formal': { jenis: 'epsilon', tex: R`\lim_{x\to 1}(2x+1)=3`, f: (x) => 2 * x + 1, a: 1, L: 3, m: 2, x: [-0.5, 2.5], y: [0, 6], pesan: 'Sekecil apa pun ε, selalu ada δ = ε/2 yang menjaga grafik tetap di dalam pita.' },
+
     'der-barisan': { jenis: 'barisan', tex: R`a_n=\frac{2n+1}{n+3}\to 2`, suku: (n) => (2 * n + 1) / (n + 3), parsial: false, L: 2, nMax: 40, y: [0, 2.4], nama: 'suku ke-N' },
     'der-geometri': { jenis: 'barisan', tex: R`\sum_{n=1}^{\infty}\left(\tfrac12\right)^n=1`, suku: (n) => Math.pow(0.5, n), L: 1, nMax: 20, y: [0, 1.2] },
     'der-teleskop': { jenis: 'barisan', tex: R`\sum_{n=1}^{\infty}\frac{1}{n(n+1)}=1`, suku: (n) => 1 / (n * (n + 1)), L: 1, nMax: 30, y: [0, 1.2] },
@@ -61,6 +63,11 @@
       if (d.isi !== undefined) lapis += bulat(d.a, d.isi, 'gs-titik');
       lapis += bulat(xl, yl, 'gs-titik') + bulat(xr, yr, 'pt');
       teks = 'kiri: x = ' + fmt(xl) + ' → f ≈ ' + fmt(yl) + '\nkanan: x = ' + fmt(xr) + ' → f ≈ ' + fmt(yr);
+    } else if (d.jenis === 'epsilon') {
+      const eps = 1.6 * Math.pow(0.04 / 1.6, k / 100), dl = eps / d.m, garis = (x1, y1, x2, y2) => '<line class="jl-pita" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
+      for (const s of [-1, 1]) lapis += garis(sx(d.x[0]), sy(d.L + s * eps), sx(d.x[1]), sy(d.L + s * eps)) + garis(sx(d.a + s * dl), sy(d.y[0]), sx(d.a + s * dl), sy(d.y[1]));
+      lapis += bulat(d.a, d.L, 'gs-titik');
+      teks = 'ε = ' + fmt(eps, 4) + ' (pita hasil ' + fmt(d.L) + ' ± ε)\nδ = ε/2 = ' + fmt(dl, 4) + ' (pita masukan ' + fmt(d.a) + ' ± δ)';
     } else if (d.jenis === 'jauh' || d.jenis === 'titik') {
       const x = d.jenis === 'jauh' ? d.x[1] * k / 100 : d.x[0] + (d.x[1] - d.x[0]) * k / 100, y = d.f(x);
       lapis = bulat(x, y, 'gs-titik');
@@ -85,7 +92,7 @@
     kotak.lapis.innerHTML = lapis; kotak.hasil.textContent = teks;
   }
 
-  const LABEL = { dekat: 'Geser untuk mendekatkan x ke titiknya', jauh: 'Geser x makin jauh ke kanan', titik: 'Geser x di dalam selang', barisan: 'Geser banyak suku N', hampir: 'Geser banyak suku N' };
+  const LABEL = { epsilon: 'Geser untuk memperkecil ε', dekat: 'Geser untuk mendekatkan x ke titiknya', jauh: 'Geser x makin jauh ke kanan', titik: 'Geser x di dalam selang', barisan: 'Geser banyak suku N', hampir: 'Geser banyak suku N' };
 
   function pasang(artikel, id) {
     const d = DATA[id], o = spek(d), svg = U.plotSVG(o), nomor = Number((svg.match(/data-plot="(\d+)"/) || [])[1]), peta = U.grafik.get(nomor);

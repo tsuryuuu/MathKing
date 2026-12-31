@@ -28,7 +28,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
     if (/NaN|undefined|Infinity/.test(r.teks)) salah.push(id);
     if (r.lebar > 375) lebar.push(id + ':' + r.lebar);
   }
-  cek(ids.length + ' materi punya tepat satu kartu bergrafik', ids.length === 21 && !tanpa.length, ids.length + ' ' + tanpa.join(', '));
+  cek(ids.length + ' materi punya tepat satu kartu bergrafik', ids.length === 22 && !tanpa.length, ids.length + ' ' + tanpa.join(', '));
   cek('menggeser slider mengubah gambar/angka', !diam.length, diam.join(', '));
   cek('tidak ada NaN, undefined, atau Infinity', !salah.length, salah.join(', '));
   cek('375px tanpa geser samping', !lebar.length, lebar.join(', '));

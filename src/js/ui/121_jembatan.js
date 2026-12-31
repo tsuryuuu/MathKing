@@ -41,6 +41,8 @@
 
   petakan('mul-parsial mul-gradien mul-bidang mul-kritis mul-lagrange', 'tur-rantai tur-pangkat ' + ALJABAR);
   petakan('mul-lipat mul-triple mul-garis', 'int-tentu int-dasar ' + PANGKAT);
+  petakan('mul-fungsi mul-vektor', 'tur-rantai tur-pangkat ' + ALJABAR);
+  petakan('pd-euler pd-nonhomogen pd-substitusi pd-sistem', 'int-dasar smp9-kuadrat ' + ALJABAR);
   petakan('pd-dasar pd-terpisah pd-linear pd-model', 'int-dasar tur-eksplog ' + ALJABAR);
   petakan('pd-orde2 pd-laplace pd-eksak', 'int-dasar smp9-kuadrat ' + ALJABAR);
 
