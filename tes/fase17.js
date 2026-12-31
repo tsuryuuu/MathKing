@@ -39,7 +39,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
     await p.evaluate(([id, l]) => { KC.ui.newProblem(KC.generate(id, l, 7).code); KC.ui.render(); }, [id, l]);
     await p.click('#view [data-act="giveup"]', { timeout: 5000 });
     const r = await p.evaluate(() => ({ d: [...document.querySelectorAll('#view svg.plot path')].map((e) => (e.getAttribute('d') || '').length), geser: document.querySelectorAll('#view .geser').length, id: KC.ui.S.cur.topic, titik: KC.ui.S.cur.plot.points[0].label, teks: [...document.querySelectorAll('#view svg.plot text')].map((e) => e.textContent), lebar: document.documentElement.scrollWidth }));
-    cek(id + ' L' + l + ': kurva dan garis tergambar, tanpa slider, tanpa luapan', r.d.filter((x) => x > 10).length >= 2 && r.id === id && r.teks.includes(r.titik.replace('-', '−')) && r.geser === 0 && r.lebar <= 375, JSON.stringify(r));
+    cek(id + ' L' + l + ': kurva dan garis tergambar, satu slider, tanpa luapan', r.d.filter((x) => x > 10).length >= 2 && r.id === id && r.teks.includes(r.titik.replace('-', '−')) && r.geser === 1 && r.lebar <= 375, JSON.stringify(r));
   }
 
   // ---- Buku Salah: soal ulang sebentuk dengan yang salah

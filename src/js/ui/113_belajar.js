@@ -29,7 +29,13 @@
     rekam(p, ok);
     akhir[p.topic] = (akhir[p.topic] + (ok ? '1' : '0')).slice(-10);
     const key = p.topic + '|' + p.level, x = salah()[key];
-    if (!ok) salah()[key] = { t: p.topic, l: p.level, salah: ((x && x.salah) || 0) + 1, benar: 0, waktu: Date.now(), b: bentuk(p.stem) };
+    if (!ok) {
+      const e = (salah()[key] = { t: p.topic, l: p.level, salah: ((x && x.salah) || 0) + 1, benar: 0, waktu: Date.now(), b: bentuk(p.stem) });
+      // penjelasan milik pilihan yang dipilih, supaya Buku Salah bisa menunjukkan letak kelirunya
+      const c = S.cur === p && S.checked, o = c && !c.gaveUp ? (c.via === 'mc' ? p.options.find((v) => v.letter === c.letter) : c.guess) : null;
+      if (String(p.stem).length <= 600) e.s = String(p.stem);
+      if (o && !o.ok && typeof o.why === 'string' && o.why.length <= 600) e.k = o.why;
+    }
     else if (x && ++x.benar >= LULUS) { delete salah()[key]; U.toast('Keluar dari Buku Salah 🎉'); }
     U.save();
   };
@@ -156,7 +162,7 @@
     const list = daftar().sort((a, b) => b[1].waktu - a[1].waktu);
     if (!list.length) return '<div class="card sec"><h2 class="bj-h">Buku Salah masih kosong</h2><p>Soal yang kamu jawab salah otomatis masuk ke sini. Setelah dijawab benar ' + LULUS + ' kali berturut-turut, soalnya keluar lagi.</p><button class="btn primary" data-b="latihan">Mulai latihan</button></div>';
     return '<div class="card ingat"><span><b>' + list.length + ' jenis soal</b> perlu diulang. Soal baru dengan bentuk yang sama dibuat untukmu, jadi yang dilatih caranya, bukan hafalan jawabannya.</span><button class="btn primary" data-b="ulang">Ulangi sekarang</button></div>' +
-      list.map(([k, x]) => '<div class="card sec">' + U.jejak(x.t) + '<div class="row"><span class="chip">' + LVL[x.l] + '</span><span class="chip">salah ' + x.salah + '×</span><span class="chip">benar ' + x.benar + '/' + LULUS + '</span><button class="btn ghost sm" data-b="hapus" data-v="' + k + '">Hapus</button></div></div>').join('');
+      list.map(([k, x]) => '<div class="card sec bs">' + U.jejak(x.t) + (typeof x.s === 'string' ? '<div class="bs-soal">' + U.rich(x.s) + '</div>' : '') + (typeof x.k === 'string' ? '<div class="bs-keliru"><b>Letak kelirumu terakhir</b><p>' + U.rich(x.k) + '</p></div>' : '') + '<div class="row"><span class="chip">' + LVL[x.l] + '</span><span class="chip">salah ' + x.salah + '×</span><span class="chip">benar ' + x.benar + '/' + LULUS + '</span><button class="btn ghost sm" data-b="hapus" data-v="' + k + '">Hapus</button></div></div>').join('');
   }
 
   // soal baru yang bentuknya sama dengan yang salah; kalau tidak ketemu, pakai yang sejenis

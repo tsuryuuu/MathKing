@@ -37,7 +37,44 @@
     return m ? { a: Number(m[1]), sisi: m[3] === '+' ? ['kanan'] : m[3] === '-' ? ['kiri'] : ['kiri', 'kanan'] } : null;
   }
 
+  // titik-titik kurva F(x,y)=0 di sekitar (x0,y0): melangkah searah garis singgung lalu ditarik kembali ke kurva
+  function jejak(F, x0, y0, spec) {
+    const h = (spec.xmax - spec.xmin) * 1e-6, langkah = (spec.xmax - spec.xmin) / 240;
+    const grad = (x, y) => [(F(x + h, y) - F(x - h, y)) / (2 * h), (F(x, y + h) - F(x, y - h)) / (2 * h)];
+    const jalan = (arah) => {
+      const out = []; let x = x0, y = y0, dulu = null;
+      for (let i = 0; i < 900; i++) {
+        const [fx, fy] = grad(x, y), n = Math.hypot(fx, fy); if (!(n > 1e-9)) break;
+        let tx = (-fy / n) * arah, ty = (fx / n) * arah;
+        if (dulu && tx * dulu[0] + ty * dulu[1] < 0) { tx = -tx; ty = -ty; }
+        let u = x + tx * langkah, v = y + ty * langkah;
+        for (let k = 0; k < 4; k++) { const [a, b] = grad(u, v), q = a * a + b * b, z = F(u, v); if (!(q > 1e-12)) break; u -= (z * a) / q; v -= (z * b) / q; }
+        if (!Number.isFinite(u + v) || Math.hypot(u - x, v - y) > 3 * langkah || u < spec.xmin || u > spec.xmax || v < spec.ymin || v > spec.ymax) break;
+        dulu = [tx, ty]; x = u; y = v; out.push([x, y]);
+        if (i > 8 && Math.hypot(x - x0, y - y0) < langkah) return { out, tutup: true };
+      }
+      return { out, tutup: false };
+    };
+    const maju = jalan(1), mundur = maju.tutup ? [] : jalan(-1).out.reverse();
+    return { titik: mundur.concat([[x0, y0]], maju.out), awal: mundur.length };
+  }
+  // gradien di suatu titik jejak; null bila garis singgungnya tegak atau tidak ada
+  function arahDi(spec, v) {
+    let dx, dy, x, y, t;
+    if (spec.implisit) {
+      const F = spec.implisit, h = (spec.xmax - spec.xmin) * 1e-6; [x, y] = v;
+      dx = -(F(x, y + h) - F(x, y - h)); dy = F(x + h, y) - F(x - h, y);
+    } else {
+      const c = spec.curves[0], h = 1e-5; t = v; [x, y] = c.param(t);
+      const a = c.param(t - h), b = c.param(t + h); dx = b[0] - a[0]; dy = b[1] - a[1];
+    }
+    const n = Math.hypot(dx, dy);
+    return { x, y, t, m: n > 1e-12 && Math.abs(dx) > n * 1e-3 ? dy / dx : null, diam: !(n > 1e-12) };
+  }
+  U.geser.jejak = jejak; U.geser.arahDi = arahDi;
+
   function jenis(spec, grup) {
+    if ((spec.implisit || spec.t0titik !== undefined) && grup === 'turunan') return 'jejak';
     if (grup === 'limit') {
       const c = (spec.curves || [])[0], h = (spec.hlines || [])[0], p = (spec.points || [])[0];
       if (S.view !== 'latihan' || !c || !c.f || !h) return null;
@@ -51,7 +88,18 @@
 
   function gambar(kotak) {
     const g = kotak.geser, x = Number(kotak.input.value), { spec, sx, sy } = g;
-    if (g.jenis === 'dekat') {
+    if (g.jenis === 'jejak') {
+      const r = arahDi(spec, g.titik ? g.titik[Math.max(0, Math.min(g.titik.length - 1, Math.round(x)))] : x);
+      let garis = '';
+      if (!r.diam) {
+        const L = (g.xmax - g.xmin) * 3, ux = r.m === null ? 0 : 1, uy = r.m === null ? 1 : r.m, n = Math.hypot(ux, uy);
+        const ujung = (s) => sx(r.x + (s * L * ux) / n) + ' ' + sy(r.y + (s * L * uy) / n);
+        garis = '<path class="gs-garis gs-jalan" d="M' + ujung(-1) + 'L' + ujung(1) + '"/>';
+      }
+      kotak.lapis.innerHTML = garis + '<circle class="gs-titik gs-jalan" cx="' + sx(r.x) + '" cy="' + sy(r.y) + '" r="5.5"/>';
+      kotak.hasil.textContent = (r.t === undefined ? '' : 't = ' + fmt(r.t) + ' · ') + 'titik (' + fmt(r.x) + ' ; ' + fmt(r.y) + ')\n' +
+        (r.diam ? 'di sini titiknya berhenti sesaat, gradiennya tidak terbaca' : r.m === null ? 'garis singgungnya tegak, gradien tidak terdefinisi' : 'gradien ≈ ' + fmt(r.m) + (Math.abs(r.m) < 0.005 ? ' (mendatar)' : r.m > 0 ? ' (naik)' : ' (turun)'));
+    } else if (g.jenis === 'dekat') {
       const k = x / 100, h = g.h0 * Math.pow(1e-4 / g.h0, k), f = spec.curves[0].f;
       let titik = '';
       const baris = g.sisi.map((sisi) => {
@@ -92,7 +140,13 @@
     const j = jenis(g.spec, grup); if (!j) return;
     const id = 'gs' + svg.dataset.plot, sh = g.spec.shade, tambah = {};
     let min = g.xmin, max = g.xmax, awal, label;
-    if (j === 'dekat') {
+    if (j === 'jejak') {
+      const p = g.spec.points[0];
+      if (g.spec.implisit) {
+        const jalur = jejak(g.spec.implisit, p.x, p.y, g.spec); if (jalur.titik.length < 3) return;
+        tambah.titik = jalur.titik; min = 0; max = jalur.titik.length - 1; awal = jalur.awal; label = 'Geser titiknya menyusuri kurva';
+      } else { min = g.spec.curves[0].t0; max = g.spec.curves[0].t1; awal = g.spec.t0titik; label = 'Geser nilai t'; }
+    } else if (j === 'dekat') {
       const t = S.cur.topic === 'lim-tak-hingga' ? tujuan() : null, a = t ? t.a : g.spec.points[0].x;
       // jangan sampai melompati asimtot tegak lain
       const lain = (g.spec.vlines || []).map((v) => Math.abs(v.x - a)).filter((d) => d > 1e-9);

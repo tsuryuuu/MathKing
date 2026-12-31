@@ -329,6 +329,12 @@ footer{margin-top:28px;font-size:12.5px;color:var(--ink2);text-align:center}
 .rk-topik li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px;border-bottom:1px solid var(--surface2)}
 .rk-topik li em{font:500 12px var(--mono);font-style:normal;white-space:nowrap;color:var(--ink2)}
 .rk-ulang{display:flex;flex-wrap:wrap;gap:8px} .rk-ulang .btn{white-space:normal;text-align:left;max-width:100%}
+.rk-semua{width:100%;margin-top:10px}
+.bs-soal{margin:8px 0;overflow-x:auto}
+.bs-keliru{border-left:3px solid var(--bad);background:var(--surface2);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 10px;overflow-x:auto}
+.bs-keliru b{font-size:12.5px;color:var(--bad)} .bs-keliru p{margin:2px 0 0;font-size:14px}
+.ulas{display:grid;gap:6px} .ulas .ulas-kepala{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ulas i{display:block;height:8px;border-radius:4px;background:var(--surface2);overflow:hidden} .ulas i u{display:block;height:100%;background:var(--accent);transition:width .3s}
 .hf-title{font-size:21px;margin:0 0 12px;text-wrap:balance}
 .hf-ctrl{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .hf-ctrl .seg{flex-wrap:wrap}
@@ -494,6 +500,8 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .geser output{font:500 13px var(--mono);overflow-wrap:anywhere;white-space:pre-line}
 .plot .gs-garis{stroke:var(--accent);stroke-width:2.2;fill:none}
 .plot .gs-titik{fill:var(--accent);stroke:var(--bg);stroke-width:2}
+/* garis singgung yang ikut digeser: dibedakan dari kurva dan garis singgung soal */
+.plot .gs-garis.gs-jalan{stroke:var(--good);stroke-dasharray:8 4} .plot .gs-titik.gs-jalan{fill:var(--good)}
 .plot .gs-luas{fill:var(--accent);opacity:.3}
 .plot .sh.redup{opacity:.35}
 

@@ -77,6 +77,10 @@ Hasil audit v48 (2026-12-28).
 - [x] Buku Salah mengulang soal dengan bentuk yang sama (`U.bentukSoal` di `113_belajar.js`, disimpan di `salah[..].b`), bukan sekadar topik dan level yang sama.
 - [x] Grafik kurva + garis singgung untuk turunan implisit (kurva `{F}` di `U.plotSVG`, digambar per kisi) dan parametrik.
 - [x] Rekap mingguan per topik: naik, turun, perlu diulang (`log[tgl].t`; data lama tanpa `t` diabaikan). Ketiganya dijaga `tes/fase17.js`.
+- [x] Grafik implisit/parametrik punya slider yang menggeser titik di kurva (`U.geser.jejak` di `126_geser.js`).
+- [x] Sesi "Latih semua" dari rekap mingguan, 3 soal per topik lemah (`src/js/ui/137_ulas.js`, sesi bertipe `ulas`).
+- [x] Buku Salah menampilkan soal terakhir dan penjelasan pilihan yang salah (`salah[..].s` dan `.k`). Ketiganya dijaga `tes/fase18.js`.
+- [ ] Berikutnya: ekspansi materi (permintaan Gao, 2026-12-31).
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja

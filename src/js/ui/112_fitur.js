@@ -52,7 +52,7 @@
     const baris = (list, kata, kelas) => list.map((x) => '<li class="' + kelas + '"><span>' + nama(x) + '</span><em>' + x.a + '% ' + kata + ' ' + Math.abs(x.beda) + '</em></li>').join('');
     let h = '<div class="rk-topik"><h3>Topik minggu ini</h3>';
     if (naik.length || turun.length) h += '<ul>' + baris(naik, '▲ naik', 'naik') + baris(turun, '▼ turun', 'turun') + '</ul>';
-    h += ulang.length ? '<p class="cap">Perlu diulang (ketuk untuk latihan):</p><div class="rk-ulang">' + ulang.map((x) => '<button class="btn sm" data-act="practice-topic" data-id="' + x.id + '">' + nama(x) + ' · ' + x.a + '%</button>').join('') + '</div>' : '<p class="cap">Tidak ada topik yang perlu diulang minggu ini. 👍</p>';
+    h += ulang.length ? '<p class="cap">Perlu diulang (ketuk untuk latihan):</p><div class="rk-ulang">' + ulang.map((x) => '<button class="btn sm" data-act="practice-topic" data-id="' + x.id + '">' + nama(x) + ' · ' + x.a + '%</button>').join('') + '</div><button class="btn primary rk-semua" data-u="mulai" data-ids="' + ulang.map((x) => x.id).join(' ') + '">Latih semua (' + 3 * ulang.length + ' soal)</button>' : '<p class="cap">Tidak ada topik yang perlu diulang minggu ini. 👍</p>';
     return h + '</div>';
   }
   function rekapHTML() {
@@ -88,7 +88,7 @@
     if (U.PILIHAN_TARGET.includes(d.target)) store.prefs.target = d.target;
     store.cadang = { n: store.total.n }; // teksnya sedang dipegang pengguna
     store.salah = {};
-    for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; if (typeof r.b === 'string') store.salah[r.t + '|' + r.l].b = r.b.slice(0, 200); }
+    for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; for (const [k, maks] of [['b', 200], ['s', 600], ['k', 600]]) if (typeof r[k] === 'string' && r[k].length <= maks) store.salah[r.t + '|' + r.l][k] = r[k]; }
     U.save(true); return true;
   }
   const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target() } });
