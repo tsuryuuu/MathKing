@@ -82,6 +82,7 @@ Hasil audit v48 (2026-12-28).
 - [x] Buku Salah menampilkan soal terakhir dan penjelasan pilihan yang salah (`salah[..].s` dan `.k`). Ketiganya dijaga `tes/fase18.js`.
 - [x] Lengkapi sub-materi yang belum ada di jalur yang sudah ada (2026-12-31): 4 Diskrit, 10 SD/SMP/SMA, 8 kalkulus (`src/js/kalkulus/142_gen_lengkap.js`).
 - [x] Sub-materi baru diurutkan (`src/js/kalkulus/143_urut.js`); slider kurva polar dan metode Euler; tes "dua tab" diberi jeda antar tab (gagal sesekali karena tes membalap peramban, bukan bug aplikasi).
+- [x] Ujian per bab (`src/js/ui/138_ujian.js`: 2 menit per soal, kunci di rapor, simpanan sementara `mathking.ujian`) dan slider medan vektor divergensi/curl (dijaga `tes/fase19.js`).
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja

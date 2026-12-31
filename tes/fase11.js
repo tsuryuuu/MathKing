@@ -11,7 +11,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   p.on('pageerror', (e) => galat.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../dist/index.html'));
   await p.waitForFunction(() => window.KC && KC.ui && KC.topicById['lim-faktor']);
-  const ids = await p.evaluate(() => KC.topics.filter((t) => t.group === 'limit' || t.group === 'deret').map((t) => t.id).concat('apl-polar', 'pd-euler'));
+  const ids = await p.evaluate(() => KC.topics.filter((t) => t.group === 'limit' || t.group === 'deret').map((t) => t.id).concat('apl-polar', 'pd-euler', 'mul-vektor'));
   const tanpa = [], salah = [], lebar = [], diam = [];
   for (const id of ids) {
     const r = await p.evaluate((id) => {
@@ -28,7 +28,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
     if (/NaN|undefined|Infinity/.test(r.teks)) salah.push(id);
     if (r.lebar > 375) lebar.push(id + ':' + r.lebar);
   }
-  cek(ids.length + ' materi punya tepat satu kartu bergrafik', ids.length === 24 && !tanpa.length, ids.length + ' ' + tanpa.join(', '));
+  cek(ids.length + ' materi punya tepat satu kartu bergrafik', ids.length === 25 && !tanpa.length, ids.length + ' ' + tanpa.join(', '));
   cek('menggeser slider mengubah gambar/angka', !diam.length, diam.join(', '));
   cek('tidak ada NaN, undefined, atau Infinity', !salah.length, salah.join(', '));
   cek('375px tanpa geser samping', !lebar.length, lebar.join(', '));

@@ -612,3 +612,12 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .plot .jl-luas{fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:1.5}
 .plot .jl-bolong{fill:var(--bg);stroke:var(--accent);stroke-width:2}
 .plot .jl-hampir{stroke:var(--curve2);stroke-width:2.2;fill:none}
+/* ujian per bab */
+.uj-mulai h2{font-size:17px;margin-bottom:2px} .uj-mulai .cap{margin:0 0 10px} .uj-mulai select{min-height:44px;max-width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.uj-kepala{flex-wrap:nowrap} .uj-waktu{font:600 20px var(--mono);font-variant-numeric:tabular-nums} .uj-waktu.mepet{color:var(--bad)}
+.uj-nomor{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.uj-nomor button{min-height:44px;border:1px solid var(--line2);border-radius:9px;background:var(--surface);color:var(--ink2);font:500 13px var(--mono)}
+.uj-nomor button.isi{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)} .uj-nomor button[aria-current="true"]{box-shadow:0 0 0 2px var(--accent);color:var(--ink);font-weight:700}
+.uj-tanya{margin:12px 0 0;font-weight:600}
+.uj-bahas details{border-top:1px solid var(--line);padding:4px 0} .uj-bahas summary{cursor:pointer;padding:10px 0;font-size:14px} .uj-bahas details.ok summary b{color:var(--good)} .uj-bahas details.bad summary b{color:var(--bad)}
+.uj-bahas .stem{margin:6px 0 10px;font-size:16px;overflow-x:auto} .uj-bahas ol{padding-left:20px;margin:6px 0} .uj-bahas li{margin:4px 0;overflow-x:auto}
