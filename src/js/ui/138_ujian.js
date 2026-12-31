@@ -50,7 +50,8 @@
     uj = data;
     clearInterval(jam); jam = null;
     if (berjalan()) jam = setInterval(detak, 1000);
-    Object.assign(S, { salahMode: false, readTopic: null, cur: null, checked: null, scope: { type: 'group', id: uj.bab }, track: KC.groupById[uj.bab].track });
+    uj.lingkup = { type: 'group', id: uj.bab };
+    Object.assign(S, { salahMode: false, readTopic: null, cur: null, checked: null, scope: uj.lingkup, track: KC.groupById[uj.bab].track });
   }
 
   function mulai(bab, n) {
@@ -71,7 +72,8 @@
   function tutup() {
     if (!uj) return;
     clearInterval(jam); jam = null;
-    if (uj.asal) { S.scope = uj.asal.scope; S.track = uj.asal.track; }
+    // lingkup yang sudah diganti pemanggil lain jangan ditimpa
+    if (uj.asal && S.scope === uj.lingkup) { S.scope = uj.asal.scope; S.track = uj.asal.track; }
     uj = null; buang(); S.cur = null;
   }
 
@@ -134,6 +136,14 @@
   U.viewPractice = function () {
     if (!aktif()) return latihan();
     $('#view').innerHTML = uj.hasil ? raporHTML() : soalHTML();
+  };
+
+  // jalan apa pun menuju soal latihan baru ditahan selama ujian berjalan; sesudah rapor, rapornya ditutup
+  const buat = U.newProblem;
+  U.newProblem = (kode, tetap) => {
+    if (berjalan()) { S.salahMode = false; S.cur = null; U.toast('Ujian masih berjalan. Kumpulkan atau batalkan dulu.'); return false; }
+    if (aktif()) tutup();
+    return buat(kode, tetap);
   };
 
   // kartu pembuka di tab Belajar > Rute

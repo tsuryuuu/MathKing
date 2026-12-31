@@ -46,6 +46,9 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
 
   cek('memilih latihan lain tidak menghapus ujian yang berjalan', await p.evaluate(() => { document.querySelector('#menu [data-act="scope"]').click(); document.querySelector('#tabs a[data-view="latihan"]').click(); return KC.ui.ujian.aktif() && !!document.querySelector('#ujWaktu'); }));
 
+  const bocor = await p.evaluate(() => { const U = KC.ui, hasil = U.newProblem(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true })); return { hasil, cur: !!U.S.cur, ujian: U.ujian.aktif() }; });
+  cek('soal latihan tidak bisa dibuat di belakang ujian, tombol H aman', !bocor.hasil && !bocor.cur && bocor.ujian && !galat.length, JSON.stringify(bocor) + galat.join(' | '));
+
   await p.click('[data-uj="kumpul"]');
   cek('mengumpulkan minta konfirmasi dan menyebut soal kosong', (await p.textContent('#view .uj-tanya')).includes('8 soal kosong'));
   await p.click('[data-uj="kumpul-ya"]');
