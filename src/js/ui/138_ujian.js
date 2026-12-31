@@ -8,7 +8,16 @@
 
   const aktif = () => !!uj;
   const berjalan = () => aktif() && !uj.hasil;
-  const topikBab = (bab) => KC.topics.filter((t) => t.group === bab);
+  // yang diujikan: satu bab, atau rentang pertemuan UTS/UAS dari silabus
+  function info(id) {
+    const g = KC.groupById[id];
+    if (g) { const topik = KC.topics.filter((t) => t.group === id); return { judul: g.title, track: g.track, topik, lingkup: { type: 'group', id }, urutan: () => acak(topik.slice()) }; }
+    const s = U.silabus && U.silabus.ujian(id); if (!s) return null;
+    const ids = [...new Set(s.rentang.flat())]; if (!ids.length) return null;
+    // satu topik dari tiap pertemuan bergiliran, baru topik kedua, dan seterusnya
+    const urutan = () => { const antre = s.rentang.map((x) => acak(x.slice())), hasil = new Set(); while (antre.some((x) => x.length)) antre.forEach((x) => { if (x.length) hasil.add(x.pop()); }); return [...hasil].map((x) => KC.topicById[x]); };
+    return { judul: s.judul, track: s.track, topik: ids.map((x) => KC.topicById[x]), lingkup: { type: 'lemah', ids }, urutan };
+  }
   const acak = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const waktu = (dtk) => Math.floor(dtk / 60) + ':' + String(dtk % 60).padStart(2, '0');
   const sisa = () => Math.max(0, Math.ceil((uj.akhir - Date.now()) / 1000));
@@ -24,7 +33,7 @@
   const baca = () => {
     try {
       const d = JSON.parse(localStorage.getItem(SIMPAN));
-      const sah = d && KC.groupById[d.bab] && Array.isArray(d.kode) && d.kode.length && d.kode.every((k) => typeof k === 'string' && KC.parseCode(k)) && Array.isArray(d.jawab) && Number.isFinite(d.mulai) && Number.isFinite(d.akhir);
+      const sah = d && info(d.bab) && Array.isArray(d.kode) && d.kode.length && d.kode.every((k) => typeof k === 'string' && KC.parseCode(k)) && Array.isArray(d.jawab) && Number.isFinite(d.mulai) && Number.isFinite(d.akhir);
       return sah ? d : null;
     } catch (e) { return null; }
   };
@@ -34,7 +43,7 @@
 
   // ---------- susun soal: sub-materi bergiliran supaya sebarannya rata ----------
   function susun(bab, n) {
-    const daftar = acak(topikBab(bab).slice()), soal = [], sudah = new Set();
+    const x = info(bab), daftar = x ? x.urutan() : [], soal = [], sudah = new Set();
     for (let i = 0; soal.length < n && i < n * 6 && daftar.length; i++) {
       const t = daftar[soal.length % daftar.length];
       try {
@@ -50,12 +59,12 @@
     uj = data;
     clearInterval(jam); jam = null;
     if (berjalan()) jam = setInterval(detak, 1000);
-    uj.lingkup = { type: 'group', id: uj.bab };
-    Object.assign(S, { salahMode: false, readTopic: null, cur: null, checked: null, scope: uj.lingkup, track: KC.groupById[uj.bab].track });
+    uj.lingkup = info(uj.bab).lingkup;
+    Object.assign(S, { salahMode: false, readTopic: null, cur: null, checked: null, scope: uj.lingkup, track: info(uj.bab).track });
   }
 
   function mulai(bab, n) {
-    const topik = topikBab(bab);
+    const x = info(bab), topik = x ? x.topik : [];
     if (sibuk || !topik.length) return;
     sibuk = true;
     muat(topik).then(() => {
@@ -101,7 +110,7 @@
   // ---------- tampilan ----------
   function soalHTML() {
     const q = uj.soal[uj.ke], n = uj.soal.length, isi = uj.jawab.filter(Boolean).length;
-    let h = '<div class="card ingat uj-kepala"><span><b>Ujian ' + esc(KC.groupById[uj.bab].title) + '</b> · terjawab ' + isi + ' dari ' + n + '</span><b id="ujWaktu" role="timer" aria-label="Sisa waktu" class="uj-waktu' + (sisa() <= 60 ? ' mepet' : '') + '">' + waktu(sisa()) + '</b></div>';
+    let h = '<div class="card ingat uj-kepala"><span><b>Ujian ' + esc(info(uj.bab).judul) + '</b> · terjawab ' + isi + ' dari ' + n + '</span><b id="ujWaktu" role="timer" aria-label="Sisa waktu" class="uj-waktu' + (sisa() <= 60 ? ' mepet' : '') + '">' + waktu(sisa()) + '</b></div>';
     h += '<article class="card prob"><div class="meta"><span class="chip">Soal ' + (uj.ke + 1) + ' dari ' + n + '</span></div><div class="stem">' + rich(q.stem) + '</div>';
     h += '<div class="opts" role="radiogroup" aria-label="Pilihan jawaban">' + q.options.map((o) => {
       const pilih = uj.jawab[uj.ke] === o.letter;
@@ -119,7 +128,7 @@
     const per = new Map();
     uj.soal.forEach((q, i) => { const x = per.get(q.topic) || [0, 0]; x[0] += benar(i) ? 1 : 0; x[1]++; per.set(q.topic, x); });
     const urut = [...per].sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
-    let h = '<h1 class="hf-title">Rapor ujian ' + esc(KC.groupById[uj.bab].title) + '</h1>' + (uj.hasil.habis ? '<p class="cap">Waktu habis, jawaban yang sudah terisi dikumpulkan otomatis.</p>' : '');
+    let h = '<h1 class="hf-title">Rapor ujian ' + esc(info(uj.bab).judul) + '</h1>' + (uj.hasil.habis ? '<p class="cap">Waktu habis, jawaban yang sudah terisi dikumpulkan otomatis.</p>' : '');
     h += '<div class="stats"><div class="stat"><b>' + Math.round((100 * ok) / n) + '</b><span>nilai (skala 100)</span></div><div class="stat"><b>' + ok + ' / ' + n + '</b><span>jawaban benar</span></div><div class="stat"><b>' + waktu(uj.hasil.lama) + '</b><span>waktu terpakai</span></div></div>';
     h += '<div class="card sec"><h2 style="font-size:17px;margin-bottom:8px">Per sub-materi, yang terlemah di atas</h2>' + urut.map(([id, [b, t]]) => '<div class="bar"><span>' + esc(KC.topicById[id].title) + '</span><i><u style="width:' + Math.round((100 * b) / t) + '%"></u></i><em>' + b + '/' + t + '</em></div>').join('') + '</div>';
     h += '<div class="card sec uj-bahas"><h2 style="font-size:17px;margin-bottom:8px">Pembahasan</h2>' + uj.soal.map((q, i) => {
@@ -148,8 +157,8 @@
 
   // kartu pembuka di tab Belajar > Rute
   function kartuHTML() {
-    if (berjalan()) return '<div class="card sec uj-mulai"><h2>Ujian sedang berjalan</h2><p class="cap">' + esc(KC.groupById[uj.bab].title) + '</p><div class="actions"><button class="btn primary" data-uj="lanjut">Lanjutkan ujian</button></div></div>';
-    const bab = KC.groups.filter((g) => g.track !== 'trik' && g.id !== 'trik' && topikBab(g.id).length);
+    if (berjalan()) return '<div class="card sec uj-mulai"><h2>Ujian sedang berjalan</h2><p class="cap">' + esc(info(uj.bab).judul) + '</p><div class="actions"><button class="btn primary" data-uj="lanjut">Lanjutkan ujian</button></div></div>';
+    const bab = KC.groups.filter((g) => g.track !== 'trik' && g.id !== 'trik' && KC.topics.some((t) => t.group === g.id));
     if (!bab.some((g) => g.id === pilihan.bab)) pilihan.bab = (bab.find((g) => (g.track || 'kalkulus') === S.track) || bab[0] || {}).id;
     const jalur = KC.tracks.map((tr) => { const isi = bab.filter((g) => (g.track || 'kalkulus') === tr.id); return isi.length ? '<optgroup label="' + esc(tr.label) + '">' + isi.map((g) => '<option value="' + g.id + '"' + (g.id === pilihan.bab ? ' selected' : '') + '>' + esc(g.title) + '</option>').join('') + '</optgroup>' : ''; }).join('');
     return '<div class="card sec uj-mulai"><h2>Ujian per bab</h2><p class="cap">Simulasi UTS/UAS: soal campuran satu bab, pakai timer (2 menit per soal), kunci baru dibuka di rapor.</p><div class="row"><select id="ujBab" aria-label="Bab yang diujikan">' + jalur + '</select><select id="ujN" aria-label="Jumlah soal">' + JUMLAH.map((n) => '<option value="' + n + '"' + (n === pilihan.n ? ' selected' : '') + '>' + n + ' soal</option>').join('') + '</select><button class="btn primary" data-uj="mulai">Mulai ujian</button></div></div>';
@@ -165,6 +174,7 @@
     const t = e.target.closest('[data-uj]'); if (!t) return;
     const a = t.dataset.uj, v = t.dataset.v;
     if (a === 'mulai') return mulai(pilihan.bab, pilihan.n);
+    if (a === 'mulai-sil') return berjalan() ? U.toast('Ujian masih berjalan. Kumpulkan atau batalkan dulu di tab Latihan.') : mulai(v, 20);
     if (!aktif()) return;
     if (a === 'lanjut') return keTab('latihan');
     if (a === 'lagi') return mulai(uj.bab, pilihan.n = uj.soal.length);
@@ -200,7 +210,7 @@
 
   // pulihkan ujian yang terpotong muat ulang
   const lama = baca();
-  if (lama) muat(topikBab(lama.bab)).then(() => {
+  if (lama) muat(info(lama.bab).topik).then(() => {
     if (aktif()) return;
     let soal; try { soal = lama.kode.map(buatDariKode); } catch (e) { buang(); return; }
     pasang({ bab: lama.bab, soal, jawab: soal.map((q, i) => (q.options.some((o) => o.letter === lama.jawab[i]) ? lama.jawab[i] : null)), ke: Math.min(soal.length - 1, Math.max(0, lama.ke | 0)), mulai: lama.mulai, akhir: lama.akhir, asal: lama.asal, hasil: null });
