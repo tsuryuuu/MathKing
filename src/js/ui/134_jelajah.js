@@ -24,6 +24,9 @@
 
     'lim-formal': { jenis: 'epsilon', tex: R`\lim_{x\to 1}(2x+1)=3`, f: (x) => 2 * x + 1, a: 1, L: 3, m: 2, x: [-0.5, 2.5], y: [0, 6], pesan: 'Sekecil apa pun ε, selalu ada δ = ε/2 yang menjaga grafik tetap di dalam pita.' },
 
+    'apl-polar': { jenis: 'polar', tex: R`r=1+\cos\theta,\quad A=\tfrac12\int_0^{\theta}r^2\,d\theta`, x: [-2.2, 3.75], y: [-1.7, 1.7], nMax: 72, pesan: 'Daerah berwarna adalah luas yang sudah disapu jari-jari. Satu putaran penuh: 3π/2.' },
+    'pd-euler': { jenis: 'euler', tex: R`y'=y,\ y(0)=1\quad\Rightarrow\quad y=e^x`, f: Math.exp, x: [0, 2.1], y: [0, 8], nMax: 40, pesan: 'Makin banyak langkah (h makin kecil), jalur oranye makin menempel ke kurva asli.' },
+
     'der-barisan': { jenis: 'barisan', tex: R`a_n=\frac{2n+1}{n+3}\to 2`, suku: (n) => (2 * n + 1) / (n + 3), parsial: false, L: 2, nMax: 40, y: [0, 2.4], nama: 'suku ke-N' },
     'der-geometri': { jenis: 'barisan', tex: R`\sum_{n=1}^{\infty}\left(\tfrac12\right)^n=1`, suku: (n) => Math.pow(0.5, n), L: 1, nMax: 20, y: [0, 1.2] },
     'der-teleskop': { jenis: 'barisan', tex: R`\sum_{n=1}^{\infty}\frac{1}{n(n+1)}=1`, suku: (n) => 1 / (n * (n + 1)), L: 1, nMax: 30, y: [0, 1.2] },
@@ -43,6 +46,7 @@
   function spek(d) {
     const o = { xmin: d.x ? d.x[0] : 0, xmax: d.x ? d.x[1] : d.nMax + 1, ymin: d.y[0], ymax: d.y[1], curves: [] };
     if (d.jenis === 'barisan') { o.xmin = 0; o.xmax = d.nMax + 1; if (d.L !== undefined) o.hlines = [{ y: d.L }]; return o; }
+    if (d.jenis === 'polar') { o.curves.push({ param: (t) => [(1 + Math.cos(t)) * Math.cos(t), (1 + Math.cos(t)) * sin(t)], t0: 0, t1: 2 * Math.PI }); return o; }
     // putus di titik loncatan supaya tidak tergambar garis tegak palsu
     const celah = (o.xmax - o.xmin) / 250, patah = (x) => (d.patah && Math.abs(x - d.a) < celah) || (d.patahDi && Math.abs(x / d.patahDi - Math.round(x / d.patahDi)) * d.patahDi < celah);
     o.curves.push({ f: (x) => (patah(x) ? NaN : d.f(x)) });
@@ -68,6 +72,18 @@
       for (const s of [-1, 1]) lapis += garis(sx(d.x[0]), sy(d.L + s * eps), sx(d.x[1]), sy(d.L + s * eps)) + garis(sx(d.a + s * dl), sy(d.y[0]), sx(d.a + s * dl), sy(d.y[1]));
       lapis += bulat(d.a, d.L, 'gs-titik');
       teks = 'ε = ' + fmt(eps, 4) + ' (pita hasil ' + fmt(d.L) + ' ± ε)\nδ = ε/2 = ' + fmt(dl, 4) + ' (pita masukan ' + fmt(d.a) + ' ± δ)';
+    } else if (d.jenis === 'polar') {
+      const th = 2 * Math.PI * k / d.nMax, titik = (t) => [(1 + Math.cos(t)) * Math.cos(t), (1 + Math.cos(t)) * sin(t)], ke = (p) => sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1);
+      let jalur = 'M' + ke([0, 0]);
+      for (let i = 0; i <= k * 3; i++) jalur += 'L' + ke(titik(th * i / (k * 3)));
+      const ujung = titik(th), r = 1 + Math.cos(th), luas = (1.5 * th + 2 * sin(th) + sin(2 * th) / 4) / 2;
+      lapis = '<path class="jl-luas" d="' + jalur + 'Z"/>' + bulat(ujung[0], ujung[1], 'gs-titik');
+      teks = 'θ = ' + Math.round(th * 180 / Math.PI) + '° → r = ' + fmt(r, 3) + '\nluas tersapu ≈ ' + fmt(luas, 4);
+    } else if (d.jenis === 'euler') {
+      const h = 2 / k; let y = 1, jalur = 'M' + sx(0) + ' ' + sy(1);
+      for (let i = 1; i <= k; i++) { y += h * y; jalur += 'L' + sx(i * h).toFixed(1) + ' ' + sy(y).toFixed(1); }
+      lapis = '<path class="jl-hampir" d="' + jalur + '"/>' + bulat(2, y, 'gs-titik');
+      teks = k + ' langkah, h = ' + fmt(h, 4) + '\ny(2) ≈ ' + fmt(y, 4) + ' (asli ' + fmt(Math.exp(2), 4) + ')\ngalat: ' + fmt(Math.exp(2) - y, 4);
     } else if (d.jenis === 'jauh' || d.jenis === 'titik') {
       const x = d.jenis === 'jauh' ? d.x[1] * k / 100 : d.x[0] + (d.x[1] - d.x[0]) * k / 100, y = d.f(x);
       lapis = bulat(x, y, 'gs-titik');
@@ -92,11 +108,11 @@
     kotak.lapis.innerHTML = lapis; kotak.hasil.textContent = teks;
   }
 
-  const LABEL = { epsilon: 'Geser untuk memperkecil ε', dekat: 'Geser untuk mendekatkan x ke titiknya', jauh: 'Geser x makin jauh ke kanan', titik: 'Geser x di dalam selang', barisan: 'Geser banyak suku N', hampir: 'Geser banyak suku N' };
+  const LABEL = { polar: 'Geser untuk memutar sudut θ', euler: 'Geser banyak langkah', epsilon: 'Geser untuk memperkecil ε', dekat: 'Geser untuk mendekatkan x ke titiknya', jauh: 'Geser x makin jauh ke kanan', titik: 'Geser x di dalam selang', barisan: 'Geser banyak suku N', hampir: 'Geser banyak suku N' };
 
   function pasang(artikel, id) {
     const d = DATA[id], o = spek(d), svg = U.plotSVG(o), nomor = Number((svg.match(/data-plot="(\d+)"/) || [])[1]), peta = U.grafik.get(nomor);
-    const suku = d.jenis === 'barisan' || d.jenis === 'hampir', awal = d.jenis === 'hampir' ? 2 : d.jenis === 'barisan' ? 4 : 20;
+    const suku = ['barisan', 'hampir', 'polar', 'euler'].includes(d.jenis), awal = { hampir: 2, barisan: 4, polar: 24, euler: 4 }[d.jenis] || 20;
     const kotak = document.createElement('div'); kotak.className = 'jelajah';
     const catatan = d.pesan || (d.jenis === 'jauh' ? 'Makin jauh x, kurvanya makin merapat ke garis putus-putus.' : d.jenis === 'titik' ? 'f(1) negatif dan f(2) positif, jadi ada akar di antaranya.' : 'Garis putus-putus adalah limitnya.');
     kotak.innerHTML = '<h3>Coba geser</h3><div class="formula">' + math(d.tex, true) + '</div><div class="plotbox">' + svg + '<div class="geser jl"><label for="jl-' + id + '">' + LABEL[d.jenis] + '</label><input type="range" id="jl-' + id + '" min="' + (suku ? 1 : 0) + '" max="' + (suku ? d.nMax : 100) + '" step="1" value="' + awal + '"><output></output></div></div><p class="cap">' + U.esc(catatan) + '</p>';

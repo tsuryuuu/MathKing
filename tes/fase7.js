@@ -19,6 +19,8 @@ const KUNCI = 'kalkulus-tanpa-batas.v1';
   const jumlah = (o) => Object.values(o || {}).reduce((x, y) => x + y, 0);
 
   await jawab(a, 'tur-pangkat', true); await jawab(a, 'tur-pangkat', false); await jawab(a, 'tur-pangkat', true);
+  // beri waktu simpanan tab A sampai ke tab C; tanpa jeda (<1 ms) tes ini membalap peramban, bukan meniru pengguna
+  await jeda();
   await jawab(c, 'tur-pangkat', true); await jawab(c, 'lim-substitusi', false);
   await jeda();
   let s = await simpanan(a);

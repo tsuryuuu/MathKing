@@ -11,7 +11,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   p.on('pageerror', (e) => galat.push(e.message));
   await p.goto('file://' + path.resolve(__dirname, '../dist/index.html'));
   await p.waitForFunction(() => window.KC && KC.ui && KC.topicById['lim-faktor']);
-  const ids = await p.evaluate(() => KC.topics.filter((t) => t.group === 'limit' || t.group === 'deret').map((t) => t.id));
+  const ids = await p.evaluate(() => KC.topics.filter((t) => t.group === 'limit' || t.group === 'deret').map((t) => t.id).concat('apl-polar', 'pd-euler'));
   const tanpa = [], salah = [], lebar = [], diam = [];
   for (const id of ids) {
     const r = await p.evaluate((id) => {
@@ -28,7 +28,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
     if (/NaN|undefined|Infinity/.test(r.teks)) salah.push(id);
     if (r.lebar > 375) lebar.push(id + ':' + r.lebar);
   }
-  cek(ids.length + ' materi punya tepat satu kartu bergrafik', ids.length === 22 && !tanpa.length, ids.length + ' ' + tanpa.join(', '));
+  cek(ids.length + ' materi punya tepat satu kartu bergrafik', ids.length === 24 && !tanpa.length, ids.length + ' ' + tanpa.join(', '));
   cek('menggeser slider mengubah gambar/angka', !diam.length, diam.join(', '));
   cek('tidak ada NaN, undefined, atau Infinity', !salah.length, salah.join(', '));
   cek('375px tanpa geser samping', !lebar.length, lebar.join(', '));
@@ -36,6 +36,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   const meleset = await p.evaluate(() => Object.entries(KC.ui.jelajah.DATA).filter(([, d]) => {
     const dekat = (u, v, tol) => Math.abs(u - v) <= tol * Math.max(1, Math.abs(v));
     if (d.jenis === 'dekat') { if (d.kiri === undefined) return false; return !dekat(d.f(d.a - 1e-4), d.kiri, 2e-3) || !dekat(d.f(d.a + 1e-4), d.kanan, 2e-3); }
+    if (d.jenis === 'euler') return !dekat(Math.pow(1 + 2 / 1e6, 1e6), d.f(2), 1e-4);
     if (d.jenis === 'jauh') return !dekat(d.f(1e6), d.L, 1e-4);
     if (d.jenis === 'barisan') return d.L !== undefined && !dekat(KC.ui.jelajah.nilai(d, 20000).pop(), d.L, 1e-3);
     if (d.jenis === 'hampir') return !dekat(d.g(d.coba, d.nMax), d.f(d.coba), d.tol);

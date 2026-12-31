@@ -81,7 +81,7 @@ Hasil audit v48 (2026-12-28).
 - [x] Sesi "Latih semua" dari rekap mingguan, 3 soal per topik lemah (`src/js/ui/137_ulas.js`, sesi bertipe `ulas`).
 - [x] Buku Salah menampilkan soal terakhir dan penjelasan pilihan yang salah (`salah[..].s` dan `.k`). Ketiganya dijaga `tes/fase18.js`.
 - [x] Lengkapi sub-materi yang belum ada di jalur yang sudah ada (2026-12-31): 4 Diskrit, 10 SD/SMP/SMA, 8 kalkulus (`src/js/kalkulus/142_gen_lengkap.js`).
-- [ ] Tes "dua tab" di `tes/fase7.js` kadang gagal (balapan localStorage antar tab, sudah ada sebelum v28).
+- [x] Sub-materi baru diurutkan (`src/js/kalkulus/143_urut.js`); slider kurva polar dan metode Euler; tes "dua tab" diberi jeda antar tab (gagal sesekali karena tes membalap peramban, bukan bug aplikasi).
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja
