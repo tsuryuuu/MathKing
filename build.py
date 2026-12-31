@@ -13,9 +13,9 @@ DIST = AKAR / 'dist'
 # berkas materi -> paket jenjang (nomor urut di awal nama berkas); sisanya ikut halaman utama
 PAKET = {
     'kalkulus': range(9, 67),
-    'sd': [*range(71, 83), 97],
-    'smp': range(84, 91),
-    'sma': [*range(91, 97), 98],
+    'sd': [*range(71, 83), 97, 139],
+    'smp': [*range(84, 91), 140],
+    'sma': [*range(91, 97), 98, 141],
     'olim': range(99, 104),
     'trik': range(107, 109),
     'diskrit': [*range(123, 126), 138],
