@@ -10,6 +10,7 @@
     const log = (store.log = store.log || {}), d = (log[iso(new Date())] = log[iso(new Date())] || { n: 0, c: 0, g: {} });
     const g = (KC.topicById[p.topic] || {}).group, x = (d.g[g] = d.g[g] || [0, 0]);
     d.n++; x[0]++; if (ok) { d.c++; x[1]++; }
+    const per = (d.t = d.t || {}), y = (per[p.topic] = per[p.topic] || [0, 0]); y[0]++; if (ok) y[1]++;
     U.save();
   };
   const resetLama = U.resetStats;
@@ -26,13 +27,33 @@
   // ---------- rekap mingguan ----------
   function minggu(mundur) {
     const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * mundur);
-    const r = { awal: new Date(d), n: 0, ln: 0, c: 0, g: {} };
+    const r = { awal: new Date(d), n: 0, ln: 0, c: 0, g: {}, t: {} };
     for (let i = 0; i < 7; i++) {
       const k = iso(d), l = (store.log || {})[k]; r.n += (store.days || {})[k] || 0;
-      if (l) { r.ln += l.n; r.c += l.c; for (const id in l.g) { const x = (r.g[id] = r.g[id] || [0, 0]); x[0] += l.g[id][0]; x[1] += l.g[id][1]; } }
+      if (l) { r.ln += l.n; r.c += l.c; for (const id in l.g) { const x = (r.g[id] = r.g[id] || [0, 0]); x[0] += l.g[id][0]; x[1] += l.g[id][1]; }
+        for (const id in obj(l.t)) { const a = l.t[id]; if (!Array.isArray(a) || !(a[0] > 0)) continue; const x = (r.t[id] = r.t[id] || [0, 0]); x[0] += angka(a[0]); x[1] += angka(a[1]); } }
       d.setDate(d.getDate() + 1);
     }
     return r;
+  }
+  // per topik: minimal 3 jawaban supaya persennya tidak menipu
+  const CUKUP = 3, LEMAH = 60;
+  function topikHTML(ini, lalu) {
+    const pct = (x) => Math.round((100 * x[1]) / x[0]);
+    const data = Object.keys(ini.t).filter((id) => KC.topicById[id] && ini.t[id][0] >= CUKUP).map((id) => {
+      const a = pct(ini.t[id]), dulu = lalu.t[id];
+      return { id, a, beda: dulu && dulu[0] >= CUKUP ? a - pct(dulu) : null };
+    });
+    if (!data.length) return '';
+    const nama = (x) => esc(KC.topicById[x.id].title);
+    const naik = data.filter((x) => x.beda > 0).sort((p, q) => q.beda - p.beda).slice(0, 3);
+    const turun = data.filter((x) => x.beda < 0).sort((p, q) => p.beda - q.beda).slice(0, 3);
+    const ulang = data.filter((x) => x.a < LEMAH || x.beda <= -20).sort((p, q) => p.a - q.a).slice(0, 4);
+    const baris = (list, kata, kelas) => list.map((x) => '<li class="' + kelas + '"><span>' + nama(x) + '</span><em>' + x.a + '% ' + kata + ' ' + Math.abs(x.beda) + '</em></li>').join('');
+    let h = '<div class="rk-topik"><h3>Topik minggu ini</h3>';
+    if (naik.length || turun.length) h += '<ul>' + baris(naik, '▲ naik', 'naik') + baris(turun, '▼ turun', 'turun') + '</ul>';
+    h += ulang.length ? '<p class="cap">Perlu diulang (ketuk untuk latihan):</p><div class="rk-ulang">' + ulang.map((x) => '<button class="btn sm" data-act="practice-topic" data-id="' + x.id + '">' + nama(x) + ' · ' + x.a + '%</button>').join('') + '</div>' : '<p class="cap">Tidak ada topik yang perlu diulang minggu ini. 👍</p>';
+    return h + '</div>';
   }
   function rekapHTML() {
     const w = [7, 6, 5, 4, 3, 2, 1, 0].map(minggu), max = Math.max(1, ...w.map((x) => x.n)), pct = (x) => Math.round((100 * x[1]) / x[0]);
@@ -43,7 +64,7 @@
       const a = pct(ini.g[id]), b = lalu.g[id] ? pct(lalu.g[id]) : null;
       return '<div class="bar"><span>' + esc(KC.groupById[id].title) + '</span><i><u style="width:' + a + '%"></u></i><em>' + a + '% ' + (b === null ? '(baru)' : a > b ? '▲ naik ' + (a - b) : a < b ? '▼ turun ' + (b - a) : '= tetap') + '</em></div>';
     });
-    return h + (baris.length ? '<h3 style="font-size:14px">Bab minggu ini dibanding minggu lalu</h3>' + baris.join('') : '<p class="cap">Belum ada soal per bab minggu ini. Akurasi mingguan dicatat mulai versi ini.</p>') + '</div>';
+    return h + (baris.length ? '<h3 style="font-size:14px">Bab minggu ini dibanding minggu lalu</h3>' + baris.join('') : '<p class="cap">Belum ada soal per bab minggu ini. Akurasi mingguan dicatat mulai versi ini.</p>') + topikHTML(ini, lalu) + '</div>';
   }
 
   // ---------- cadangan ----------
@@ -60,14 +81,14 @@
     store.best = { streak: angka(b.streak), marathon: angka(b.marathon) };
     store.days = isi(d.days, angka, tgl);
     store.cards = isi(d.cards, (v) => { const r = obj(v), o = { ok: r.ok ? 1 : 0, n: angka(r.n) }; if (tgl.test(r.due)) { o.due = r.due; o.box = Math.min(5, angka(r.box)); } if (r.salah) o.salah = angka(r.salah); return o; });
-    store.log = isi(d.log, (v) => ({ n: angka(obj(v).n), c: angka(obj(v).c), g: isi(obj(v).g, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]) }), tgl);
+    store.log = isi(d.log, (v) => ({ n: angka(obj(v).n), c: angka(obj(v).c), g: isi(obj(v).g, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]), t: isi(obj(v).t, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]) }), tgl);
     store.akhir = isi(d.akhir, (v) => String(v).replace(/[^01]/g, '').slice(-10));
     store.capai = isi(d.capai, () => 1, tgl);
     store.mulaiTarget = tgl.test(d.mulaiTarget) ? d.mulaiTarget : U.dayKey();
     if (U.PILIHAN_TARGET.includes(d.target)) store.prefs.target = d.target;
     store.cadang = { n: store.total.n }; // teksnya sedang dipegang pengguna
     store.salah = {};
-    for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; }
+    for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; if (typeof r.b === 'string') store.salah[r.t + '|' + r.l].b = r.b.slice(0, 200); }
     U.save(true); return true;
   }
   const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target() } });

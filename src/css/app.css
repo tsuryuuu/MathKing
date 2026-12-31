@@ -325,6 +325,10 @@ footer{margin-top:28px;font-size:12.5px;color:var(--ink2);text-align:center}
 .wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;text-align:center;font-size:11px;color:var(--ink2)}
 .wk i{display:block;background:var(--accent);border-radius:4px 4px 0 0;margin:4px auto 4px;width:70%;max-width:34px}
 .wk b{display:block;color:var(--ink);font-size:12px}
+.rk-topik h3{font-size:14px;margin:14px 0 6px} .rk-topik ul{list-style:none;margin:0 0 8px;padding:0}
+.rk-topik li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px;border-bottom:1px solid var(--surface2)}
+.rk-topik li em{font:500 12px var(--mono);font-style:normal;white-space:nowrap;color:var(--ink2)}
+.rk-ulang{display:flex;flex-wrap:wrap;gap:8px} .rk-ulang .btn{white-space:normal;text-align:left;max-width:100%}
 .hf-title{font-size:21px;margin:0 0 12px;text-wrap:balance}
 .hf-ctrl{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .hf-ctrl .seg{flex-wrap:wrap}

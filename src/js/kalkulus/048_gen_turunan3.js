@@ -117,12 +117,17 @@
     pangkat: (p, qq) => ({ eq: 'x^{2}y^{3}=' + p * p * qq ** 3, Fx: 2 * p * qq ** 3, Fy: 3 * p * p * qq * qq, F: (x, y) => x * x * y ** 3 - p * p * qq ** 3, der: '2xy^{3}+3x^{2}y^{2}\\,y\'=0' }),
     gabung: (p, qq) => ({ eq: 'y^{3}+xy=' + (qq ** 3 + p * qq), Fx: qq, Fy: 3 * qq * qq + p, F: (x, y) => y ** 3 + x * y - (qq ** 3 + p * qq), der: '3y^{2}\\,y\'+y+x\\,y\'=0' }),
   };
+  // kurva dan garis singgungnya; skala x:y mengikuti bingkai supaya sudutnya tidak gepeng
+  const gambar = (fm, p, qq, m) => {
+    const R = 1.6 * Math.max(3, Math.abs(p), Math.abs(qq)), L2 = 1.75 * R;
+    return { xmin: -L2, xmax: L2, ymin: -R, ymax: R, implisit: fm.F, curves: [{ F: fm.F, label: 'kurva' }, { param: (t) => [p + t, qq + m * t], t0: -L2 - p, t1: L2 - p, label: 'garis singgung' }], points: [{ x: p, y: qq, label: '(' + p + ', ' + qq + ')' }] };
+  };
   const imp = (r, fam, pts) => {
     let p, qq, fm;
     for (let i = 0; i < 40; i++) { [p, qq] = r.pick(pts); fm = FAM[fam](p, qq); if (fm.Fy !== 0 && fm.Fx !== 0 && (-fm.Fx) / fm.Fy !== 1 && p !== 0 && qq !== 0) break; if (i === 39) throw new Error('titik'); }
     const m = q(-fm.Fx, fm.Fy), Fx = fm.Fx, Fy = fm.Fy;
     const fxn = (fm.F(p + 1e-5, qq) - fm.F(p - 1e-5, qq)) / 2e-5, fyn = (fm.F(p, qq + 1e-5) - fm.F(p, qq - 1e-5)) / 2e-5;
-    return L.numSpec(r, { stem: 'Tentukan $\\dfrac{dy}{dx}$ di titik $(' + p + ',' + qq + ')$ pada kurva $' + fm.eq + '$.', ans: m,
+    return L.numSpec(r, { plot: gambar(fm, p, qq, m.v), stem: 'Tentukan $\\dfrac{dy}{dx}$ di titik $(' + p + ',' + qq + ')$ pada kurva $' + fm.eq + '$.', ans: m,
       okWhy: 'Benar. Turunkan kedua ruas: $' + fm.der + '$. Di $(' + p + ',' + qq + ')$ diperoleh $\\frac{dy}{dx}=' + qt(m) + '$.',
       mist: [[m.neg(), 'Tanda terbalik. Dari $F_{x}+F_{y}\\,y\'=0$ didapat $y\'=-\\frac{F_{x}}{F_{y}}$ (ada tanda minus).'], [q(-Fy, Fx), 'Kamu menghitung $\\frac{dx}{dy}$ (kebalikan). Yang dicari $\\frac{dy}{dx}=-\\frac{F_{x}}{F_{y}}$.'], [q(-Fx), 'Penyebut (turunan terhadap $y$) terlupa: hasilnya harus dibagi $F_{y}=' + Fy + '$.'], [q(-qq, p), 'Itu hasil untuk lingkaran/hiperbola sederhana yang diterapkan ke kurva yang berbeda.'], [q(Fx, Fy), 'Tanda minus saat memindahkan suku $F_{x}$ ke ruas kanan hilang.'], [q(-Fx, Fx + Fy), 'Penyebut $F_{y}$ salah dihitung; itu bukan $F_{x}+F_{y}$.']],
       intuition: IM, steps: ['Di sini $y$ bergantung pada $x$, jadi setiap kali menurunkan suku yang memuat $y$, kalikan dengan $y\'$ (artinya $\\frac{dy}{dx}$). Itu aturan rantai.', 'Persamaan kurva: $' + fm.eq + '$.', 'Turunkan kedua ruas terhadap $x$: $' + fm.der + '$.', 'Ganti $x=' + p + '$ dan $y=' + qq + '$. Suku tanpa $y\'$ bernilai $F_{x}=' + Fx + '$, dan pengali $y\'$ bernilai $F_{y}=' + Fy + '$.', 'Persamaannya menjadi $(' + Fx + ')+(' + Fy + ')\\,y\'=0$.', 'Pindahkan ruas: $(' + Fy + ')\\,y\'=' + (-Fx) + '$.', 'Bagi: $y\'=\\frac{' + (-Fx) + '}{' + Fy + '}' + (qt(m).replace(/\\[dt]?frac/, '') === '{' + (-Fx) + '}{' + Fy + '}' ? '' : '=' + qt(m)) + '$.'],
@@ -134,7 +139,7 @@
     i2(r) { return imp(r, r.pick(['kuad', 'kubik', 'campur', 'selisih']), [[1, 2], [2, 1], [2, 3], [3, 1], [1, 3], [3, 2], [2, 2], [1, 1], [-1, 2], [2, -1]]); },
     i3(r) {
       if (r.chance(0.4)) { const [p, qq] = r.pick([[3, 4], [4, 3], [6, 8], [5, 12], [-3, 4], [3, -4]]), R2 = p * p + qq * qq, ans = q(-R2, qq ** 3);
-        return L.numSpec(r, { stem: 'Pada kurva $x^{2}+y^{2}=' + R2 + '$, hitung $\\dfrac{d^{2}y}{dx^{2}}$ di titik $(' + p + ',' + qq + ')$.', ans,
+        return L.numSpec(r, { plot: gambar(FAM.lingkaran(p, qq), p, qq, -p / qq), stem: 'Pada kurva $x^{2}+y^{2}=' + R2 + '$, hitung $\\dfrac{d^{2}y}{dx^{2}}$ di titik $(' + p + ',' + qq + ')$.', ans,
           okWhy: 'Benar. $y\'=-\\frac{x}{y}$, lalu $y\'\'=-\\frac{y-xy\'}{y^{2}}=-\\frac{y^{2}+x^{2}}{y^{3}}=-\\frac{' + R2 + '}{y^{3}}$. Di titik itu $' + qt(ans) + '$.',
           mist: [[q(-p, qq), 'Itu turunan pertama $y\'=-\\frac{x}{y}$, bukan turunan kedua.'], [q(R2, qq ** 3), 'Tanda minus terlupa pada $y\'\'=-\\frac{R^{2}}{y^{3}}$.'], [q(-R2, qq * qq), 'Pangkat penyebut salah: hasilnya $y^{3}$, bukan $y^{2}$.'], [q(-p * p, qq ** 3), 'Pembilang hanya $x^{2}$; seharusnya $x^{2}+y^{2}=R^{2}$ karena suku $y^{2}$ ikut muncul.'], [q(-1, qq ** 3), 'Pembilang $R^{2}$ terlupa.']],
           intuition: IM + ' Untuk turunan kedua, turunkan lagi $y\'$ dan jangan lupa bahwa $y\'$ sendiri memuat $y$.', steps: ['Turunkan kedua ruas $x^{2}+y^{2}=' + R2 + '$: $2x+2y\\,y\'=0$.', 'Selesaikan: $2y\\,y\'=-2x$, sehingga $y\'=-\\frac{x}{y}$.', 'Turunkan lagi dengan aturan hasil bagi, $u=x$ dan $v=y$: $u\'=1$ dan $v\'=y\'$.', '$y\'\'=-\\frac{u\'v-uv\'}{v^{2}}=-\\frac{y-x\\,y\'}{y^{2}}$.', 'Ganti $y\'$ dengan $-\\frac{x}{y}$: pembilang $y+\\frac{x^{2}}{y}=\\frac{y^{2}+x^{2}}{y}$, jadi $y\'\'=-\\frac{x^{2}+y^{2}}{y^{3}}$.', 'Karena $x^{2}+y^{2}=' + R2 + '$ dan $y=' + qq + '$: $y\'\'=-\\frac{' + R2 + '}{(' + qq + ')^{3}}=' + qt(ans) + '$.'],

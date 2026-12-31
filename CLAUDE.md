@@ -74,6 +74,9 @@ Hasil audit v48 (2026-12-28).
 - [x] Pembahasan limit selalu menyebut hasil akhirnya, dan teks "Idenya/Caranya" mengikuti jenis soal di topik campuran (dijaga `tes/fase15.js`).
 - [x] Coretan soal yang belum dijawab bertahan setelah muat ulang (12 jam, kunci terpisah `mathking.coret`); Back Android menutup coretan/laci lewat `CloseWatcher` (dijaga `tes/fase13.js`).
 - [x] Pembahasan turunan dasar (soal jalur `G.deriv`) punya grafik dan slider garis singgung; pilihan kembar di akar kompleks diperbaiki; soal limit di titik berhingga memakai slider mendekati titik (`tes/fase16.js`, `tes/fase14.js`). Variasi turunan "f(x)=…, tentukan f'(a)" juga bergrafik.
+- [x] Buku Salah mengulang soal dengan bentuk yang sama (`U.bentukSoal` di `113_belajar.js`, disimpan di `salah[..].b`), bukan sekadar topik dan level yang sama.
+- [x] Grafik kurva + garis singgung untuk turunan implisit (kurva `{F}` di `U.plotSVG`, digambar per kisi) dan parametrik.
+- [x] Rekap mingguan per topik: naik, turun, perlu diulang (`log[tgl].t`; data lama tanpa `t` diabaikan). Ketiganya dijaga `tes/fase17.js`.
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja

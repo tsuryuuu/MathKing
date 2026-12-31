@@ -14,6 +14,7 @@
     const W = 560, H = 330, ml = 42, mr = 14, mt = 14, mb = 28, xmin = spec.xmin, xmax = spec.xmax;
     const curves = (spec.curves || []).map((c, idx) => {
       const pts = [], n = 360;
+      if (c.F) return { c, pts, idx }; // kurva implisit digambar setelah jendela diketahui
       for (let i = 0; i <= n; i++) {
         if (c.f) { const x = xmin + ((xmax - xmin) * i) / n; let y; try { y = c.f(x); } catch (e) { y = NaN; } pts.push([x, Number.isFinite(y) ? y : NaN]); }
         else { const t = c.t0 + ((c.t1 - c.t0) * i) / n; let p; try { p = c.param(t); } catch (e) { p = [NaN, NaN]; } pts.push(p); }
@@ -51,7 +52,25 @@
     }
     (spec.vlines || []).forEach((v) => { g += '<line class="vl" x1="' + sx(v.x) + '" x2="' + sx(v.x) + '" y1="' + mt + '" y2="' + (H - mb) + '"/>' + (v.label ? '<text x="' + (sx(v.x) + 4) + '" y="' + (mt + 11) + '">' + cleanLabel(v.label) + '</text>' : ''); });
     (spec.hlines || []).forEach((v) => { g += '<line class="vl" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + sy(v.y) + '" y2="' + sy(v.y) + '"/>' + (v.label ? '<text x="' + (W - mr - 4) + '" y="' + (sy(v.y) - 4) + '" text-anchor="end">' + cleanLabel(v.label) + '</text>' : ''); });
+    // potongan-potongan garis F(x,y)=0 pada kisi 112 x 64
+    const implisit = (F) => {
+      const nx = 112, ny = 64, X = (i) => xmin + ((xmax - xmin) * i) / nx, Y = (j) => ymin + ((ymax - ymin) * j) / ny;
+      const v = []; for (let j = 0; j <= ny; j++) { v.push([]); for (let i = 0; i <= nx; i++) v[j].push(F(X(i), Y(j))); }
+      let d = '';
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const sudut = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], potong = [];
+        for (let s = 0; s < 4; s++) {
+          const [a, b] = sudut[s], [c, e] = sudut[(s + 1) % 4], p = v[b][a], q = v[e][c];
+          if (!Number.isFinite(p) || !Number.isFinite(q) || p > 0 === q > 0) continue;
+          const u = p / (p - q);
+          potong.push(sx(X(a + (c - a) * u)).toFixed(1) + ' ' + sy(Y(b + (e - b) * u)).toFixed(1));
+        }
+        for (let s = 0; s + 1 < potong.length; s += 2) d += 'M' + potong[s] + 'L' + potong[s + 1];
+      }
+      return d;
+    };
     curves.forEach((k) => {
+      if (k.c.F) { g += '<path class="c' + (k.idx % 3 + 1) + '" d="' + implisit(k.c.F) + '"/>'; return; }
       let d = '', pen = false, prev = null; const jump = (H - mt - mb) * 0.7;
       k.pts.forEach((p) => {
         if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || p[1] > ymax + 3 * (ymax - ymin) || p[1] < ymin - 3 * (ymax - ymin)) { pen = false; prev = null; return; }

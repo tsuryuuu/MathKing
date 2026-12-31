@@ -6,6 +6,18 @@
   const salah = () => (store.salah = store.salah || {});
   const daftar = () => Object.entries(salah()).filter(([, x]) => x && KC.topicById[x.t]);
 
+  // "bentuk" soal: kalimatnya tanpa angka + lambang khas rumusnya; angkanya boleh beda
+  const HIASAN = /^\\(d?frac|tfrac|left|right|,|;|!|quad)$/;
+  function bentuk(stem) {
+    const bagian = String(stem || '').split(/\$+/);
+    const kalimat = bagian.filter((_, i) => i % 2 === 0).join(' ').toLowerCase().replace(/\d+/g, '#').replace(/[^a-z#\u00c0-\u024f]+/g, ' ').trim();
+    const rumus = bagian.filter((_, i) => i % 2 === 1).join(' ');
+    const lambang = (rumus.match(/\\[a-zA-Z]+/g) || []).filter((c) => !HIASAN.test(c));
+    const aksen = (rumus.match(/'+/g) || []).map((a) => a.length);
+    return (kalimat + '|' + [...new Set(lambang)].sort().join('') + '|' + Math.max(0, ...aksen)).slice(0, 200);
+  }
+  U.bentukSoal = bentuk;
+
   // ---------- catat setiap jawaban ----------
   const rekam = U.record;
   U.record = function (p, ok) {
@@ -17,7 +29,7 @@
     rekam(p, ok);
     akhir[p.topic] = (akhir[p.topic] + (ok ? '1' : '0')).slice(-10);
     const key = p.topic + '|' + p.level, x = salah()[key];
-    if (!ok) salah()[key] = { t: p.topic, l: p.level, salah: ((x && x.salah) || 0) + 1, benar: 0, waktu: Date.now() };
+    if (!ok) salah()[key] = { t: p.topic, l: p.level, salah: ((x && x.salah) || 0) + 1, benar: 0, waktu: Date.now(), b: bentuk(p.stem) };
     else if (x && ++x.benar >= LULUS) { delete salah()[key]; U.toast('Keluar dari Buku Salah 🎉'); }
     U.save();
   };
@@ -143,22 +155,33 @@
   function salahHTML() {
     const list = daftar().sort((a, b) => b[1].waktu - a[1].waktu);
     if (!list.length) return '<div class="card sec"><h2 class="bj-h">Buku Salah masih kosong</h2><p>Soal yang kamu jawab salah otomatis masuk ke sini. Setelah dijawab benar ' + LULUS + ' kali berturut-turut, soalnya keluar lagi.</p><button class="btn primary" data-b="latihan">Mulai latihan</button></div>';
-    return '<div class="card ingat"><span><b>' + list.length + ' jenis soal</b> perlu diulang. Soal sejenis dibuat baru, jadi yang dilatih caranya, bukan hafalan jawabannya.</span><button class="btn primary" data-b="ulang">Ulangi sekarang</button></div>' +
+    return '<div class="card ingat"><span><b>' + list.length + ' jenis soal</b> perlu diulang. Soal baru dengan bentuk yang sama dibuat untukmu, jadi yang dilatih caranya, bukan hafalan jawabannya.</span><button class="btn primary" data-b="ulang">Ulangi sekarang</button></div>' +
       list.map(([k, x]) => '<div class="card sec">' + U.jejak(x.t) + '<div class="row"><span class="chip">' + LVL[x.l] + '</span><span class="chip">salah ' + x.salah + '×</span><span class="chip">benar ' + x.benar + '/' + LULUS + '</span><button class="btn ghost sm" data-b="hapus" data-v="' + k + '">Hapus</button></div></div>').join('');
   }
 
+  // soal baru yang bentuknya sama dengan yang salah; kalau tidak ketemu, pakai yang sejenis
+  function cariSebentuk(x, daftarCocok) {
+    let cadangan = null;
+    for (let i = 0; i < 60; i++) {
+      try {
+        const q = KC.generate(x.t, x.l, KC.randomSeed());
+        if (daftarCocok && U.needsList(q.stem)) { cadangan = cadangan || q; continue; }
+        if (typeof x.b !== 'string' || bentuk(q.stem) === x.b) return q;
+        cadangan = cadangan || q;
+        if (i >= 39) break;
+      } catch (e) { if (globalThis.console) console.warn('gagal membuat soal:', e.message); }
+    }
+    return cadangan;
+  }
   function soalUlang() {
     const list = daftar();
     if (!list.length) return false;
     const lain = list.filter(([k]) => k !== S.salahLast), pool = lain.length ? lain : list;
-    for (let i = 0; i < 12; i++) {
-      const [k, x] = pool[Math.floor(Math.random() * pool.length)];
-      try {
-        const cur = KC.generate(x.t, x.l, KC.randomSeed());
-        if (S.format === 'flash' && i < 11 && U.needsList(cur.stem)) continue;
-        Object.assign(S, { salahLast: k, cur, picked: null, typed: '', checked: null, hints: 0, revealed: false, idea: '', readTopic: null });
-        return true;
-      } catch (e) { if (globalThis.console) console.warn('gagal membuat soal:', e.message); }
+    for (let i = 0; i < 4; i++) {
+      const [k, x] = pool[Math.floor(Math.random() * pool.length)], cur = cariSebentuk(x, S.format === 'flash');
+      if (!cur) continue;
+      Object.assign(S, { salahLast: k, cur, picked: null, typed: '', checked: null, hints: 0, revealed: false, idea: '', readTopic: null });
+      return true;
     }
     return false;
   }
