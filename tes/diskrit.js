@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const URL_ = 'file://' + path.resolve(__dirname, '../dist/index.html');
-const IDS = ['dk-proposisi', 'dk-ekuivalen', 'dk-kuantor', 'dk-himpunan', 'dk-relasi', 'dk-fungsi', 'dk-modulo', 'dk-graf', 'dk-pohon'];
+const IDS = ['dk-proposisi', 'dk-ekuivalen', 'dk-kuantor', 'dk-himpunan', 'dk-relasi', 'dk-fungsi', 'dk-modulo', 'dk-graf', 'dk-pohon', 'dk-boolean', 'dk-kombinatorika', 'dk-rekurens', 'dk-kompleksitas'];
 const SEED = Number(process.env.SEED || 200);
 let gagal = 0;
 const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULUS ' : 'GAGAL ') + nama + (ok || !info ? '' : ' :: ' + info)); };
@@ -18,7 +18,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
     paket: Object.keys(KC.paketSelesai), ada: IDS.filter((i) => KC.topicById[i]).length,
     jalur: KC.ui.S.track, campuranUniv: KC.ui.scopeTopics().some((t) => t.id.startsWith('dk-')),
   }), IDS);
-  cek('9 topik terdaftar di daftar awal', awal.ada === 9, String(awal.ada));
+  cek('13 topik terdaftar di daftar awal', awal.ada === 13, String(awal.ada));
   cek('paket diskrit tidak ikut diunduh saat dibuka', !awal.paket.includes('diskrit'), awal.paket.join());
   cek('campuran universitas tidak tercampur diskrit', awal.jalur === 'univ' && !awal.campuranUniv);
   await p.tap('#btnMenu').catch(() => {});

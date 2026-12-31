@@ -124,7 +124,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   const w = await lama.newPage(); w.on('pageerror', (e) => galat.push(e.message));
   await w.goto(url + '#belajar'); await w.waitForSelector('[data-b="rute"]');
   await w.click('[data-b="rute"][data-v="diskrit"]');
-  cek('rute Diskrit berisi 9 materi diskrit', (await w.locator('.pt[data-id^="dk-"]').count()) === 9);
+  cek('rute Diskrit berisi 13 materi diskrit', (await w.locator('.pt[data-id^="dk-"]').count()) === 13);
   await w.click('[data-b="sub"][data-v="fondasi"]');
   await w.selectOption('#pfTujuan', 'int-tentu');
   const peta = await w.evaluate(() => ({ lapis: KC.ui.rantaiFondasi('int-tentu'), tampil: document.querySelectorAll('.pf li').length, paket: Object.keys(KC.paketSelesai) }));

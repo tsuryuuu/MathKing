@@ -74,9 +74,10 @@
   U.rute = RUTE;
   const RUTE_DK = [
     ['Bekal dari sekolah', 'Himpunan, aljabar, dan logika kalimat yang dipakai terus di Diskrit.', 'smp7-himpunan smp7-aljabar sma11-logika'],
-    ['Logika', 'Bahasa dasar pembuktian dan syarat di dalam program.', 'dk-proposisi dk-ekuivalen dk-kuantor'],
-    ['Himpunan, relasi, fungsi', 'Cara mengelompokkan data dan menghubungkannya.', 'dk-himpunan dk-relasi dk-fungsi'],
+    ['Logika', 'Bahasa dasar pembuktian dan syarat di dalam program.', 'dk-proposisi dk-ekuivalen dk-kuantor dk-boolean'],
+    ['Himpunan, relasi, fungsi', 'Cara mengelompokkan data dan menghubungkannya.', 'dk-himpunan dk-relasi dk-fungsi dk-kombinatorika'],
     ['Bilangan, graf, pohon', 'Dipakai di kriptografi, jaringan, dan struktur data.', 'dk-modulo dk-graf dk-pohon'],
+    ['Rekursi & algoritma', 'Cara menilai seberapa cepat sebuah program.', 'dk-rekurens dk-kompleksitas'],
   ].map(([judul, kenapa, ids]) => ({ judul, kenapa, ids: ids.split(' ').filter((i) => KC.topicById[i]) }));
   U.ruteDiskrit = RUTE_DK;
   const PILIH_RUTE = [['kalkulus', 'Menuju Kalkulus'], ['diskrit', 'Diskrit & Logika']];

@@ -4,7 +4,7 @@
   const DK = (KC.DK = {});
 
   KC.tracks.push({ id: 'diskrit', title: 'Jalur Matematika Diskrit & Logika', short: 'Diskrit & Logika', label: 'Diskrit', sub: '& Logika' });
-  [['dkA', 'Diskrit A · Logika', 'Logika'], ['dkB', 'Diskrit B · Himpunan, Relasi & Fungsi', 'Himpunan'], ['dkC', 'Diskrit C · Bilangan, Graf & Pohon', 'Graf & Pohon']]
+  [['dkA', 'Diskrit A · Logika', 'Logika'], ['dkB', 'Diskrit B · Himpunan, Relasi & Fungsi', 'Himpunan'], ['dkC', 'Diskrit C · Bilangan, Graf & Algoritma', 'Graf & Algoritma']]
     .forEach(([id, title, short]) => { const g = { id, title, short, track: 'diskrit' }; KC.groups.push(g); KC.groupById[id] = g; });
 
   // d: {id, grp:'A'|'B'|'C', title, blurb, jenis:{nama: (r,lv)=>spec}, level:[[nama..] x3]}

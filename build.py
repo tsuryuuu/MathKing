@@ -18,7 +18,7 @@ PAKET = {
     'sma': [*range(91, 97), 98],
     'olim': range(99, 104),
     'trik': range(107, 109),
-    'diskrit': range(123, 126),
+    'diskrit': [*range(123, 126), 138],
     'hafal': [200],
 }
 
