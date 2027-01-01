@@ -87,6 +87,7 @@ Hasil audit v48 (2026-12-28).
 - [x] Semua bagian silabus Kalkulus dan Matdis kini punya materi (10 materi baru: `144_sigma.js`, `145_pertidaksamaan.js`, `146/147_dk_silabus*.js`) dan riwayat nilai ujian (`store.ujian`, maks 60; dijaga `tes/fase21.js`).
 - [x] Kartu "Siap UTS/UAS?", rangkuman per pertemuan (`src/js/ui/140_siap.js`), paket hafalan Diskrit (`141_kartu_dk.js`), dek rumus cakupan ujian, dan riwayat nilai ikut cadangan data (dijaga `tes/fase22.js`).
 - [x] Hitung mundur ujian dengan jatah harian (`store.prefs.jadwal`), latihan campuran 10 soal berbobot kelemahan, dan rangkuman siap cetak (dijaga `tes/fase23.js`).
+- [x] Rangkuman padat dua kolom (rumus panjang turun baris), jadwal `.ics` (`142_kalender.js`), dan banner pratinjau repo (`node alat/banner.js`). Dijaga `tes/fase23.js`.
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja

@@ -68,10 +68,11 @@
     if (!tgl) return { isian, ket: '', tombol: biasa };
     if (sisa < 0) return { isian, ket: 'Tanggalnya sudah lewat. Ganti bila ada jadwal baru.', tombol: biasa };
     const depan = sisa === 0 ? 'Ujiannya hari ini.' : sisa + ' hari lagi.';
-    if (!r.belum.length) return { isian, ket: depan + ' Semua materinya sudah kuat.', tombol: '' };
+    if (!r.belum.length) return { isian, ket: depan + ' Semua materinya sudah kuat.', tombol: '', kalender: sisa > 0 ? '<button class="btn sm" data-siap="kalender" data-v="' + r.nama + '">Masukkan ke kalender</button>' : '' };
     if (sisa === 0) return { isian, ket: depan + ' Ulang yang paling lemah.', tombol: biasa };
     const j = jatah(r.belum, sisa);
-    return { isian, ket: depan + ' ' + r.belum.length + ' materi belum kuat, jadi ' + j.ids.length + ' materi sehari.' + (j.mepet ? ' Waktunya mepet, mulai dari yang terlemah.' : ''), tombol: latih(j.ids, 'Latih jatah hari ini (' + j.ids.length + ' materi)') };
+    const kalender = '<button class="btn sm" data-siap="kalender" data-v="' + r.nama + '">Masukkan ke kalender</button>';
+    return { kalender, isian, ket: depan + ' ' + r.belum.length + ' materi belum kuat, jadi ' + j.ids.length + ' materi sehari.' + (j.mepet ? ' Waktunya mepet, mulai dari yang terlemah.' : ''), tombol: latih(j.ids, 'Latih jatah hari ini (' + j.ids.length + ' materi)') };
   }
   function kartu(mk, kunci) {
     const blok = mk.pertemuan.filter((p) => p.ujian).map((u) => {
@@ -79,18 +80,58 @@
       const aksi = (a, teks) => '<button class="btn sm" data-siap="' + a + '" data-v="' + r.nama + '">' + teks + '</button>';
       return '<div class="siap-blok"><div class="siap-judul"><b>' + r.nama + '</b><span class="siap-angka">' + r.persen + '%</span></div>' + bar(r.persen) +
         x.isian + (x.ket ? '<p class="siap-ket">' + x.ket + '</p>' : '') + (!x.ket && !r.belum.length ? '<p class="siap-ket">Semua materinya sudah kuat.</p>' : '') +
-        '<div class="row">' + x.tombol + aksi('campur', 'Campuran ' + SOAL_CAMPUR + ' soal') + aksi('hafal', 'Hafalkan rumus') + aksi('cetak', 'Rangkuman cetak') + '</div></div>';
+        '<div class="row">' + x.tombol + aksi('campur', 'Campuran ' + SOAL_CAMPUR + ' soal') + aksi('hafal', 'Hafalkan rumus') + aksi('cetak', 'Rangkuman cetak') + (x.kalender || '') + '</div></div>';
     }).join('');
     return '<div class="card sec siap"><h2>Siap ujian?</h2>' + blok +
       '<p class="cap">Dihitung dari 10 jawaban terakhirmu di tiap materi, minimal ' + MIN_SOAL + ' soal supaya bisa penuh. Materi yang belum dilatih dihitung 0%. Ini perkiraan, bukan ramalan nilai.</p></div>';
   }
 
-  function isiRangkuman(p) {
+  // rumus panjang harus turun baris (kertas tidak bisa digeser): pisah di \quad, teks jadi tulisan biasa
+  function potong(tex) {
+    const baris = [[]];
+    let dalam = 0, awal = 0;
+    const simpan = (sampai) => { const m = tex.slice(awal, sampai).replace(/^(\\[ ,;:]|\s|,)+|(\\[ ,;:]|\s|,)+$/g, ''); if (m) baris[baris.length - 1].push({ m }); };
+    for (let i = 0; i < tex.length; i++) {
+      const sisa = tex.slice(i);
+      if (dalam === 0) {
+        const jeda = /^\\q?quad(?![a-zA-Z])/.exec(sisa);
+        if (jeda) { simpan(i); baris.push([]); i += jeda[0].length - 1; awal = i + 1; continue; }
+        if (sisa.startsWith('\\text{')) {
+          let j = i + 6, d = 1;
+          for (; j < tex.length && d; j++) d += tex[j] === '{' ? 1 : tex[j] === '}' ? -1 : 0;
+          const isi = tex.slice(i + 6, j - 1);
+          if (!d && !/[\\$]/.test(isi)) { simpan(i); baris[baris.length - 1].push({ t: isi }); i = j - 1; awal = j; continue; }
+        }
+      }
+      if (/^\\(begin|left)(?![a-zA-Z])/.test(sisa)) dalam++;
+      else if (/^\\(end|right)(?![a-zA-Z])/.test(sisa)) dalam--;
+      if (tex[i] === '\\') { i++; continue; }
+      if (tex[i] === '{') dalam++; else if (tex[i] === '}') dalam--;
+    }
+    simpan(tex.length);
+    return baris.filter((b) => b.length);
+  }
+  const bisaDirender = (m) => { try { katex.renderToString(m, { throwOnError: true, strict: 'ignore' }); return true; } catch (e) { return false; } };
+  function rumusHTML(tex) {
+    const baris = potong(String(tex));
+    if (!baris.every((b) => b.every((x) => x.t !== undefined || bisaDirender(x.m)))) return '<div class="rk-baris">' + math(tex, true) + '</div>';
+    return baris.map((b) => '<div class="rk-baris">' + b.map((x) => (x.t !== undefined ? '<span>' + esc(x.t) + '</span>' : math('\\displaystyle ' + x.m))).join(' ') + '</div>').join('');
+  }
+  // potongan yang tetap lebih lebar dari satu kolom kertas (320px) diperkecil
+  function pas(wadah) {
+    $$('.rk-baris', wadah).forEach((el) => {
+      el.style.fontSize = '';
+      const lebar = Math.max(0, ...$$('.base', el).map((b) => b.getBoundingClientRect().width)), muat = Math.min(el.clientWidth || 320, 320);
+      if (lebar > muat) el.style.fontSize = Math.max(0.6, muat / lebar).toFixed(3) + 'em';
+    });
+  }
+
+  function isiRangkuman(p, padat) {
     return ada(p).map((id) => {
       const t = KC.topicById[id], v = t.materi && t.materi.v2;
       if (!v) return '<h4>' + esc(t.title) + '</h4><p class="cap">Materinya belum bisa ditampilkan.</p>';
-      const rumus = (v.rumus || []).map((r) => '<div class="rk-rumus">' + (r[2] ? '<b>' + rich(r[2]) + '</b>' : '') + '<div class="rk-tex">' + math(r[0], true) + '</div><p>' + rich(r[1] || '') + '</p></div>').join('');
-      const jebakan = (v.jebakan || []).map((j) => '<div class="rk-jebak"><p><b>Jebakan:</b> ' + rich(j[0]) + '</p><p><b>Yang benar:</b> ' + rich(j[1]) + '</p></div>').join('');
+      const rumus = (v.rumus || []).map((r) => '<div class="rk-rumus">' + (r[2] ? '<b>' + rich(r[2]) + '</b>' : '') + '<div class="rk-tex">' + rumusHTML(r[0]) + '</div>' + (padat ? '' : '<p>' + rich(r[1] || '') + '</p>') + '</div>').join('');
+      const jebakan = (padat ? [] : v.jebakan || []).map((j) => '<div class="rk-jebak"><p><b>Jebakan:</b> ' + rich(j[0]) + '</p><p><b>Yang benar:</b> ' + rich(j[1]) + '</p></div>').join('');
       return '<h4>' + esc(t.title) + '</h4>' + rumus + jebakan;
     }).join('');
   }
@@ -118,7 +159,7 @@
     el.dataset.siap = '1';
     isi.innerHTML = '<p class="loading" role="status">Memuat rangkuman…</p>';
     Promise.all([...new Set(ada(p).map((id) => KC.paketTopik(KC.topicById[id])))].map(KC.muatPaket)).then(
-      () => { isi.innerHTML = isiRangkuman(p); },
+      () => { isi.innerHTML = isiRangkuman(p); pas(isi); },
       () => { delete el.dataset.siap; isi.innerHTML = '<p class="cap">Rangkuman belum bisa dimuat. Sambungkan internet, lalu tutup dan buka lagi.</p>'; });
   }
   document.addEventListener('toggle', (e) => { const el = e.target; if (el.classList && el.classList.contains('sil-rk') && el.open) buka(el); }, true);
@@ -128,19 +169,30 @@
 
   // ---------- lembar rangkuman siap cetak ----------
   const tutupLembar = () => { const el = $('#cetak'); if (el) el.remove(); document.body.classList.remove('ada-cetak'); };
-  function bukaLembar(mk, u, nama) {
+  function bukaLembar(mk, u, nama, padat) {
     tutupLembar();
-    const isi = mk.pertemuan.slice(u.dari - 1, u.sampai).map((p, i) => '<section><h3>Pertemuan ' + (u.dari + i) + ': ' + esc(p.judul) + '</h3>' + isiRangkuman(p) + '</section>').join('');
-    document.body.insertAdjacentHTML('beforeend', '<div id="cetak" role="dialog" aria-modal="true" aria-label="Rangkuman ' + nama + '"><div class="cetak-alat"><button class="btn primary" data-siap="print">Cetak / simpan PDF</button><button class="btn" data-siap="tutup">Tutup</button></div>' +
-      '<h2>Rangkuman ' + nama + ' ' + esc(mk.nama) + '</h2><p class="cap">Materi pertemuan ' + u.dari + ' sampai ' + u.sampai + '.</p>' + isi + '</div>');
+    const isi = mk.pertemuan.slice(u.dari - 1, u.sampai).map((p, i) => '<section><h3>Pertemuan ' + (u.dari + i) + ': ' + esc(p.judul) + '</h3>' + isiRangkuman(p, padat) + '</section>').join('');
+    document.body.insertAdjacentHTML('beforeend', '<div id="cetak"' + (padat ? ' class="padat"' : '') + ' data-nama="' + nama + '" role="dialog" aria-modal="true" aria-label="Rangkuman ' + nama + '"><div class="cetak-alat"><button class="btn primary" data-siap="print">Cetak / simpan PDF</button><button class="btn" data-siap="padat" aria-pressed="' + !!padat + '">Rumus saja</button><button class="btn" data-siap="tutup">Tutup</button></div>' +
+      '<h2>Rangkuman ' + nama + ' ' + esc(mk.nama) + '</h2><p class="cap">Materi pertemuan ' + u.dari + ' sampai ' + u.sampai + '.</p><div class="lembar">' + isi + '</div></div>');
     document.body.classList.add('ada-cetak');
+    pas($('#cetak'));
     $('#cetak [data-siap="tutup"]').focus();
+  }
+
+  // jadwal dibuat dari materi yang belum kuat; bila sudah kuat semua, seluruh cakupan diulang
+  function keKalender(x, nama) {
+    const tgl = tanggal(S.track, nama), ids = x.r.belum.length ? x.r.belum : x.r.ids;
+    const teks = U.kalender.buat({ kunci: S.track, ujian: nama, mk: x.mk.nama, mulai: U.dayKey(), tanggal: tgl, materi: ids.map((id) => KC.topicById[id].title) });
+    if (!teks) { U.toast('Isi dulu tanggal ujian yang belum lewat.'); return; }
+    U.kalender.unduh('jadwal-' + nama.toLowerCase() + '-' + (S.track === 'diskrit' ? 'matdis' : 'kalkulus') + '.ics', teks);
+    U.toast('Berkas kalender diunduh. Buka berkasnya untuk menambahkan.');
   }
 
   function aksi(a, nama) {
     const x = ujianAktif(nama); if (!x) return;
     const gagal = () => U.toast('Materinya belum bisa dimuat. Cek internetmu.');
-    if (a === 'campur') U.latihCampur(campuran(x.r.rentang));
+    if (a === 'kalender') muat(x.r.ids).then(() => keKalender(x, nama), gagal);
+    else if (a === 'campur') U.latihCampur(campuran(x.r.rentang));
     else if (a === 'hafal') muat(x.r.ids).then(() => { U.hafalSilabus(nama + ' ' + x.mk.nama, x.r.ids); $('#tabs a[data-view="hafalan"]').click(); }, gagal);
     else if (a === 'cetak') muat(x.r.ids).then(() => bukaLembar(x.mk, x.u, nama), gagal);
   }
@@ -148,6 +200,10 @@
     const t = e.target.closest('[data-siap]'); if (!t) return;
     const a = t.dataset.siap;
     if (a === 'tutup') tutupLembar();
+    else if (a === 'padat') {
+      const el = $('#cetak'), x = el && ujianAktif(el.dataset.nama);
+      if (x) { bukaLembar(x.mk, x.u, el.dataset.nama, !el.classList.contains('padat')); $('#cetak [data-siap="padat"]').focus(); }
+    }
     else if (a === 'print') { try { window.print(); } catch (err) { U.toast('Perangkat ini tidak bisa mencetak dari sini.'); } }
     else aksi(a, t.dataset.v);
   });
@@ -160,5 +216,5 @@
     const lama = $('#view .siap'); if (lama) lama.outerHTML = kartu(mk, S.track);
   });
 
-  U.siap = { nilai, ringkas, persenPertemuan, jatah, campuran, sahTanggal };
+  U.siap = { potong, nilai, ringkas, persenPertemuan, jatah, campuran, sahTanggal };
 })();

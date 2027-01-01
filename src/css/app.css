@@ -645,3 +645,10 @@ body.ada-cetak{overflow:hidden}
 #cetak .cetak-alat{display:flex;gap:8px;position:sticky;top:-16px;padding:12px 0;background:var(--bg)}
 #cetak h3{margin:22px 0 4px;padding-top:12px;border-top:1px solid var(--line)} #cetak h4{margin:14px 0 4px} #cetak .rk-rumus,#cetak .rk-jebak{break-inside:avoid} #cetak h3,#cetak h4{break-after:avoid}
 @media print{body.ada-cetak{overflow:visible;background:#fff} body.ada-cetak>*:not(#cetak){display:none!important} #cetak{position:static;overflow:visible;padding:0;background:#fff;color:#000} #cetak *{color:#000!important} #cetak .cetak-alat{display:none}}
+
+#cetak .cetak-alat{flex-wrap:wrap} #cetak [data-siap="padat"][aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+#cetak.padat .rk-rumus{margin:0 0 6px} #cetak.padat h3{margin:12px 0 2px;padding-top:8px;font-size:15px} #cetak.padat h4{margin:8px 0 2px;font-size:13.5px} #cetak.padat .katex-display{margin:4px 0}
+@media (min-width:640px){#cetak.padat .lembar{columns:2;column-gap:24px}}
+@media print{#cetak.padat .lembar{columns:2;column-gap:10mm} #cetak.padat{font-size:10.5pt} #cetak.padat .rk-tex{overflow:visible}}
+
+.rk-baris{margin:4px 0;text-align:center;line-height:1.9;overflow-wrap:anywhere}

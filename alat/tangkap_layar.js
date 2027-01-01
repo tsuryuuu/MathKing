@@ -7,7 +7,7 @@ const TUJUAN = path.resolve(__dirname, '../docs/gambar');
 (async () => {
   fs.mkdirSync(TUJUAN, { recursive: true });
   const b = penggunaLama(await chromium.launch());
-  const p = await (await b.newContext({ viewport: { width: 375, height: 740 }, deviceScaleFactor: 2, reducedMotion: 'reduce' })).newPage();
+  const p = await (await b.newContext({ viewport: { width: 375, height: 740 }, deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'id-ID' })).newPage();
   await p.goto('file://' + path.resolve(__dirname, '../dist/index.html'));
   await p.waitForFunction(() => window.KC && KC.ui && KC.ui.S.cur);
   await p.evaluate(() => KC.muatSemua());

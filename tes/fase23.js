@@ -58,9 +58,44 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   cek('saat dicetak hanya lembar rangkuman yang tampil', cetak.lain === 0 && cetak.alat === 'none', JSON.stringify(cetak));
   await p.pdf({ path: '/tmp/cetak.pdf', format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' } });
   await p.emulateMedia({ media: 'screen' });
+  await p.click('#cetak [data-siap="padat"]');
+  const padat = await p.evaluate(() => ({ kelas: document.querySelector('#cetak').className, jebak: document.querySelectorAll('#cetak .rk-jebak').length, rumus: document.querySelectorAll('#cetak .rk-rumus').length, teks: document.querySelectorAll('#cetak .rk-rumus p').length, lebar: document.querySelector('#cetak').scrollWidth }));
+  cek('versi padat hanya rumus dan muat di 375px', padat.kelas === 'padat' && !padat.jebak && !padat.teks && padat.rumus > 30 && padat.lebar <= 375, JSON.stringify(padat));
+  await p.emulateMedia({ media: 'print' });
+  await p.pdf({ path: '/tmp/padat.pdf', format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' } });
+  await p.emulateMedia({ media: 'screen' });
   await p.keyboard.press('Escape');
   cek('Escape menutup lembar', await p.evaluate(() => !document.querySelector('#cetak') && !document.body.classList.contains('ada-cetak')));
 
+  // ---- semua rumus (dua mata kuliah, biasa dan padat) muat di lebar satu kolom kertas
+  await p.setViewportSize({ width: 703, height: 1000 });
+  await p.evaluate(() => KC.muatSemua());
+  const lewat = [];
+  for (const [mk, topik] of [['diskrit', 'dk-proposisi'], ['univ', 'tur-pangkat']]) for (const n of ['UTS', 'UAS']) {
+    await p.emulateMedia({ media: 'screen' });
+    await p.evaluate((t) => { const U = KC.ui, x = document.querySelector('#cetak'); if (x) { x.remove(); document.body.classList.remove('ada-cetak'); } U.syncTrack(t); U.S.scope = { type: 'all' }; document.querySelector('#tabs a[data-view="materi"]').click(); U.render(); }, topik);
+    await p.click('#view [data-siap="cetak"][data-v="' + n + '"]'); await p.waitForSelector('#cetak section');
+    for (const padat of [false, true]) {
+      await p.emulateMedia({ media: 'screen' });
+      if (padat) await p.click('#cetak [data-siap="padat"]');
+      await p.emulateMedia({ media: 'print' });
+      lewat.push(...await p.evaluate(() => [...document.querySelectorAll('#cetak .rk-tex')].filter((e) => [...e.querySelectorAll('.base, .rk-baris > span:not(.katex)')].some((q) => q.getBoundingClientRect().right > e.getBoundingClientRect().right + 2)).map((e) => e.textContent.slice(0, 40))));
+    }
+  }
+  cek('tidak ada rumus terpotong di kertas (Diskrit dan Kalkulus)', !lewat.length, lewat.length + ': ' + lewat.slice(0, 6).join(' | '));
+  await p.pdf({ path: '/tmp/kalk.pdf', format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' } });
+  await p.emulateMedia({ media: 'screen' });
+  await p.keyboard.press('Escape');
+  await p.setViewportSize({ width: 375, height: 700 });
+  await keSilabus();
+  // ---- kalender
+  const bagi = await p.evaluate(() => { const k = KC.ui.kalender; return [k.bagi(['a', 'b'], 5).map((x) => x.join('')).join(), k.bagi(['a', 'b', 'c', 'd', 'e'], 2).map((x) => x.join('')).join(), k.bagi([], 3).length, k.bagi(['a'], 0).length, k.buat({ mulai: '2027-01-05', tanggal: '2027-01-05', materi: ['a'] }), k.buat({ mulai: '2027-01-05', tanggal: 'rusak', materi: [] })]; });
+  cek('materi dibagi ke hari, dan tanggal tidak sah tidak membuat jadwal', JSON.stringify(bagi) === JSON.stringify(['a,b,a,b,a', 'abc,de', 0, 0, '', '']), JSON.stringify(bagi));
+  await p.fill('#view [data-siap-tgl="UTS"]', await hariDepan(7));
+  const [berkas] = await Promise.all([p.waitForEvent('download'), p.click('#view [data-siap="kalender"][data-v="UTS"]')]);
+  const ics = require('fs').readFileSync(await berkas.path(), 'utf8'), buka = ics.replace(/\r\n /g, '');
+  cek('berkas kalender: 7 hari belajar dan 1 hari ujian', berkas.suggestedFilename() === 'jadwal-uts-matdis.ics' && (ics.match(/BEGIN:VEVENT/g) || []).length === 8 && (ics.match(/BEGIN:VALARM/g) || []).length === 7 && /SUMMARY:UTS Matematika Diskrit\r\n/.test(buka), berkas.suggestedFilename());
+  cek('format .ics rapi: akhir baris CRLF, baris maksimal 75 byte, koma di-escape', !/[^\r]\n/.test(ics) && ics.split('\r\n').every((l) => Buffer.byteLength(l) <= 75) && !/SUMMARY:[^\r\n]*[^\\],/.test(buka));
   cek('tidak ada galat halaman', !galat.length, galat.join(' | '));
   await b.close();
   console.log(gagal ? gagal + ' GAGAL' : 'SEMUA LULUS');
