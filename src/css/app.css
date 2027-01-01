@@ -631,3 +631,9 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .sil-daftar{margin:0 0 14px} .sil-daftar summary{cursor:pointer;min-height:44px} .sil-daftar summary small{display:block;color:var(--ink2);font-size:12.5px;font-weight:400}
 .sil-daftar ol{list-style:none;margin:8px 0 0;padding:0} .sil-daftar li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .sil-daftar li>b{font:600 13px var(--mono);color:var(--ink2)} .sil-daftar li small{display:block;font-size:12.5px;color:var(--ink2);margin-top:3px} .sil-daftar li .row{margin-top:6px} .sil-daftar li .btn{white-space:normal;text-align:left} .sil-daftar li.uji span{font-weight:700}
+
+.siap{margin:0 0 14px} .siap h2{margin:0 0 4px} .siap-blok{padding:10px 0;border-top:1px solid var(--line)} .siap-blok .row{margin-top:8px}
+.siap-judul{display:flex;justify-content:space-between;align-items:baseline} .siap-angka{font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+.siap-bar{display:block;height:6px;border-radius:999px;background:var(--line);overflow:hidden;flex:1} .siap-bar u{display:block;height:100%;background:var(--good)}
+.siap-baris{display:flex;align-items:center;gap:8px;margin-top:8px} .sil-rk summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-size:13px}
+.sil-rk h4{margin:14px 0 4px} .rk-rumus{margin:0 0 10px} .rk-tex{overflow-x:auto;max-width:100%} .rk-rumus p,.rk-jebak p{margin:2px 0} .rk-jebak{margin:8px 0;padding-left:8px;border-left:3px solid var(--line)}

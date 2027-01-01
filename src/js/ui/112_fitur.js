@@ -84,6 +84,8 @@
     store.log = isi(d.log, (v) => ({ n: angka(obj(v).n), c: angka(obj(v).c), g: isi(obj(v).g, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]), t: isi(obj(v).t, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]) }), tgl);
     store.akhir = isi(d.akhir, (v) => String(v).replace(/[^01]/g, '').slice(-10));
     store.capai = isi(d.capai, () => 1, tgl);
+    store.ujian = {};
+    for (const [k, v] of Object.entries(obj(d.ujian)).slice(-60)) { const r = obj(v); if (/^\d+$/.test(k) && typeof r.b === 'string' && typeof r.j === 'string' && r.n > 0 && angka(r.ok) === r.ok && r.ok <= r.n) store.ujian[k] = { b: r.b.slice(0, 80), j: r.j.slice(0, 120), n: r.n, ok: r.ok, t: angka(r.t) }; }
     store.mulaiTarget = tgl.test(d.mulaiTarget) ? d.mulaiTarget : U.dayKey();
     if (U.PILIHAN_TARGET.includes(d.target)) store.prefs.target = d.target;
     store.cadang = { n: store.total.n }; // teksnya sedang dipegang pengguna
@@ -91,7 +93,7 @@
     for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; for (const [k, maks] of [['b', 200], ['s', 600], ['k', 600]]) if (typeof r[k] === 'string' && r[k].length <= maks) store.salah[r.t + '|' + r.l][k] = r[k]; }
     U.save(true); return true;
   }
-  const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target() } });
+  const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, ujian: store.ujian || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target() } });
   // dicatat hanya bila teksnya benar-benar masuk papan klip
   function tandaiCadang(n) {
     store.cadang = { n }; U.save();

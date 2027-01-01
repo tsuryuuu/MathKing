@@ -92,8 +92,10 @@
         'Berapa $' + fr + '$ dari $' + base + '$?', [base + '\\div' + b + '=120', '120\\times' + a + '=' + 120 * a], '$' + 120 * a + '$');
     });
   }
-  const PAKET = [['semua', 'Semua nilai istimewa'], ['kuadrat', 'Kuadrat & akar kuadrat'], ['kubik', 'Kubik & akar kubik'], ['pangkat', 'Pangkat 2, 3, 5'], ['trig', 'Trigonometri'], ['konversi', 'Pecahan, desimal, persen'], ['kali', 'Perkalian 1–100'], ['bagi', 'Pembagian 1–100']];
+  const PAKET = [['semua', 'Semua nilai istimewa'], ['diskrit', 'Logika & Matematika Diskrit'], ['kuadrat', 'Kuadrat & akar kuadrat'], ['kubik', 'Kubik & akar kubik'], ['pangkat', 'Pangkat 2, 3, 5'], ['trig', 'Trigonometri'], ['konversi', 'Pecahan, desimal, persen'], ['kali', 'Perkalian 1–100'], ['bagi', 'Pembagian 1–100']];
   const GEN = { kuadrat, kubik, pangkat, trig, konversi };
+  // paket Diskrit berdiri sendiri: tidak ikut "Semua nilai istimewa", tetapi ikut "Jatuh Tempo"
+  const kartuDiskrit = () => U.KARTU_DK.map(([id, cat, nama, tanya, tex, trik, soal, langkah, hasil]) => mk('dk_' + id, cat, '**' + nama + '**. ' + tanya, '**' + nama + '**: $' + tex + '$', trik, soal, langkah, hasil));
   // perkalian & pembagian: 100 angka × 100 baris, dibuat per angka agar dek tidak kebanjiran (tidak ikut "semua")
   function kartuKali(n, k) {
     const h = n * k, puluh = k - (k % 10), satu = k % 10;
@@ -116,6 +118,7 @@
     .filter((m) => m && m[2] >= 1 && m[2] <= 100 && m[3] >= 1 && m[3] <= 100)
     .map((m) => (m[1] === 'kl' ? kartuKali : kartuBagi)(Number(m[2]), Number(m[3])));
   const special = (pack, angka) => (pack === 'semua' ? Object.values(GEN).flatMap((g) => g())
+    : pack === 'diskrit' ? kartuDiskrit()
     : KALIBAGI[pack] ? R(100).map((k) => KALIBAGI[pack](angka || 1, k)) : GEN[pack]());
 
   // ---------- kartu rumus dari materi tiap topik ----------
@@ -209,7 +212,7 @@
     if (k === 'trk') return KC.topics.filter((t) => (KC.groupById[t.group] || {}).track === id);
     return KC.topics.filter((t) => t.group === id);
   };
-  const allCards = () => (H.scope === 'tempo' ? special('semua').concat(kartuTersimpan(), rumusCards(KC.topics)).filter((c) => jatuhTempo(c.id)) : H.scope === 'paket' ? special(H.pack, H.angka) : rumusCards(H.scope === 'topik' ? [KC.topicById[H.topic]].filter(Boolean) : byGroup(H.group)));
+  const allCards = () => (H.scope === 'tempo' ? special('semua').concat(kartuDiskrit(), kartuTersimpan(), rumusCards(KC.topics)).filter((c) => jatuhTempo(c.id)) : H.scope === 'paket' ? special(H.pack, H.angka) : H.scope === 'silabus' ? rumusCards(H.sil.ids.map((id) => KC.topicById[id]).filter(Boolean)) : rumusCards(H.scope === 'topik' ? [KC.topicById[H.topic]].filter(Boolean) : byGroup(H.group)));
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function build() {
     let list = allCards(); const total = list.length;
@@ -232,6 +235,7 @@
     H.flipped = false; view(true);
   }
   U.bukaTempo = () => { H.scope = 'tempo'; H.deck = null; };
+  U.hafalSilabus = (judul, ids) => { Object.assign(H, { scope: 'silabus', sil: { judul, ids }, deck: null }); };
   U.hafalScope = (sc) => {
     if (sc.type === 'topic') { H.scope = 'topik'; H.topic = sc.id; }
     else { H.scope = 'bab'; H.group = sc.type === 'group' ? 'g:' + sc.id : sc.type === 'level' ? 'lvl:' + sc.id : 'trk:' + S.track; }
@@ -266,6 +270,7 @@
   const bukaMateri = (id) => { H.topic = id; H.cari = ''; build(); view(true); };
   function selectHTML() {
     if (H.scope === 'tempo') return '';
+    if (H.scope === 'silabus') return '<span class="chip">Cakupan ' + esc(H.sil.judul) + '</span>';
     if (H.scope === 'paket') return '<select id="hfPick" aria-label="Pilih paket">' + PAKET.map(([v, l]) => opt(v, l, H.pack)).join('') + '</select>' + (KALIBAGI[H.pack] ? '<select id="hfAngka" aria-label="Pilih angka">' + R(100).map((i) => opt(i, 'Angka ' + i, H.angka)).join('') + '</select>' : '');
     if (H.scope === 'topik') return cariHTML() + '<select id="hfPick" aria-label="Pilih sub-topik">' + KC.groups.map((g) => '<optgroup label="' + esc(g.title) + '">' + KC.topics.filter((t) => t.group === g.id).map((t) => opt(t.id, t.title, H.topic)).join('') + '</optgroup>').join('') + '</select>';
     return '<select id="hfPick" aria-label="Pilih bab">' + KC.groups.map((g) => opt('g:' + g.id, g.title, H.group)).join('') +
