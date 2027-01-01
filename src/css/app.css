@@ -637,3 +637,11 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .siap-bar{display:block;height:6px;border-radius:999px;background:var(--line);overflow:hidden;flex:1} .siap-bar u{display:block;height:100%;background:var(--good)}
 .siap-baris{display:flex;align-items:center;gap:8px;margin-top:8px} .sil-rk summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-size:13px}
 .sil-rk h4{margin:14px 0 4px} .rk-rumus{margin:0 0 10px} .rk-tex{overflow-x:auto;max-width:100%} .rk-rumus p,.rk-jebak p{margin:2px 0} .rk-jebak{margin:8px 0;padding-left:8px;border-left:3px solid var(--line)}
+
+.siap-tgl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:13.5px} .siap-tgl input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit}
+.siap-ket{margin:8px 0 0;font-size:13.5px;color:var(--ink2)}
+body.ada-cetak{overflow:hidden}
+#cetak{position:fixed;inset:0;z-index:1000;overflow:auto;padding:16px max(16px,calc((100% - 720px)/2)) 40px;background:var(--bg);color:var(--ink)}
+#cetak .cetak-alat{display:flex;gap:8px;position:sticky;top:-16px;padding:12px 0;background:var(--bg)}
+#cetak h3{margin:22px 0 4px;padding-top:12px;border-top:1px solid var(--line)} #cetak h4{margin:14px 0 4px} #cetak .rk-rumus,#cetak .rk-jebak{break-inside:avoid} #cetak h3,#cetak h4{break-after:avoid}
+@media print{body.ada-cetak{overflow:visible;background:#fff} body.ada-cetak>*:not(#cetak){display:none!important} #cetak{position:static;overflow:visible;padding:0;background:#fff;color:#000} #cetak *{color:#000!important} #cetak .cetak-alat{display:none}}

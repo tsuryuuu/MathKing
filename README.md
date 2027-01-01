@@ -27,7 +27,7 @@
 - **Latihan** pilihan ganda atau ketik jawaban, tiga tingkat kesulitan, mode kuis dan maraton, kertas coretan.
 - **Materi** dengan intuisi, rumus, contoh, jebakan umum, dan grafik yang bisa digeser.
 - **Hafalan** kartu rumus dan nilai istimewa dengan jadwal ulang otomatis.
-- **Persiapan ujian** kuliah: tanda silabus per pertemuan, perkiraan kesiapan UTS/UAS, rangkuman, dan simulasi ujian berwaktu.
+- **Persiapan ujian** kuliah: tanda silabus per pertemuan, perkiraan kesiapan UTS/UAS, hitung mundur dengan jatah latihan harian, rangkuman siap cetak, dan simulasi ujian berwaktu.
 - **Catatan belajar**: target harian, streak, rekap mingguan, dan Buku Salah.
 
 ## Pasang di HP
