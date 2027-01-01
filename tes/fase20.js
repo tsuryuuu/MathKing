@@ -34,7 +34,8 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   await p.evaluate(() => { const U = KC.ui; U.S.track = 'univ'; U.S.scope = { type: 'all' }; U.S.readTopic = null; U.S.view = 'materi'; U.S.query = ''; U.S.silBuka = true; U.render(); });
   cek('halaman Kalkulus: 16 pertemuan, ubin bertanda, muat di 375px', await p.evaluate(() => document.querySelectorAll('#view .sil-daftar li').length === 16 && document.querySelectorAll('#view .tile .sil').length > 25 && document.querySelectorAll('#view [data-uj="mulai-sil"]').length === 2 && document.documentElement.scrollWidth <= 375));
   for (const [nama, ke, dari, sampai] of [['UTS', 0, 1, 7], ['UAS', 1, 9, 15]]) {
-    await p.evaluate(() => { const U = KC.ui; U.S.track = 'univ'; U.S.scope = { type: 'all' }; U.S.view = 'materi'; U.S.silBuka = true; U.render(); });
+    // pindah lewat tab seperti pengguna: alamat ikut berubah, jadi hashchange yang telat tidak mengembalikan layar lama
+    await p.evaluate(() => { const U = KC.ui; U.S.track = 'univ'; U.S.scope = { type: 'all' }; U.S.silBuka = true; document.querySelector('#tabs a[data-view="materi"]').click(); U.render(); });
     await p.click('#view [data-uj="mulai-sil"] >> nth=' + ke); await p.waitForSelector('#ujWaktu');
     const u = await p.evaluate(([dari, sampai]) => { const U = KC.ui, x = U.ujian.data(), per = U.silabus.SILABUS.univ.pertemuan.slice(dari - 1, sampai).map((m) => m.ids || []); return { n: x.soal.length, luar: x.soal.filter((q) => !per.flat().includes(q.topic)).length, kosong: per.filter((ids) => !x.soal.some((q) => ids.includes(q.topic))).length, judul: document.querySelector('#view .uj-kepala').textContent }; }, [dari, sampai]);
     cek('simulasi ' + nama + ': 20 soal, semua pertemuan ' + dari + '-' + sampai + ' kebagian', u.n === 20 && !u.luar && !u.kosong && u.judul.includes(nama + ' Kalkulus'), JSON.stringify(u));
