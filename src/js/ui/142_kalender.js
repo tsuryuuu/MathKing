@@ -53,5 +53,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  U.kalender = { buat, bagi, unduh };
+  // di dalam bingkai (artifact) peramban memblokir unduhan tanpa memberi tahu
+  const bisaUnduh = () => window.self === window.top;
+
+  U.kalender = { buat, bagi, unduh, bisaUnduh };
 })();

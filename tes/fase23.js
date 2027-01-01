@@ -96,6 +96,12 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   const ics = require('fs').readFileSync(await berkas.path(), 'utf8'), buka = ics.replace(/\r\n /g, '');
   cek('berkas kalender: 7 hari belajar dan 1 hari ujian', berkas.suggestedFilename() === 'jadwal-uts-matdis.ics' && (ics.match(/BEGIN:VEVENT/g) || []).length === 8 && (ics.match(/BEGIN:VALARM/g) || []).length === 7 && /SUMMARY:UTS Matematika Diskrit\r\n/.test(buka), berkas.suggestedFilename());
   cek('format .ics rapi: akhir baris CRLF, baris maksimal 75 byte, koma di-escape', !/[^\r]\n/.test(ics) && ics.split('\r\n').every((l) => Buffer.byteLength(l) <= 75) && !/SUMMARY:[^\r\n]*[^\\],/.test(buka));
+  let unduhan = 0;
+  p.on('download', () => unduhan++);
+  await p.evaluate(() => { KC.ui.kalender.bisaUnduh = () => false; });
+  await p.click('#view [data-siap="kalender"][data-v="UTS"]');
+  await p.waitForFunction(() => /unduhan diblokir/.test(document.body.textContent));
+  cek('di dalam artifact tidak pura-pura mengunduh', unduhan === 0);
   cek('tidak ada galat halaman', !galat.length, galat.join(' | '));
   await b.close();
   console.log(gagal ? gagal + ' GAGAL' : 'SEMUA LULUS');

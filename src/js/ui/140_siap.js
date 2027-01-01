@@ -181,6 +181,7 @@
 
   // jadwal dibuat dari materi yang belum kuat; bila sudah kuat semua, seluruh cakupan diulang
   function keKalender(x, nama) {
+    if (!U.kalender.bisaUnduh()) { U.toast('Di sini unduhan diblokir. Buka versi web MathKing untuk kalender.'); return; }
     const tgl = tanggal(S.track, nama), ids = x.r.belum.length ? x.r.belum : x.r.ids;
     const teks = U.kalender.buat({ kunci: S.track, ujian: nama, mk: x.mk.nama, mulai: U.dayKey(), tanggal: tgl, materi: ids.map((id) => KC.topicById[id].title) });
     if (!teks) { U.toast('Isi dulu tanggal ujian yang belum lewat.'); return; }
