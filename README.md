@@ -23,7 +23,7 @@
 
 ## Isi aplikasi
 
-- **222 materi** di empat jalur: Sekolah (SD, SMP, SMA), Olimpiade, Universitas (kalkulus), dan Matematika Diskrit.
+- **237 materi** di empat jalur: Sekolah (SD, SMP, SMA), Olimpiade, Universitas (kalkulus), dan Matematika Diskrit.
 - **Latihan** pilihan ganda atau ketik jawaban, tiga tingkat kesulitan, mode kuis dan maraton, kertas coretan.
 - **Materi** dengan intuisi, rumus, contoh, jebakan umum, dan grafik yang bisa digeser.
 - **Hafalan** kartu rumus dan nilai istimewa dengan jadwal ulang otomatis.

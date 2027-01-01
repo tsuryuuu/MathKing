@@ -94,3 +94,4 @@ Hasil audit v48 (2026-12-28).
 - Bahasa Indonesia santai; jelaskan rencana 2-3 poin sebelum menulis kode.
 - Fitur lama harus tetap jalan; antisipasi input kosong, data rusak, dan jaringan putus.
 - Jangan menaruh API key atau kredensial di kode.
+- [x] Perbandingan dengan kurikulum luar (2027-01-02): 15 materi pelengkap (`src/js/*/148`–`153_*_tambah.js`, dijaga `tes/fase24.js`). Belum ada sebagai jalur sendiri: aljabar linear, statistika universitas, metode numerik.
