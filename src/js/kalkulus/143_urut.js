@@ -12,6 +12,16 @@
     ['pd-nonhomogen', 'sesudah', 'pd-orde2'],
     ['pd-laplace', 'sesudah', 'pd-nonhomogen'],
     ['pd-sistem', 'sesudah', 'pd-laplace'],
+    ['int-sigma', 'sebelum', 'int-riemann'],
+    ['sma10-pertidaksamaan', 'sebelum', 'sma10-mutlak'],
+    ['dk-inferensi', 'sesudah', 'dk-kuantor'],
+    ['dk-bukti', 'sesudah', 'dk-inferensi'],
+    ['dk-floor', 'sesudah', 'dk-fungsi'],
+    ['dk-fpb', 'sebelum', 'dk-modulo'],
+    ['dk-kripto', 'sesudah', 'dk-modulo'],
+    ['dk-gerbang', 'sesudah', 'dk-boolean'],
+    ['dk-matriksgraf', 'sesudah', 'dk-graf'],
+    ['dk-lintasan', 'sesudah', 'dk-matriksgraf'],
   ];
   for (const [id, posisi, patokan] of PINDAH) {
     const t = KC.topicById[id], p = KC.topicById[patokan];

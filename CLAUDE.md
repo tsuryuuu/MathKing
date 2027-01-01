@@ -84,6 +84,7 @@ Hasil audit v48 (2026-12-28).
 - [x] Sub-materi baru diurutkan (`src/js/kalkulus/143_urut.js`); slider kurva polar dan metode Euler; tes "dua tab" diberi jeda antar tab (gagal sesekali karena tes membalap peramban, bukan bug aplikasi).
 - [x] Ujian per bab (`src/js/ui/138_ujian.js`: 2 menit per soal, kunci di rapor, simpanan sementara `mathking.ujian`) dan slider medan vektor divergensi/curl (dijaga `tes/fase19.js`).
 - [x] Tanda silabus kuliah (`src/js/ui/139_silabus.js`, dijaga `tes/fase20.js`): Matematika Diskrit dan Kalkulus, dengan simulasi UTS/UAS dari daftar silabus. Bagian silabus yang belum ada materinya tercatat di isian `kurang`.
+- [x] Semua bagian silabus Kalkulus dan Matdis kini punya materi (10 materi baru: `144_sigma.js`, `145_pertidaksamaan.js`, `146/147_dk_silabus*.js`) dan riwayat nilai ujian (`store.ujian`, maks 60; dijaga `tes/fase21.js`).
 - [ ] Sudah diuji di HP asli oleh Gao (2026-12-30, aman); Safari/iOS belum dipastikan.
 
 ## Gaya kerja

@@ -123,6 +123,10 @@
  "src/js/diskrit/124_dk_himpunan.js",
  "src/js/diskrit/125_dk_struktur.js",
  "src/js/diskrit/138_dk_lanjut.js",
+ "src/js/kalkulus/144_sigma.js",
+ "src/js/sekolah/145_pertidaksamaan.js",
+ "src/js/diskrit/146_dk_silabus1.js",
+ "src/js/diskrit/147_dk_silabus2.js",
  "src/js/kalkulus/143_urut.js",
  "src/js/ui/130_gabung.js",
  "src/js/ui/109_ui1.js",
@@ -150,7 +154,7 @@
  "src/js/ui/137_ulas.js",
  "src/js/ui/139_silabus.js",
  "src/js/ui/138_ujian.js",
-    "src/js/ui/136_render.js",
+ "src/js/ui/136_render.js",
  "src/js/ui/117_mulai.js",
  "src/kaki.html"
 ]

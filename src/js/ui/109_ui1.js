@@ -35,6 +35,7 @@
     peta('days', Number.isFinite); peta('cards', obj); peta('salah', obj); peta('akhir', (v) => typeof v === 'string');
     peta('log', (v) => obj(v) && obj(v.g));
     peta('prefs', () => true); peta('capai', (v) => v === 1);
+    peta('ujian', (v) => obj(v) && typeof v.b === 'string' && typeof v.j === 'string' && v.n > 0 && angka(v.ok) === v.ok && v.ok <= v.n);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(store.mulaiTarget)) delete store.mulaiTarget;
     if (!obj(store.cadang) || !Number.isFinite(store.cadang.n)) delete store.cadang;
     const t = obj(store.total) ? store.total : {}, b = obj(store.best) ? store.best : {};
@@ -228,7 +229,7 @@
       : '<button class="btn sm ghost" data-act="reset-ask">Hapus statistik</button>') + '</div>';
     root.innerHTML = h;
   };
-  U.resetStats = () => { store.topics = {}; store.total = { n: 0, c: 0 }; store.best = { streak: 0, marathon: 0 }; store.days = {}; store.cards = {}; store.capai = {}; delete store.cadang; U.save(true); };
+  U.resetStats = () => { store.topics = {}; store.total = { n: 0, c: 0 }; store.best = { streak: 0, marathon: 0 }; store.days = {}; store.cards = {}; store.capai = {}; store.ujian = {}; delete store.cadang; U.save(true); };
 })();
 
 ;

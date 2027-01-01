@@ -613,6 +613,10 @@ details.kb>summary{cursor:pointer;font-weight:600}
 .plot .jl-bolong{fill:var(--bg);stroke:var(--accent);stroke-width:2}
 .plot .jl-hampir{stroke:var(--curve2);stroke-width:2.2;fill:none}
 /* ujian per bab */
+.uj-riwayat-buka{margin-top:12px} .uj-riwayat-buka summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px}
+.uj-riwayat{list-style:none;margin:0;padding:0} .uj-riwayat li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line2);font-size:13.5px}
+.uj-riwayat li b{display:block;overflow-wrap:anywhere} .uj-riwayat small{display:block;color:var(--ink2);font-size:12px} .uj-riwayat li>i{display:block;height:9px;border-radius:5px;background:var(--surface2);overflow:hidden} .uj-riwayat li>i u{display:block;height:100%;background:var(--accent);border-radius:5px}
+.uj-angka{text-align:right;min-width:64px;font-variant-numeric:tabular-nums} .uj-angka span{display:block;font-size:11.5px;color:var(--ink2)} .uj-angka .naik{color:var(--good)} .uj-angka .turun{color:var(--bad)}
 .uj-mulai h2{font-size:17px;margin-bottom:2px} .uj-mulai .cap{margin:0 0 10px} .uj-mulai select{min-height:44px;max-width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 .uj-kepala{flex-wrap:nowrap} .uj-waktu{font:600 20px var(--mono);font-variant-numeric:tabular-nums} .uj-waktu.mepet{color:var(--bad)}
 .uj-nomor{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}

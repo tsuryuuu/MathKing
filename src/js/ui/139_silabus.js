@@ -9,8 +9,8 @@
     univ: {
       kode: 'TIF-6012', nama: 'Kalkulus',
       pertemuan: [
-        { judul: 'Sistem bilangan real, pertidaksamaan, dan nilai mutlak', ids: ['sma10-real', 'sma10-mutlak'], kurang: 'pertidaksamaan kuadrat dan rasional, notasi selang' },
-        { judul: 'Fungsi, grafik, komposisi, dan invers', ids: ['sma10-fungsi', 'sma10-trigon'], kurang: 'fungsi tangga (floor dan ceiling)' },
+        { judul: 'Sistem bilangan real, pertidaksamaan, dan nilai mutlak', ids: ['sma10-real', 'sma10-pertidaksamaan', 'sma10-mutlak'] },
+        { judul: 'Fungsi, grafik, komposisi, dan invers', ids: ['sma10-fungsi', 'sma10-trigon', 'dk-floor'] },
         { judul: 'Konsep limit, teorema limit, dan limit sepihak', ids: ['lim-substitusi', 'lim-faktor', 'lim-akar', 'lim-satu-sisi', 'lim-trig'] },
         { judul: 'Limit tak hingga dan kekontinuan', ids: ['lim-tak-hingga', 'lim-asimtot', 'lim-kontinu'] },
         { judul: 'Definisi turunan dan aturan dasar', ids: ['tur-definisi', 'tur-pangkat', 'tur-hasilkali', 'tur-hasilbagi', 'tur-trig'] },
@@ -18,7 +18,7 @@
         { judul: 'Aplikasi turunan dan optimasi', ids: ['apl-ekstrem', 'apl-monoton', 'apl-belok', 'apl-optimasi'] },
         { judul: 'Ujian Tengah Semester', ujian: 'Materi pertemuan 1 sampai 7', dari: 1, sampai: 7 },
         { judul: 'Antiturunan dan integral tak tentu', ids: ['int-dasar', 'pd-dasar'] },
-        { judul: 'Jumlah Riemann, integral tentu, dan Teorema Dasar Kalkulus', ids: ['int-riemann', 'int-tentu', 'int-tfk'], kurang: 'latihan khusus notasi sigma' },
+        { judul: 'Jumlah Riemann, integral tentu, dan Teorema Dasar Kalkulus', ids: ['int-sigma', 'int-riemann', 'int-tentu', 'int-tfk'] },
         { judul: 'Luas daerah dan volume benda putar', ids: ['apl-luas', 'apl-luas-y', 'int-mutlak', 'apl-cakram'] },
         { judul: 'Logaritma alami dan eksponensial alami', ids: ['tur-eksplog', 'tur-logaritmik'] },
         { judul: 'Eksponensial dan logaritma umum, trigonometri invers', ids: ['tur-eksplog', 'tur-arc', 'int-arc'] },
@@ -30,29 +30,35 @@
     diskrit: {
       kode: 'TIF-6018', nama: 'Matematika Diskrit',
       pertemuan: [
-        { judul: 'Logika proposisi dasar', ids: ['dk-proposisi'], kurang: 'perangkai XOR' },
-        { judul: 'Ekuivalensi, hukum logika, dan logika predikat', ids: ['dk-ekuivalen', 'dk-kuantor'], kurang: 'penarikan kesimpulan (inferensi)' },
-        { judul: 'Metode pembuktian dan induksi', ids: ['dk-pohon'], kurang: 'bukti langsung, kontraposisi, kontradiksi, dan induksi kuat' },
+        { judul: 'Logika proposisi dasar', ids: ['dk-proposisi', 'dk-gerbang'] },
+        { judul: 'Ekuivalensi, hukum logika, dan logika predikat', ids: ['dk-ekuivalen', 'dk-kuantor', 'dk-inferensi'] },
+        { judul: 'Metode pembuktian dan induksi', ids: ['dk-bukti', 'dk-pohon'] },
         { judul: 'Teori himpunan', ids: ['dk-himpunan'] },
         { judul: 'Relasi biner dan sifatnya', ids: ['dk-relasi'] },
-        { judul: 'Fungsi', ids: ['dk-fungsi'], kurang: 'fungsi floor dan ceiling' },
-        { judul: 'Teori bilangan', ids: [], kurang: 'keterbagian, bilangan prima, FPB, algoritma Euclidean, kombinasi lanjar' },
+        { judul: 'Fungsi', ids: ['dk-fungsi', 'dk-floor'] },
+        { judul: 'Teori bilangan', ids: ['dk-fpb'] },
         { judul: 'Ujian Tengah Semester', ujian: 'Materi pertemuan 1 sampai 7', dari: 1, sampai: 7 },
-        { judul: 'Aritmetika modular dan kriptografi dasar', ids: ['dk-modulo'], kurang: 'invers modulo, Teorema Sisa Tiongkok, Caesar cipher, RSA' },
+        { judul: 'Aritmetika modular dan kriptografi dasar', ids: ['dk-modulo', 'dk-kripto'] },
         { judul: 'Kaidah menghitung, sarang merpati, permutasi dan kombinasi', ids: ['dk-kombinatorika'] },
         { judul: 'Relasi rekurensi', ids: ['dk-rekurens'] },
         { judul: 'Aljabar Boolean dan bentuk kanonik', ids: ['dk-boolean'] },
-        { judul: 'Peta Karnaugh dan gerbang logika', ids: ['dk-boolean'], kurang: 'gerbang logika (AND, OR, NOT, NAND, NOR, XOR)' },
-        { judul: 'Teori graf I', ids: ['dk-graf'], kurang: 'graf berarah dan berbobot, matriks ketetanggaan dan insidensi' },
-        { judul: 'Teori graf II dan pohon', ids: ['dk-graf', 'dk-pohon'], kurang: 'lintasan terpendek, pohon berakar, spanning tree' },
+        { judul: 'Peta Karnaugh dan gerbang logika', ids: ['dk-boolean', 'dk-gerbang'] },
+        { judul: 'Teori graf I', ids: ['dk-graf', 'dk-matriksgraf'] },
+        { judul: 'Teori graf II dan pohon', ids: ['dk-lintasan', 'dk-graf', 'dk-pohon'] },
         { judul: 'Ujian Akhir Semester', ujian: 'Materi pertemuan 9 sampai 15', dari: 9, sampai: 15 },
       ],
     },
   };
 
+  // peta[id] = { mata kuliah: [nomor pertemuan] }; satu materi bisa dipakai dua mata kuliah
+  const SINGKAT = { univ: 'Kalkulus', diskrit: 'Matdis' };
   const peta = {};
-  Object.values(SILABUS).forEach((mk) => mk.pertemuan.forEach((p, i) => (p.ids || []).forEach((id) => (peta[id] = peta[id] || []).push(i + 1))));
-  const tanda = (id) => (peta[id] ? '<i class="sil" title="Masuk silabus kuliah, pertemuan ' + peta[id].join(' dan ') + '">◆ Silabus · P' + peta[id].join(', ') + '</i>' : '');
+  Object.entries(SILABUS).forEach(([kunci, mk]) => mk.pertemuan.forEach((p, i) => (p.ids || []).forEach((id) => { const m = (peta[id] = peta[id] || {}); (m[kunci] = m[kunci] || []).push(i + 1); })));
+  const tanda = (id) => {
+    if (!peta[id]) return '';
+    const mk = Object.keys(peta[id]), isi = mk.map((k) => (mk.length > 1 ? SINGKAT[k] + ' ' : '') + 'P' + peta[id][k].join(', '));
+    return '<i class="sil" title="Masuk silabus kuliah: ' + mk.map((k) => SILABUS[k].nama + ' pertemuan ' + peta[id][k].join(' dan ')).join('; ') + '">◆ ' + (mk.length > 1 ? '' : 'Silabus · ') + isi.join(' · ') + '</i>';
+  };
 
   const menu = U.renderMenu;
   U.renderMenu = function () {

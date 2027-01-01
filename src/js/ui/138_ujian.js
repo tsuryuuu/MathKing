@@ -97,7 +97,33 @@
     try { localStorage.setItem(SIMPAN + '.selesai', String(uj.mulai)); } catch (e) { /* abaikan */ }
     // yang tidak dijawab dihitung salah di rapor, tetapi tidak masuk statistik latihan
     uj.soal.forEach((q, i) => { if (uj.jawab[i]) U.record(q, benar(i)); });
+    catat();
   }
+
+  // ---------- riwayat nilai: satu entri per ujian, berkunci waktu mulai supaya aman digabung antartab ----------
+  const SIMPAN_MAKS = 60;
+  function catat() {
+    if (!uj.jawab.some(Boolean)) return; // ujian yang ditinggal kosong tidak ikut riwayat
+    const store = U.store, semua = store.ujian || (store.ujian = {});
+    semua[uj.mulai] = { b: uj.bab, j: info(uj.bab).judul, n: uj.soal.length, ok: uj.soal.filter((_, i) => benar(i)).length, t: uj.hasil.lama };
+    Object.keys(semua).sort((a, b) => a - b).slice(0, -SIMPAN_MAKS).forEach((k) => delete semua[k]);
+    U.save();
+  }
+  const nilaiDari = (e) => Math.round((100 * e.ok) / e.n);
+  // terbaru di atas; selisih dibandingkan dengan ujian sebelumnya pada bab yang sama
+  function riwayat(bab) {
+    const semua = U.store.ujian || {}, lalu = {};
+    return Object.keys(semua).sort((a, b) => a - b).map((k) => {
+      const e = semua[k], nilai = nilaiDari(e), beda = e.b in lalu ? nilai - lalu[e.b] : null;
+      lalu[e.b] = nilai;
+      return { waktu: Number(k), bab: e.b, judul: e.j, n: e.n, ok: e.ok, nilai, beda };
+    }).filter((x) => !bab || x.bab === bab).reverse();
+  }
+  const barisRiwayat = (x, judul) => {
+    const kapan = new Date(x.waktu).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    const arah = x.beda === null ? '' : x.beda > 0 ? '<span class="naik">▲ naik ' + x.beda + '</span>' : x.beda < 0 ? '<span class="turun">▼ turun ' + -x.beda + '</span>' : '<span>sama</span>';
+    return '<li><div><b>' + (judul ? esc(x.judul) : esc(kapan)) + '</b><small>' + (judul ? esc(kapan) + ', ' : '') + x.ok + ' dari ' + x.n + ' benar</small></div><i aria-hidden="true"><u style="width:' + x.nilai + '%"></u></i><div class="uj-angka"><b>' + x.nilai + '</b>' + arah + '</div></li>';
+  };
   const benar = (i) => !!uj.soal[i].options.find((o) => o.ok && o.letter === uj.jawab[i]);
 
   function detak() {
@@ -131,6 +157,8 @@
     let h = '<h1 class="hf-title">Rapor ujian ' + esc(info(uj.bab).judul) + '</h1>' + (uj.hasil.habis ? '<p class="cap">Waktu habis, jawaban yang sudah terisi dikumpulkan otomatis.</p>' : '');
     h += '<div class="stats"><div class="stat"><b>' + Math.round((100 * ok) / n) + '</b><span>nilai (skala 100)</span></div><div class="stat"><b>' + ok + ' / ' + n + '</b><span>jawaban benar</span></div><div class="stat"><b>' + waktu(uj.hasil.lama) + '</b><span>waktu terpakai</span></div></div>';
     h += '<div class="card sec"><h2 style="font-size:17px;margin-bottom:8px">Per sub-materi, yang terlemah di atas</h2>' + urut.map(([id, [b, t]]) => '<div class="bar"><span>' + esc(KC.topicById[id].title) + '</span><i><u style="width:' + Math.round((100 * b) / t) + '%"></u></i><em>' + b + '/' + t + '</em></div>').join('') + '</div>';
+    const dulu = riwayat(uj.bab);
+    if (dulu.length > 1) h += '<div class="card sec"><h2 style="font-size:17px;margin-bottom:8px">Riwayat nilai ujian ini</h2><ul class="uj-riwayat">' + dulu.slice(0, 6).map((x) => barisRiwayat(x, false)).join('') + '</ul></div>';
     h += '<div class="card sec uj-bahas"><h2 style="font-size:17px;margin-bottom:8px">Pembahasan</h2>' + uj.soal.map((q, i) => {
       const good = q.options.find((o) => o.ok), mine = q.options.find((o) => o.letter === uj.jawab[i]), betul = benar(i);
       return '<details class="' + (betul ? 'ok' : 'bad') + '"><summary><b aria-hidden="true">' + (betul ? '✓' : '✗') + '</b> Soal ' + (i + 1) + ' · ' + esc(q.topicTitle) + (betul ? '' : mine ? ' (salah)' : ' (kosong)') + '</summary><div class="stem">' + rich(q.stem) + '</div>' +
@@ -161,8 +189,14 @@
     const bab = KC.groups.filter((g) => g.track !== 'trik' && g.id !== 'trik' && KC.topics.some((t) => t.group === g.id));
     if (!bab.some((g) => g.id === pilihan.bab)) pilihan.bab = (bab.find((g) => (g.track || 'kalkulus') === S.track) || bab[0] || {}).id;
     const jalur = KC.tracks.map((tr) => { const isi = bab.filter((g) => (g.track || 'kalkulus') === tr.id); return isi.length ? '<optgroup label="' + esc(tr.label) + '">' + isi.map((g) => '<option value="' + g.id + '"' + (g.id === pilihan.bab ? ' selected' : '') + '>' + esc(g.title) + '</option>').join('') + '</optgroup>' : ''; }).join('');
-    return '<div class="card sec uj-mulai"><h2>Ujian per bab</h2><p class="cap">Simulasi UTS/UAS: soal campuran satu bab, pakai timer (2 menit per soal), kunci baru dibuka di rapor.</p><div class="row"><select id="ujBab" aria-label="Bab yang diujikan">' + jalur + '</select><select id="ujN" aria-label="Jumlah soal">' + JUMLAH.map((n) => '<option value="' + n + '"' + (n === pilihan.n ? ' selected' : '') + '>' + n + ' soal</option>').join('') + '</select><button class="btn primary" data-uj="mulai">Mulai ujian</button></div></div>';
+    return '<div class="card sec uj-mulai"><h2>Ujian per bab</h2><p class="cap">Simulasi UTS/UAS: soal campuran satu bab, pakai timer (2 menit per soal), kunci baru dibuka di rapor.</p><div class="row"><select id="ujBab" aria-label="Bab yang diujikan">' + jalur + '</select><select id="ujN" aria-label="Jumlah soal">' + JUMLAH.map((n) => '<option value="' + n + '"' + (n === pilihan.n ? ' selected' : '') + '>' + n + ' soal</option>').join('') + '</select><button class="btn primary" data-uj="mulai">Mulai ujian</button></div>' + riwayatHTML() + '</div>';
   }
+  function riwayatHTML() {
+    const semua = riwayat();
+    if (!semua.length) return '';
+    return '<details class="uj-riwayat-buka"' + (S.ujBuka ? ' open' : '') + '><summary>Riwayat nilai (' + semua.length + ' ujian)</summary><ul class="uj-riwayat">' + semua.slice(0, 10).map((x) => barisRiwayat(x, true)).join('') + '</ul></details>';
+  }
+  document.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('uj-riwayat-buka')) S.ujBuka = e.target.open; }, true);
   const belajar = U.viewBelajar;
   U.viewBelajar = function () {
     belajar();
