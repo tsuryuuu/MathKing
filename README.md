@@ -67,3 +67,7 @@ npm run gambar                                    # perbarui gambar README
 
 Setiap push ke `main` diuji oleh GitHub Actions lalu dipasang ke GitHub Pages.
 Aturan kerja lengkap ada di [`CLAUDE.md`](CLAUDE.md).
+
+## Lisensi
+
+[Apache License 2.0](LICENSE), hak cipta 2026-2027 Gao. Komponen pihak ketiga dicantumkan di [`NOTICE`](NOTICE).
