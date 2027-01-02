@@ -1,0 +1,42 @@
+# MathKing: peta jalan
+
+Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan kerja ada di `AGENTS.md`.
+
+## Prioritas sekarang
+- [ ] **Bug:** tanggal UTS/UAS (`prefs.jadwal`) dan hasil tes penempatan (`prefs.tes`) terhapus setiap `U.savePrefs` jalan, misalnya saat ganti materi, level, atau mode. Penyebab: `savePrefs` di `109_ui1.js` menyusun ulang `prefs` tanpa dua kunci itu. Perlu tes regresi.
+- [ ] Sertakan teks lisensi MIT milik KaTeX di repo dan hasil rakitan.
+- [ ] Beri tanda silabus pada 15 materi pelengkap (`148`-`153_*_tambah.js`) yang cocok.
+- [ ] Pastikan jalan di Safari/iOS (di HP Gao sudah diuji aman, 2026-12-30).
+
+## Milestone v50: Smart Daily Coach & Data Safety (selesai)
+- [x] Kartu "Hari Ini Ngapain?" di Statistik dan ringkasannya di Belajar (`132_harian.js`).
+- [x] Target harian (bawaan 10) sebagai patokan streak; riwayat sebelumnya tetap dihitung.
+- [x] Pengingat menyalin cadangan tiap 25 soal baru.
+- [x] Pratinjau angka ribuan jalur Universitas (`1.050`).
+
+## Milestone v51: Kedalaman soal & visualisasi (selesai)
+- [x] Variasi 15 generator kalkulus yang paling cepat berulang (`066_gen_zvar6.js`, `tes/fase9.js`).
+- [x] Variasi tahap dua: 15 level pada 12 topik (`066_gen_zvar7.js`). Yang paling tipis tersisa 10 ragam.
+- [x] Tes Penempatan (`133_tes.js`).
+- [x] Grafik dan slider: "Coba geser" di 12 materi Limit dan 9 materi Deret (`134_jelajah.js`, `tes/fase11.js`), slider di pembahasan soal Limit.
+- [ ] Soal latihan Deret belum punya grafik.
+
+## Milestone v52+: Ekspansi akademik & komersialisasi (belum dimulai)
+- [ ] Ekspor/impor cadangan sebagai berkas `.json` (sekarang baru salin-tempel teks).
+- [ ] Pindah data lewat QR atau link singkat (perlu diputuskan: tanpa server atau tidak).
+- [ ] Jalur kuliah Aljabar Linear.
+- [ ] Jalur kuliah Statistika Universitas.
+- [ ] Jalur kuliah Metode Numerik.
+- [ ] Jalur tes masuk: SNBT dan TIU CPNS (cek kisi-kisi resmi tahun berjalan dulu).
+- [ ] Multi-tema / white-label B2B (sekarang baru terang dan gelap).
+
+## Sudah selesai setelah v51
+- [x] Buku Salah mengulang soal sebentuk, menampilkan soal terakhir dan alasan salah.
+- [x] Grafik turunan (dasar, implisit, parametrik), slider polar, metode Euler, medan vektor.
+- [x] Rekap mingguan per topik dan sesi "Latih semua".
+- [x] Sub-materi SD sampai kalkulus dan Diskrit dilengkapi, termasuk 15 materi dari perbandingan kurikulum luar (`tes/fase24.js`).
+- [x] Tanda silabus Kalkulus (TIF-6012) dan Matematika Diskrit (TIF-6018), ujian per bab, riwayat nilai.
+- [x] Kartu "Siap UTS/UAS?", rangkuman cetak, jadwal `.ics`, latihan campuran.
+- [x] README bergambar, banner pratinjau repo, lisensi Apache-2.0.
+
+Riwayat rinci (termasuk hasil audit v48) ada di git: `git show 08953bd:CLAUDE.md`.
