@@ -35,7 +35,7 @@
 Buka [tsuryuuu.github.io/MathKing](https://tsuryuuu.github.io/MathKing/), lalu:
 
 - **Android (Chrome):** menu titik tiga, pilih *Instal aplikasi*.
-- **iPhone (Safari):** tombol bagikan, pilih *Tambahkan ke Layar Utama*. Belum diuji di perangkat iOS.
+- **iPhone (Safari):** tombol bagikan, pilih *Tambahkan ke Layar Utama*. Butuh iOS/Safari 16.4 atau lebih baru (browser yang lebih lama melihat pesan pemberitahuan). Sudah dicoba di iPhone pemilik pada 2026-12-30; uji otomatis di repo ini memakai Chromium.
 
 Materi yang sudah pernah dibuka tetap bisa dipakai tanpa internet. Untuk mengunduh semuanya sekaligus,
 pakai **Simpan semua materi offline** di menu Pengaturan.

@@ -45,7 +45,7 @@ const berkas = (teks, nama = 'cadangan.json') => ({ name: nama, mimeType: 'appli
   // 1. ekspor .json
   const [unduhan] = await Promise.all([p.waitForEvent('download'), p.click('[data-f="unduh"]')]);
   const nama = unduhan.suggestedFilename();
-  cek('nama berkas unduhan berisi tanggal', /^mathking-cadangan-\d{4}-\d{2}-\d{2}\.json$/.test(nama), nama);
+  cek('nama berkas unduhan berisi tanggal', /^mathking-cadangan-\d{4}-\d{2}-\d{2}_\d{6}\.json$/.test(nama), nama);
   const teksBerkas = fs.readFileSync(await unduhan.path(), 'utf8');
   const asli = JSON.parse(teksBerkas);
   cek('berkas unduhan utuh: app, versi, sidik, data', asli.app === 'kalkulus-tanpa-batas' && asli.versi === 1 && typeof asli.cek === 'string' && asli.data.total.n === 120 && JSON.stringify(asli.data.jadwal) === JSON.stringify(JADWAL) && JSON.stringify(asli.data.tes) === JSON.stringify(TES));
@@ -165,6 +165,19 @@ const berkas = (teks, nama = 'cadangan.json') => ({ name: nama, mimeType: 'appli
     cek('dialog pratinjau pas di layar ' + lebar + ' px', ukur.dok <= 0 && ukur.dlgKiri >= 0 && ukur.dlgKanan <= ukur.lebar && ukur.dlgSkrol <= 0, JSON.stringify(ukur));
     await p.click('[data-f="batal"]');
   }
+
+  // 12. keterangan waktu: dibuat kapan, latihan terakhir, dan waktu yang tidak wajar
+  await kePengaturan();
+  await p.evaluate(() => { const s = KC.ui.store; s.days = { '2027-05-01': 3 }; KC.ui.save(); }); await kePengaturan();
+  await p.setInputFiles('#cadFile', berkas(teksBerkas)); await p.waitForSelector('#dlg .dlg-tabel');
+  const cap = await p.$eval('#dlg .cap', (e) => e.textContent), tab = await p.$eval('.dlg-tabel', (e) => e.innerText);
+  cek('dialog menyebut kapan berkas dibuat', /dibuat \d{1,2} \w{3} \d{4}, \d{2}\.\d{2}/.test(cap), cap);
+  cek('dialog membandingkan latihan terakhir', /Latihan terakhir\s+1 Mei 2027\s+2 Jan 2027/.test(tab), tab);
+  cek('berkas dengan latihan terakhir lebih lama diperingatkan', /Latihan terakhir di berkas \(2 Jan 2027\) lebih lama dari di perangkat ini \(1 Mei 2027\)/.test(await p.$eval('.dlg-peringatan', (e) => e.textContent)));
+  await p.click('[data-f="batal"]');
+  await p.setInputFiles('#cadFile', berkas(varian((x) => { x.dibuat = 5; }))); await p.waitForSelector('#dlg .dlg-tabel');
+  cek('waktu pembuatan tidak wajar diabaikan dengan catatan, berkas tetap diterima', /tidak wajar/.test(await p.$eval('.dlg-peringatan', (e) => e.textContent)) && !/dibuat/.test(await p.$eval('#dlg .cap', (e) => e.textContent)));
+  await p.click('[data-f="batal"]');
 
   // 11. di dalam Artifact: unduhan lewat kapabilitas downloads, dicatat hanya bila diterima
   const artifak = async (perilaku) => {

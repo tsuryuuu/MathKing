@@ -5,6 +5,9 @@
   const LISENSI = __LISENSI__;
   const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const tgl = (s) => { const [y, m, d] = s.split('-').map(Number); return d + ' ' + BULAN[m - 1] + ' ' + y; };
+  const jam = (ms) => { const d = new Date(ms); return d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear() + ', ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); };
+  // cap waktu untuk nama berkas, waktu setempat: 2027-01-02_203145
+  const cap = (d = new Date()) => U.dayKey(d) + '_' + [d.getHours(), d.getMinutes(), d.getSeconds()].map((v) => String(v).padStart(2, '0')).join('');
   const rb = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const JENJANG = { sd: 'SD', smp: 'SMP', sma: 'SMA', univ: 'Universitas' };
 
@@ -46,6 +49,7 @@
     }
     const a = U.cad.sekarang(), b = r.ringkas;
     const baris = [
+      ['Latihan terakhir', a.terakhir ? tgl(a.terakhir) : '–', b.terakhir ? tgl(b.terakhir) : '–'],
       ['Soal dikerjakan', rb(a.soal), rb(b.soal)],
       ['Soal benar', rb(a.benar), rb(b.benar)],
       ['Topik berprogres', a.topik, b.topik],
@@ -59,9 +63,10 @@
     ];
     const peringatan = [];
     if (b.soal < a.soal) peringatan.push('Berkas ini lebih lama dari data sekarang: soal dikerjakan turun dari ' + rb(a.soal) + ' menjadi ' + rb(b.soal) + '. Progres yang lebih baru akan hilang.');
+    if (a.terakhir && b.terakhir && b.terakhir < a.terakhir) peringatan.push('Latihan terakhir di berkas (' + tgl(b.terakhir) + ') lebih lama dari di perangkat ini (' + tgl(a.terakhir) + ').');
     if (!r.bersidik) peringatan.push('Berkas tanpa sidik pemeriksa (dibuat versi lama), jadi keutuhan isinya tidak bisa dipastikan. Bentuknya sudah diperiksa.');
     for (const c of r.catatan) peringatan.push(c.charAt(0).toUpperCase() + c.slice(1) + '.');
-    const isi = '<p class="cap">' + esc(sumber) + '. Semua progres di perangkat ini akan diganti dengan isi berkas.</p>' +
+    const isi = '<p class="cap">' + esc(sumber) + (r.dibuat ? ', dibuat ' + jam(r.dibuat) : '') + '. Semua progres di perangkat ini akan diganti dengan isi berkas.</p>' +
       '<table class="dlg-tabel"><thead><tr><th scope="col"><span class="sr-only">Data</span></th><th scope="col">Sekarang</th><th scope="col">Isi berkas</th></tr></thead><tbody>' +
       baris.map((x) => '<tr><th scope="row">' + x[0] + '</th><td>' + x[1] + '</td><td>' + x[2] + '</td></tr>').join('') + '</tbody></table>' +
       (peringatan.length ? '<ul class="dlg-peringatan">' + peringatan.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '');
@@ -75,7 +80,7 @@
   // di dalam Artifact, unduhan biasa diblokir viewer: berkas diserahkan lewat kapabilitas "downloads"
   // dan dicatat sebagai cadangan hanya bila penyimpanannya diterima. Di web/PWA biasa dipakai tautan unduh.
   U.unduhCadangan = async () => {
-    const n = U.store.total.n, nama = 'mathking-cadangan-' + U.dayKey() + '.json', teks = U.cad.buat();
+    const n = U.store.total.n, nama = 'mathking-cadangan-' + cap() + '.json', teks = U.cad.buat();
     const ditaruh = () => { U.cad.tandai(n); U.toast('Cadangan disimpan: ' + nama); };
     const klaim = globalThis.claude, dalamArtifact = !!klaim && typeof klaim.use === 'function';
     if (dalamArtifact) {

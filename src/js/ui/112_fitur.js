@@ -107,7 +107,10 @@
     if (x.versi !== 1) return gagal(Number.isFinite(x.versi) && x.versi > 1 ? 'Cadangan ini dibuat oleh versi MathKing yang lebih baru. Perbarui aplikasinya dulu.' : 'Versi cadangan tidak dikenal.');
     if (!polos(x.data)) return gagal('Bagian data tidak ada atau bentuknya salah.');
     if (x.cek !== undefined && x.cek !== sidik(JSON.stringify(x.data))) return gagal('Sidik pemeriksa tidak cocok: isi berkas berubah atau rusak sejak dibuat.');
-    const d = x.data, masalah = [], cat = { kurang: 0, asing: 0, bagian: 0, ujian: 0 };
+    const d = x.data, masalah = [], cat = { kurang: 0, asing: 0, bagian: 0, ujian: 0, waktu: 0 };
+    // waktu pembuatan hanya keterangan: yang tidak wajar diabaikan, bukan alasan menolak
+    const dibuat = Number.isFinite(x.dibuat) && x.dibuat > 1.5e12 && x.dibuat < Date.now() + 2 * 864e5 ? x.dibuat : null;
+    if (x.dibuat !== undefined && dibuat === null) cat.waktu = 1;
     let banyak = 0;
     const salah = (jalur, apa) => { banyak++; if (masalah.length < 4) masalah.push(jalur + ': ' + apa); };
     const peta = (nama, wajib, cek) => {
@@ -167,9 +170,10 @@
     if (cat.kurang) catatan.push(cat.kurang + ' hitungan benar yang melebihi jumlah dikerjakan disamakan');
     if (cat.asing) catatan.push(cat.asing + ' isian yang tidak dikenal dilewati');
     if (cat.bagian) catatan.push(cat.bagian + ' bagian asing diabaikan');
+    if (cat.waktu) catatan.push('waktu pembuatan berkas tidak wajar, diabaikan');
     if (cat.ujian) catatan.push('hanya 60 riwayat ujian terbaru yang dipakai');
     const h = bersihkan(d);
-    return { ok: true, h, ringkas: ringkas(h), catatan, bersidik: x.cek !== undefined };
+    return { ok: true, h, ringkas: ringkas(h), catatan, bersidik: x.cek !== undefined, dibuat };
   }
   // bentuk akhir yang akan disimpan; murni, tidak menyentuh store
   function bersihkan(d) {
@@ -204,7 +208,8 @@
   function ringkas(h) {
     const jadwal = [];
     for (const mk of Object.keys(NAMA_MK)) for (const nama of ['UTS', 'UAS']) { const v = obj(obj(h.jadwal)[mk])[nama]; if (tglNyata(v)) jadwal.push({ mk: NAMA_MK[mk], nama, tgl: v }); }
-    return { soal: h.total.n, benar: h.total.c, topik: Object.values(h.topics).filter((v) => v.n > 0).length, hari: Object.values(h.days).filter((v) => v > 0).length, streak: h.best.streak, kartu: Object.keys(h.cards || {}).length, salah: Object.keys(h.salah || {}).length, ujian: Object.keys(h.ujian || {}).length, jadwal, tes: h.tes || null };
+    const hari = Object.keys(h.days).filter((k) => h.days[k] > 0).sort();
+    return { terakhir: hari.length ? hari[hari.length - 1] : null, soal: h.total.n, benar: h.total.c, topik: Object.values(h.topics).filter((v) => v.n > 0).length, hari: Object.values(h.days).filter((v) => v > 0).length, streak: h.best.streak, kartu: Object.keys(h.cards || {}).length, salah: Object.keys(h.salah || {}).length, ujian: Object.keys(h.ujian || {}).length, jadwal, tes: h.tes || null };
   }
   const sekarang = () => ringkas({ topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards, salah: store.salah, ujian: store.ujian, jadwal: store.prefs.jadwal, tes: store.prefs.tes });
   // terapkan dengan jaminan semua-atau-tidak-sama-sekali: kalau ada yang gagal, isi lama dikembalikan
@@ -228,7 +233,7 @@
   }
   const cadangan = () => {
     const data = { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, ujian: store.ujian || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target(), jadwal: store.prefs.jadwal || {}, tes: store.prefs.tes || null };
-    return JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, cek: sidik(JSON.stringify(data)), data });
+    return JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, cek: sidik(JSON.stringify(data)), dibuat: Date.now(), data });
   };
   // dicatat hanya bila teksnya benar-benar masuk papan klip
   function tandaiCadang(n) {

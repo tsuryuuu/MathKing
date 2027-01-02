@@ -2,7 +2,7 @@
 
 Dokumen hidup: perbarui setiap kali **struktur modul** atau **skema `localStorage`** berubah. Aturan kerja ada di `AGENTS.md`, rencana di `ROADMAP.md`. Bila dokumen ini berbeda dengan kode, kodenya yang benar dan dokumen ini harus diperbaiki.
 
-Terakhir diperbarui: 2027-01-02 (cache `mathking-v40`, 237 materi).
+Terakhir diperbarui: 2027-01-02 (cache `mathking-v42`, 237 materi).
 
 ## 1. Struktur modul `src/`
 
@@ -63,7 +63,7 @@ Kunci utama: `kalkulus-tanpa-batas.v1` (JSON). **Jangan diganti.** Tanggal memak
 | `cadang` | `{n}` | jumlah soal saat cadangan terakhir |
 | `prefs` | `mode, level, format, scope, track, theme, kbHP, jenjang, offline, target, jadwal, tes` | pengaturan; `jadwal` = `{univ\|diskrit: {UTS, UAS}}` (per mata kuliah); `tes` = `{jenjang, topik, soal, waktu}` (satu hasil, yang terbaru) |
 
-**Cadangan dan gabung dua tab:** `U.cad.buat()` menulis `{app, versi: 1, cek, data}`; `data` memuat `topics, total, best, days, cards, log, salah, akhir, ujian, capai, mulaiTarget, target, jadwal, tes`, dan `cek` adalah sidik 53-bit dari `JSON.stringify(data)`. Impor selalu lewat tiga langkah: `periksa(teks)` (murni, tidak menyentuh `store`), dialog pratinjau di `143_impor.js`, lalu `terapkan(h)` setelah pengguna menekan "Ganti data". Aturan `periksa()`:
+**Cadangan dan gabung dua tab:** `U.cad.buat()` menulis `{app, versi: 1, cek, dibuat, data}` (`dibuat` = `Date.now()`, hanya keterangan: nilai tidak wajar diabaikan, bukan alasan menolak); `data` memuat `topics, total, best, days, cards, log, salah, akhir, ujian, capai, mulaiTarget, target, jadwal, tes`, dan `cek` adalah sidik 53-bit dari `JSON.stringify(data)`. Impor selalu lewat tiga langkah: `periksa(teks)` (murni, tidak menyentuh `store`), dialog pratinjau di `143_impor.js`, lalu `terapkan(h)` setelah pengguna menekan "Ganti data". Aturan `periksa()`:
 - **Ditolak seluruhnya** (tidak ada pemulihan separuh): bukan JSON utuh, lebih dari 3 MB, `app`/`versi` salah, `cek` ada tetapi tidak cocok, bagian wajib (`topics`, `total`) hilang, bagian bukan objek, angka negatif/pecahan/bukan angka, tanggal yang tidak ada di kalender, level di luar 1-3, kunci `__proto__`, `tes` atau jadwal tidak sah.
 - **Diterima dengan catatan** (bisa diperbaiki tanpa menebak): benar > dikerjakan (disamakan), topik tak dikenal pada `salah` (dilewati), bagian atau kunci jadwal asing (diabaikan), riwayat ujian di atas 60 (dipotong).
 - Cadangan tanpa `cek` (format lama) diterima setelah bentuknya lolos, dengan peringatan di dialog.
@@ -74,7 +74,7 @@ Gabung dua tab (`130_gabung.js`): angka bertambah dijumlahkan selisihnya, rekor 
 
 **Unduh cadangan:** `U.unduhCadangan()` memakai kapabilitas Artifact `downloads` bila `window.claude` ada (unduhan biasa diblokir viewer Artifact), dan tautan unduh di web/PWA. Cadangan dicatat (`store.cadang`) hanya bila penyimpanan benar-benar diterima; di Artifact tanpa kapabilitas tidak dicatat. Artifact MathKing mendeklarasikan `downloads`.
 
-**Lisensi pihak ketiga:** teks ada di `NOTICE` (tidak diubah), `aset/lisensi/KaTeX.txt`, dan `aset/font/LICENSE.txt`. `build.py` menyalin `KaTeX.txt` ke `dist/lisensi/` dan menanam ketiganya ke aplikasi lewat token `__LISENSI__` di `143_impor.js` (tombol "Lisensi komponen" di kaki halaman). Mengganti versi KaTeX berarti mengganti `KaTeX.txt` juga.
+**Lisensi pihak ketiga:** teks ada di `NOTICE`, `aset/lisensi/KaTeX.txt`, dan `aset/font/LICENSE.txt`. `build.py` menyalin `KaTeX.txt` ke `dist/lisensi/` dan menanam ketiganya ke aplikasi lewat token `__LISENSI__` di `143_impor.js` (tombol "Lisensi komponen" di kaki halaman). Mengganti versi KaTeX berarti mengganti `KaTeX.txt` juga.
 
 Kunci lain: `mathking.coret` (coretan, 12 jam), `mathking.ujian` dan `mathking.ujian.selesai` (ujian berjalan).
 
@@ -121,3 +121,5 @@ Selalu pakai token, jangan warna mentah.
 - **Interaksi:** tombol ditekan `scale(.985)`; `:focus-visible` bergaris aksen 2px; hormati `prefers-reduced-motion`.
 - **Aksesibilitas:** tombol ikon wajib punya `aria-label`; benar/salah tidak hanya dibedakan lewat warna.
 - **Teks:** bahasa Indonesia santai dan jelas; teks dari pengguna atau simpanan di-escape dengan `U.esc`.
+
+**Syarat browser:** parser soal memakai regex lookbehind, jadi butuh Safari/iOS 16.4+ (Chrome, Edge, Firefox modern aman). Skrip pemeriksa di awal `badan.html` menampilkan pesan bila fitur itu tidak ada. Jangan menambah fitur yang lebih baru dari itu tanpa menaikkan syarat ini (periksa juga CSS: `:has()`, `dvh`, `color-mix` sudah dipakai).

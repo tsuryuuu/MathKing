@@ -3,8 +3,8 @@
 Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan kerja ada di `AGENTS.md`.
 
 ## Prioritas sekarang
-- [ ] Beri tanda silabus pada 15 materi pelengkap (`148`-`153_*_tambah.js`) yang cocok.
-- [ ] Pastikan jalan di Safari/iOS (di HP Gao sudah diuji aman, 2026-12-30).
+- [ ] Uji di Safari/WebKit asli. Mesin uji otomatis hanya punya Chromium (unduhan WebKit diblokir jaringan sesi); yang ada baru audit fitur dan uji di HP pemilik (2026-12-30).
+- [ ] Tandai silabus untuk `dk-automata`, `dk-peluang`, dan tiga materi `mul-*` bila silabus kuliahnya memang memuatnya (judul pertemuan sekarang tidak menyebutnya).
 
 ## Milestone v50: Smart Daily Coach & Data Safety (selesai)
 - [x] Kartu "Hari Ini Ngapain?" di Statistik dan ringkasannya di Belajar (`132_harian.js`).
@@ -28,7 +28,11 @@ Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan ke
 - [ ] Multi-tema / white-label B2B (sekarang baru terang dan gelap).
 
 ## Sudah selesai setelah v51
-- [x] Lisensi: teks MIT KaTeX dan OFL font KaTeX ada di `aset/lisensi/`, ikut ke `dist/lisensi/` dan tertanam di aplikasi (tombol "Lisensi komponen"). `NOTICE` sengaja tidak diubah (aturan mutlak 8).
+- [x] Nama berkas unduhan memuat cap waktu (`mathking-cadangan-2027-01-02_203145.json`), berkas memuat `dibuat`, dan dialog impor menampilkan kapan berkas dibuat serta latihan terakhir di kedua sisi.
+- [x] Silabus: `dk-poset` (pertemuan 5) dan `dk-warna` (pertemuan 15) bertanda. Dari 15 materi pelengkap hanya dua ini yang jelas cocok dengan judul pertemuan; materi sekolah dan Olimpiade memang di luar silabus kuliah.
+- [x] Browser tanpa regex lookbehind (di bawah Safari/iOS 16.4) melihat pesan perbarui, bukan halaman kosong (`tes/fase27.js`).
+- [x] `NOTICE` memuat rujukan ke `aset/lisensi/KaTeX.txt` (atas permintaan).
+- [x] Lisensi: teks MIT KaTeX dan OFL font KaTeX ada di `aset/lisensi/`, ikut ke `dist/lisensi/` dan tertanam di aplikasi (tombol "Lisensi komponen").
 - [x] Ekspor/impor cadangan `.json`: unduh berkas, impor berkas atau teks, dialog pratinjau isi (soal, topik, jadwal ujian, tes) dengan konfirmasi, pemeriksaan skema ketat plus sidik pemeriksa, penerapan semua-atau-tidak (`tes/fase26.js`). Sekaligus menutup galat lama: catatan salah bertopik tak dikenal membuat pemulihan berhenti di tengah.
 - [x] Perbaikan: tanggal UTS/UAS dan hasil Tes Penempatan tidak lagi terhapus saat ganti materi, level, atau mode. `savePrefs` kini menggabung; hasil tes ikut cadangan dan dipilih berdasar waktu terbaru saat dua tab bertabrakan (`tes/fase25.js`). Data yang sudah terlanjur hilang harus diisi ulang.
 - [x] Dokumentasi teknis dipindah ke `docs/` (`ARSITEKTUR.md`, `skills/MATH_AUDIT.md`, `skills/UI_PRECISION.md`).
