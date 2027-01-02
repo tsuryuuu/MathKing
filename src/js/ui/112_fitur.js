@@ -72,6 +72,12 @@
   const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const tgl = /^\d{4}-\d{2}-\d{2}$/;
   const isi = (v, f, cocok) => { const out = {}; for (const k of Object.keys(obj(v))) if (k !== '__proto__' && (!cocok || cocok.test(k))) out[k] = f(v[k]); return out; };
+  // hasil Tes Penempatan: jenjang dikenal, topik bisa kosong (fondasi kuat sampai universitas), waktu = kapan tes selesai
+  const sahTes = (v) => {
+    const r = obj(v);
+    if (!/^(sd|smp|sma|univ)$/.test(r.jenjang) || !Number.isFinite(r.soal) || !Number.isFinite(r.waktu) || r.waktu <= 0) return null;
+    return { jenjang: r.jenjang, topik: typeof r.topik === 'string' && KC.topicById[r.topik] ? r.topik : null, soal: angka(r.soal), waktu: r.waktu };
+  };
   function pulihkan(teks) {
     let x; try { x = JSON.parse(teks); } catch (e) { return false; }
     if (!x || x.app !== 'kalkulus-tanpa-batas' || !x.data) return false;
@@ -88,13 +94,14 @@
     for (const [k, v] of Object.entries(obj(d.ujian)).slice(-60)) { const r = obj(v); if (/^\d+$/.test(k) && typeof r.b === 'string' && typeof r.j === 'string' && r.n > 0 && angka(r.ok) === r.ok && r.ok <= r.n) store.ujian[k] = { b: r.b.slice(0, 80), j: r.j.slice(0, 120), n: r.n, ok: r.ok, t: angka(r.t) }; }
     store.mulaiTarget = tgl.test(d.mulaiTarget) ? d.mulaiTarget : U.dayKey();
     if (U.PILIHAN_TARGET.includes(d.target)) store.prefs.target = d.target;
+    const tes = sahTes(d.tes); if (tes) store.prefs.tes = tes; // cadangan lama tanpa tes tidak menghapus yang ada
     if (d.jadwal) store.prefs.jadwal = isi(d.jadwal, (m) => isi(m, String, /^(UTS|UAS)$/), /^(univ|diskrit)$/); // tanggalnya diperiksa lagi saat dibaca
     store.cadang = { n: store.total.n }; // teksnya sedang dipegang pengguna
     store.salah = {};
     for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; for (const [k, maks] of [['b', 200], ['s', 600], ['k', 600]]) if (typeof r[k] === 'string' && r[k].length <= maks) store.salah[r.t + '|' + r.l][k] = r[k]; }
     U.save(true); return true;
   }
-  const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, ujian: store.ujian || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target(), jadwal: store.prefs.jadwal || {} } });
+  const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, ujian: store.ujian || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target(), jadwal: store.prefs.jadwal || {}, tes: store.prefs.tes || null } });
   // dicatat hanya bila teksnya benar-benar masuk papan klip
   function tandaiCadang(n) {
     store.cadang = { n }; U.save();

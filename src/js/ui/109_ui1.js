@@ -79,7 +79,8 @@
   if (['mc', 'flash', 'typed'].includes(P.format)) S.format = P.format;
   if (['sekolah', 'olim', 'univ', 'diskrit'].includes(P.track)) S.track = P.track;
   if (P.scope && (P.scope.type === 'all' || (P.scope.type === 'level' && KC.schoolLevels.some((l) => l.id === P.scope.id)) || (P.scope.type === 'group' && KC.groups.some((g) => g.id === P.scope.id)) || (P.scope.type === 'topic' && KC.topicById[P.scope.id]))) S.scope = P.scope;
-  U.savePrefs = () => { store.prefs = { mode: S.mode, level: S.level, format: S.format, scope: S.scope, track: S.track, theme: store.prefs.theme, kbHP: store.prefs.kbHP, jenjang: store.prefs.jenjang, offline: store.prefs.offline, target: store.prefs.target }; U.save(); };
+  // digabung ke prefs yang ada, bukan disusun ulang: kunci lain (jadwal ujian, hasil tes, tema, dst.) tidak boleh ikut terhapus
+  U.savePrefs = () => { Object.assign(store.prefs, { mode: S.mode, level: S.level, format: S.format, scope: S.scope, track: S.track }); U.save(); };
 
   U.toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(U._tt); U._tt = setTimeout(() => { t.hidden = true; }, 2200); };
 

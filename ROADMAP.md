@@ -3,7 +3,6 @@
 Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan kerja ada di `AGENTS.md`.
 
 ## Prioritas sekarang
-- [ ] **Bug:** tanggal UTS/UAS (`prefs.jadwal`) dan hasil tes penempatan (`prefs.tes`) terhapus setiap `U.savePrefs` jalan, misalnya saat ganti materi, level, atau mode. Penyebab: `savePrefs` di `109_ui1.js` menyusun ulang `prefs` tanpa dua kunci itu. Perlu tes regresi.
 - [ ] Sertakan teks lisensi MIT milik KaTeX di repo dan hasil rakitan.
 - [ ] Beri tanda silabus pada 15 materi pelengkap (`148`-`153_*_tambah.js`) yang cocok.
 - [ ] Pastikan jalan di Safari/iOS (di HP Gao sudah diuji aman, 2026-12-30).
@@ -31,6 +30,8 @@ Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan ke
 - [ ] Multi-tema / white-label B2B (sekarang baru terang dan gelap).
 
 ## Sudah selesai setelah v51
+- [x] Perbaikan: tanggal UTS/UAS dan hasil Tes Penempatan tidak lagi terhapus saat ganti materi, level, atau mode. `savePrefs` kini menggabung; hasil tes ikut cadangan dan dipilih berdasar waktu terbaru saat dua tab bertabrakan (`tes/fase25.js`). Data yang sudah terlanjur hilang harus diisi ulang.
+- [x] Dokumentasi teknis dipindah ke `docs/` (`ARSITEKTUR.md`, `skills/MATH_AUDIT.md`, `skills/UI_PRECISION.md`).
 - [x] Buku Salah mengulang soal sebentuk, menampilkan soal terakhir dan alasan salah.
 - [x] Grafik turunan (dasar, implisit, parametrik), slider polar, metode Euler, medan vektor.
 - [x] Rekap mingguan per topik dan sesi "Latih semua".

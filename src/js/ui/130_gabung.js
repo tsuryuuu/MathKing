@@ -29,6 +29,7 @@
     if (sama(mereka, dasar)) return kita;
     if (kita === undefined) return mereka;
     if (mereka === undefined) mereka = nol(dasar, jalur);
+    if (jalur === 'prefs.tes') return ((mereka && mereka.waktu) || 0) > ((kita && kita.waktu) || 0) ? mereka : kita; // hasil tes terbaru menang
     if (jalur === 'mulaiTarget' && mereka) return kita < mereka ? kita : mereka;
     if (JUMLAH.test(jalur)) return Math.max(0, (mereka || 0) + kita - (dasar || 0));
     if (TERBESAR.test(jalur)) return Math.max(mereka || 0, kita);
