@@ -166,6 +166,30 @@ const berkas = (teks, nama = 'cadangan.json') => ({ name: nama, mimeType: 'appli
     await p.click('[data-f="batal"]');
   }
 
+  // 11. di dalam Artifact: unduhan lewat kapabilitas downloads, dicatat hanya bila diterima
+  const artifak = async (perilaku) => {
+    const k = await b.newContext({ viewport: { width: 375, height: 667 } }), q = await k.newPage();
+    await q.addInitScript((m) => {
+      window.__simpan = [];
+      window.claude = { use: async (n) => (n === 'downloads' && m !== 'null' ? { save: async (r) => { window.__simpan.push(r); if (m === 'tolak') throw { code: 'declined', message: 'x' }; return { status: 'saved' }; } } : null) };
+    }, perilaku);
+    q.on('pageerror', (e) => galat.push(e.message));
+    await q.goto('file://' + path.resolve(__dirname, '../dist/index.html'));
+    await q.waitForFunction(() => window.KC && KC.ui && KC.ui.S.cur);
+    await q.evaluate(() => { KC.ui.store.total = { n: 33, c: 20 }; delete KC.ui.store.cadang; KC.ui.save(); });
+    await q.click('#tabs a[data-view="statistik"]'); await q.waitForSelector('#cadFile', { state: 'attached' });
+    await q.click('[data-f="unduh"]'); await q.waitForTimeout(400);
+    const r = await q.evaluate(() => ({ simpan: window.__simpan, cadang: KC.ui.store.cadang && KC.ui.store.cadang.n }));
+    await k.close(); return r;
+  };
+  const terima = await artifak('terima');
+  cek('Artifact: berkas diserahkan ke downloads dengan nama .json dan isi utuh', terima.simpan.length === 1 && /^mathking-cadangan-.*\.json$/.test(terima.simpan[0].filename) && JSON.parse(terima.simpan[0].data).data.total.n === 33, JSON.stringify(terima).slice(0, 120));
+  cek('Artifact: diterima = tercatat sebagai cadangan', terima.cadang === 33, JSON.stringify(terima.cadang));
+  const tolakR = await artifak('tolak');
+  cek('Artifact: ditolak viewer = tidak tercatat sebagai cadangan', tolakR.simpan.length === 1 && tolakR.cadang === undefined, JSON.stringify(tolakR.cadang));
+  const tanpa = await artifak('null');
+  cek('Artifact tanpa kapabilitas: tidak dicatat sebagai cadangan', tanpa.cadang === undefined, JSON.stringify(tanpa.cadang));
+
   cek('tidak ada galat halaman', galat.length === 0, galat.join(' | '));
   await b.close();
   console.log(gagal ? 'ADA YANG GAGAL: ' + gagal : 'SEMUA LULUS');

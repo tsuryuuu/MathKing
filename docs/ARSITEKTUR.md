@@ -72,6 +72,8 @@ Kunci utama: `kalkulus-tanpa-batas.v1` (JSON). **Jangan diganti.** Tanggal memak
 
 Gabung dua tab (`130_gabung.js`): angka bertambah dijumlahkan selisihnya, rekor diambil terbesar, `prefs.*` diambil dari tab ini, kecuali `prefs.tes` yang dipilih berdasarkan `waktu` terbaru.
 
+**Unduh cadangan:** `U.unduhCadangan()` memakai kapabilitas Artifact `downloads` bila `window.claude` ada (unduhan biasa diblokir viewer Artifact), dan tautan unduh di web/PWA. Cadangan dicatat (`store.cadang`) hanya bila penyimpanan benar-benar diterima; di Artifact tanpa kapabilitas tidak dicatat. Artifact MathKing mendeklarasikan `downloads`.
+
 **Lisensi pihak ketiga:** teks ada di `NOTICE` (tidak diubah), `aset/lisensi/KaTeX.txt`, dan `aset/font/LICENSE.txt`. `build.py` menyalin `KaTeX.txt` ke `dist/lisensi/` dan menanam ketiganya ke aplikasi lewat token `__LISENSI__` di `143_impor.js` (tombol "Lisensi komponen" di kaki halaman). Mengganti versi KaTeX berarti mengganti `KaTeX.txt` juga.
 
 Kunci lain: `mathking.coret` (coretan, 12 jam), `mathking.ujian` dan `mathking.ujian.selesai` (ujian berjalan).

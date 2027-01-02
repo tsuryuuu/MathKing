@@ -72,13 +72,26 @@
   U.tinjauImpor = tinjau;
 
   // ---------- unduh dan impor berkas ----------
-  U.unduhCadangan = () => {
-    const n = U.store.total.n, nama = 'mathking-cadangan-' + U.dayKey() + '.json';
+  // di dalam Artifact, unduhan biasa diblokir viewer: berkas diserahkan lewat kapabilitas "downloads"
+  // dan dicatat sebagai cadangan hanya bila penyimpanannya diterima. Di web/PWA biasa dipakai tautan unduh.
+  U.unduhCadangan = async () => {
+    const n = U.store.total.n, nama = 'mathking-cadangan-' + U.dayKey() + '.json', teks = U.cad.buat();
+    const ditaruh = () => { U.cad.tandai(n); U.toast('Cadangan disimpan: ' + nama); };
+    const klaim = globalThis.claude, dalamArtifact = !!klaim && typeof klaim.use === 'function';
+    if (dalamArtifact) {
+      let dl = null; try { dl = await klaim.use('downloads'); } catch (err) { dl = null; }
+      if (dl) {
+        try { await dl.save({ filename: nama, data: teks }); ditaruh(); }
+        catch (err) { U.toast(err && err.code === 'declined' ? 'Penyimpanan dibatalkan, data belum dicadangkan.' : 'Penyimpanan gagal. Pakai Salin teks.'); }
+        return;
+      }
+    }
     try {
-      const url = URL.createObjectURL(new Blob([U.cad.buat()], { type: 'application/json' }));
+      const url = URL.createObjectURL(new Blob([teks], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
-      U.cad.tandai(n); U.toast('Cadangan diunduh: ' + nama + '. Kalau tidak muncul, pakai Salin teks.');
+      if (dalamArtifact) U.toast('Unduhan belum tentu berhasil di sini. Pakai Salin teks supaya pasti.');
+      else { U.cad.tandai(n); U.toast('Cadangan diunduh: ' + nama + '. Kalau tidak muncul, pakai Salin teks.'); }
     } catch (err) { U.toast('Unduhan tidak tersedia di sini. Pakai Salin teks.'); }
   };
   async function bacaBerkas(f) {
