@@ -78,30 +78,158 @@
     if (!/^(sd|smp|sma|univ)$/.test(r.jenjang) || !Number.isFinite(r.soal) || !Number.isFinite(r.waktu) || r.waktu <= 0) return null;
     return { jenjang: r.jenjang, topik: typeof r.topik === 'string' && KC.topicById[r.topik] ? r.topik : null, soal: angka(r.soal), waktu: r.waktu };
   };
-  function pulihkan(teks) {
-    let x; try { x = JSON.parse(teks); } catch (e) { return false; }
-    if (!x || x.app !== 'kalkulus-tanpa-batas' || !x.data) return false;
-    const d = obj(x.data), t = obj(d.total), b = obj(d.best);
-    store.topics = isi(d.topics, (v) => ({ n: angka(obj(v).n), c: angka(obj(v).c), lv: [1, 2, 3].includes(obj(v).lv) ? v.lv : 1, run: Number.isFinite(obj(v).run) ? v.run : 0 }));
-    store.total = { n: angka(t.n), c: angka(t.c) };
-    store.best = { streak: angka(b.streak), marathon: angka(b.marathon) };
-    store.days = isi(d.days, angka, tgl);
-    store.cards = isi(d.cards, (v) => { const r = obj(v), o = { ok: r.ok ? 1 : 0, n: angka(r.n) }; if (tgl.test(r.due)) { o.due = r.due; o.box = Math.min(5, angka(r.box)); } if (r.salah) o.salah = angka(r.salah); return o; });
-    store.log = isi(d.log, (v) => ({ n: angka(obj(v).n), c: angka(obj(v).c), g: isi(obj(v).g, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]), t: isi(obj(v).t, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]) }), tgl);
-    store.akhir = isi(d.akhir, (v) => String(v).replace(/[^01]/g, '').slice(-10));
-    store.capai = isi(d.capai, () => 1, tgl);
-    store.ujian = {};
-    for (const [k, v] of Object.entries(obj(d.ujian)).slice(-60)) { const r = obj(v); if (/^\d+$/.test(k) && typeof r.b === 'string' && typeof r.j === 'string' && r.n > 0 && angka(r.ok) === r.ok && r.ok <= r.n) store.ujian[k] = { b: r.b.slice(0, 80), j: r.j.slice(0, 120), n: r.n, ok: r.ok, t: angka(r.t) }; }
-    store.mulaiTarget = tgl.test(d.mulaiTarget) ? d.mulaiTarget : U.dayKey();
-    if (U.PILIHAN_TARGET.includes(d.target)) store.prefs.target = d.target;
-    const tes = sahTes(d.tes); if (tes) store.prefs.tes = tes; // cadangan lama tanpa tes tidak menghapus yang ada
-    if (d.jadwal) store.prefs.jadwal = isi(d.jadwal, (m) => isi(m, String, /^(UTS|UAS)$/), /^(univ|diskrit)$/); // tanggalnya diperiksa lagi saat dibaca
-    store.cadang = { n: store.total.n }; // teksnya sedang dipegang pengguna
-    store.salah = {};
-    for (const v of Object.values(obj(d.salah))) { const r = obj(v); if (KC.topicById[r.t] && [1, 2, 3].includes(r.l)) store.salah[r.t + '|' + r.l] = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) }; for (const [k, maks] of [['b', 200], ['s', 600], ['k', 600]]) if (typeof r[k] === 'string' && r[k].length <= maks) store.salah[r.t + '|' + r.l][k] = r[k]; }
-    U.save(true); return true;
+  // ---------- pemeriksaan ketat ----------
+  // Cadangan yang lolos periksa() dijamin utuh dan bentuknya benar. Yang rusak ditolak seluruhnya, tidak pernah dipulihkan separuh.
+  const BATAS_BERKAS = 3 * 1024 * 1024, BATAS_ISI = 5000;
+  const polos = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const bulat = (v, maks = 1e9) => Number.isInteger(v) && v >= 0 && v <= maks;
+  const kunciSah = /^[\w.|:-]{1,80}$/;
+  const tglNyata = (s) => {
+    if (typeof s !== 'string' || !/^20\d{2}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d));
+    return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+  };
+  // sidik 53-bit untuk mendeteksi berkas yang berubah atau rusak (bukan pengaman dari orang yang sengaja mengubahnya)
+  function sidik(s) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
   }
-  const cadangan = () => JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, data: { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, ujian: store.ujian || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target(), jadwal: store.prefs.jadwal || {}, tes: store.prefs.tes || null } });
+  const BAGIAN = ['topics', 'total', 'best', 'days', 'cards', 'log', 'akhir', 'capai', 'ujian', 'salah', 'mulaiTarget', 'target', 'jadwal', 'tes'];
+  function periksa(teks) {
+    const gagal = (...alasan) => ({ ok: false, alasan });
+    if (typeof teks !== 'string' || !teks.trim()) return gagal('Tidak ada isi untuk diperiksa.');
+    if (teks.length > BATAS_BERKAS) return gagal('Ukurannya melebihi 3 MB. Cadangan MathKing jauh lebih kecil dari itu.');
+    let x; try { x = JSON.parse(teks); } catch (e) { return gagal('Isinya bukan JSON yang utuh. Kemungkinan berkas terpotong atau rusak.'); }
+    if (!polos(x) || x.app !== 'kalkulus-tanpa-batas') return gagal('Ini bukan cadangan MathKing.');
+    if (x.versi !== 1) return gagal(Number.isFinite(x.versi) && x.versi > 1 ? 'Cadangan ini dibuat oleh versi MathKing yang lebih baru. Perbarui aplikasinya dulu.' : 'Versi cadangan tidak dikenal.');
+    if (!polos(x.data)) return gagal('Bagian data tidak ada atau bentuknya salah.');
+    if (x.cek !== undefined && x.cek !== sidik(JSON.stringify(x.data))) return gagal('Sidik pemeriksa tidak cocok: isi berkas berubah atau rusak sejak dibuat.');
+    const d = x.data, masalah = [], cat = { kurang: 0, asing: 0, bagian: 0, ujian: 0 };
+    let banyak = 0;
+    const salah = (jalur, apa) => { banyak++; if (masalah.length < 4) masalah.push(jalur + ': ' + apa); };
+    const peta = (nama, wajib, cek) => {
+      const v = d[nama];
+      if (v === undefined) { if (wajib) salah(nama, 'tidak ada'); return; }
+      if (!polos(v)) return salah(nama, 'bukan objek');
+      const ks = Object.keys(v);
+      if (ks.length > BATAS_ISI) return salah(nama, 'terlalu banyak isi');
+      for (const k of ks) { if (k === '__proto__') salah(nama, 'memuat kunci terlarang'); else cek(k, v[k], nama + '.' + k); }
+    };
+    const pasangan = (v) => Array.isArray(v) && v.length === 2 && bulat(v[0]) && bulat(v[1]);
+    peta('topics', true, (k, v, j) => {
+      if (!kunciSah.test(k)) return salah(j, 'nama topik tidak sah');
+      if (!polos(v) || !bulat(v.n) || !bulat(v.c)) return salah(j, 'jumlah soal tidak sah');
+      if (v.c > v.n) cat.kurang++;
+      if (v.lv !== undefined && ![1, 2, 3].includes(v.lv)) salah(j, 'level tidak sah');
+      if (v.run !== undefined && !(Number.isInteger(v.run) && Math.abs(v.run) <= 1e6)) salah(j, 'deret tidak sah');
+    });
+    const t = d.total;
+    if (!polos(t) || !bulat(t.n) || !bulat(t.c)) salah('total', 'jumlah soal tidak sah'); else if (t.c > t.n) cat.kurang++;
+    if (d.best !== undefined && (!polos(d.best) || [d.best.streak, d.best.marathon].some((v) => v !== undefined && !bulat(v)))) salah('best', 'rekor tidak sah');
+    peta('days', false, (k, v, j) => { if (!tglNyata(k) || !bulat(v, 1e5)) salah(j, 'tanggal atau jumlah tidak sah'); });
+    peta('cards', false, (k, v, j) => {
+      if (!kunciSah.test(k) || !polos(v)) return salah(j, 'kartu tidak sah');
+      if ([v.n, v.box, v.salah].some((a) => a !== undefined && !bulat(a, 1e6)) || (v.due !== undefined && !tglNyata(v.due))) salah(j, 'isi kartu tidak sah');
+    });
+    peta('log', false, (k, v, j) => {
+      if (!tglNyata(k) || !polos(v) || !bulat(v.n) || !bulat(v.c)) return salah(j, 'catatan harian tidak sah');
+      for (const f of ['g', 't']) if (v[f] !== undefined && (!polos(v[f]) || !Object.values(v[f]).every(pasangan))) salah(j + '.' + f, 'rincian tidak sah');
+    });
+    peta('akhir', false, (k, v, j) => { if (!kunciSah.test(k) || typeof v !== 'string' || v.length > 64) salah(j, 'riwayat tidak sah'); });
+    peta('capai', false, (k, v, j) => { if (!tglNyata(k) || v !== 1) salah(j, 'tanda capaian tidak sah'); });
+    peta('ujian', false, (k, v, j) => {
+      if (!/^\d{1,16}$/.test(k) || !polos(v) || typeof v.b !== 'string' || typeof v.j !== 'string' || !bulat(v.n) || v.n < 1 || !bulat(v.ok) || v.ok > v.n || (v.t !== undefined && !(Number.isFinite(v.t) && v.t >= 0))) salah(j, 'riwayat ujian tidak sah');
+    });
+    if (d.ujian && polos(d.ujian) && Object.keys(d.ujian).length > 60) cat.ujian = Object.keys(d.ujian).length - 60;
+    peta('salah', false, (k, v, j) => {
+      if (!polos(v) || typeof v.t !== 'string' || ![1, 2, 3].includes(v.l)) return salah(j, 'catatan salah tidak sah');
+      if (!KC.topicById[v.t]) { cat.asing++; return; }
+      if ([v.salah, v.benar].some((a) => a !== undefined && !bulat(a, 1e6)) || (v.waktu !== undefined && !(Number.isFinite(v.waktu) && v.waktu >= 0))) return salah(j, 'hitungan tidak sah');
+      for (const [f, maks] of [['b', 200], ['s', 600], ['k', 600]]) if (v[f] !== undefined && (typeof v[f] !== 'string' || v[f].length > maks)) salah(j + '.' + f, 'teks tidak sah');
+    });
+    if (d.mulaiTarget !== undefined && !tglNyata(d.mulaiTarget)) salah('mulaiTarget', 'tanggal tidak sah');
+    if (d.target !== undefined && !U.PILIHAN_TARGET.includes(d.target)) salah('target', 'pilihan tidak dikenal');
+    if (d.jadwal !== undefined) {
+      if (!polos(d.jadwal)) salah('jadwal', 'bukan objek');
+      else for (const [mk, m] of Object.entries(d.jadwal)) {
+        if (!/^(univ|diskrit)$/.test(mk)) { cat.asing++; continue; }
+        if (!polos(m)) { salah('jadwal.' + mk, 'bukan objek'); continue; }
+        for (const [nama, tg] of Object.entries(m)) { if (!/^(UTS|UAS)$/.test(nama)) cat.asing++; else if (!tglNyata(tg)) salah('jadwal.' + mk + '.' + nama, 'tanggal tidak sah'); }
+      }
+    }
+    if (d.tes !== undefined && d.tes !== null && !sahTes(d.tes)) salah('tes', 'hasil tes tidak sah');
+    cat.bagian = Object.keys(d).filter((k) => !BAGIAN.includes(k)).length;
+    if (banyak) return gagal(...masalah, banyak > masalah.length ? '(dan ' + (banyak - masalah.length) + ' masalah lain)' : null);
+    const catatan = [];
+    if (cat.kurang) catatan.push(cat.kurang + ' hitungan benar yang melebihi jumlah dikerjakan disamakan');
+    if (cat.asing) catatan.push(cat.asing + ' isian yang tidak dikenal dilewati');
+    if (cat.bagian) catatan.push(cat.bagian + ' bagian asing diabaikan');
+    if (cat.ujian) catatan.push('hanya 60 riwayat ujian terbaru yang dipakai');
+    const h = bersihkan(d);
+    return { ok: true, h, ringkas: ringkas(h), catatan, bersidik: x.cek !== undefined };
+  }
+  // bentuk akhir yang akan disimpan; murni, tidak menyentuh store
+  function bersihkan(d) {
+    const t = obj(d.total), b = obj(d.best), h = {};
+    h.topics = isi(d.topics, (v) => ({ n: angka(obj(v).n), c: Math.min(angka(obj(v).n), angka(obj(v).c)), lv: [1, 2, 3].includes(obj(v).lv) ? v.lv : 1, run: Number.isFinite(obj(v).run) ? v.run : 0 }));
+    h.total = { n: angka(t.n), c: Math.min(angka(t.n), angka(t.c)) };
+    h.best = { streak: angka(b.streak), marathon: angka(b.marathon) };
+    h.days = isi(d.days, angka, tgl);
+    h.cards = isi(d.cards, (v) => { const r = obj(v), o = { ok: r.ok ? 1 : 0, n: angka(r.n) }; if (tgl.test(r.due)) { o.due = r.due; o.box = Math.min(5, angka(r.box)); } if (r.salah) o.salah = angka(r.salah); return o; });
+    h.log = isi(d.log, (v) => ({ n: angka(obj(v).n), c: angka(obj(v).c), g: isi(obj(v).g, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]), t: isi(obj(v).t, (a) => [angka(Array.isArray(a) && a[0]), angka(Array.isArray(a) && a[1])]) }), tgl);
+    h.akhir = isi(d.akhir, (v) => String(v).replace(/[^01]/g, '').slice(-10));
+    h.capai = isi(d.capai, () => 1, tgl);
+    h.ujian = {};
+    for (const [k, v] of Object.entries(obj(d.ujian)).slice(-60)) { const r = obj(v); if (/^\d+$/.test(k) && typeof r.b === 'string' && typeof r.j === 'string' && r.n > 0 && angka(r.ok) === r.ok && r.ok <= r.n) h.ujian[k] = { b: r.b.slice(0, 80), j: r.j.slice(0, 120), n: r.n, ok: r.ok, t: angka(r.t) }; }
+    h.mulaiTarget = tgl.test(d.mulaiTarget) ? d.mulaiTarget : null;
+    h.target = U.PILIHAN_TARGET.includes(d.target) ? d.target : null;
+    h.tes = sahTes(d.tes); // cadangan tanpa tes tidak menghapus yang ada
+    // jadwal kosong di cadangan berarti "tidak ada jadwal yang dicatat", bukan perintah menghapus jadwal yang ada
+    const jd = isi(d.jadwal, (m) => isi(m, String, /^(UTS|UAS)$/), /^(univ|diskrit)$/);
+    h.jadwal = Object.values(jd).some((m) => Object.keys(m).length) ? jd : null;
+    h.salah = {};
+    for (const v of Object.values(obj(d.salah))) {
+      const r = obj(v); if (!KC.topicById[r.t] || ![1, 2, 3].includes(r.l)) continue;
+      const e = { t: r.t, l: r.l, salah: angka(r.salah), benar: Math.min(1, angka(r.benar)), waktu: angka(r.waktu) };
+      for (const [k, maks] of [['b', 200], ['s', 600], ['k', 600]]) if (typeof r[k] === 'string' && r[k].length <= maks) e[k] = r[k];
+      h.salah[r.t + '|' + r.l] = e;
+    }
+    return h;
+  }
+  const NAMA_MK = { univ: 'Kalkulus', diskrit: 'Matematika Diskrit' };
+  // angka-angka yang ditampilkan di pratinjau impor; h bentuknya sama dengan hasil bersihkan()
+  function ringkas(h) {
+    const jadwal = [];
+    for (const mk of Object.keys(NAMA_MK)) for (const nama of ['UTS', 'UAS']) { const v = obj(obj(h.jadwal)[mk])[nama]; if (tglNyata(v)) jadwal.push({ mk: NAMA_MK[mk], nama, tgl: v }); }
+    return { soal: h.total.n, benar: h.total.c, topik: Object.values(h.topics).filter((v) => v.n > 0).length, hari: Object.values(h.days).filter((v) => v > 0).length, streak: h.best.streak, kartu: Object.keys(h.cards || {}).length, salah: Object.keys(h.salah || {}).length, ujian: Object.keys(h.ujian || {}).length, jadwal, tes: h.tes || null };
+  }
+  const sekarang = () => ringkas({ topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards, salah: store.salah, ujian: store.ujian, jadwal: store.prefs.jadwal, tes: store.prefs.tes });
+  // terapkan dengan jaminan semua-atau-tidak-sama-sekali: kalau ada yang gagal, isi lama dikembalikan
+  function terapkan(h) {
+    const foto = JSON.stringify(store);
+    try {
+      store.topics = h.topics; store.total = h.total; store.best = h.best; store.days = h.days; store.cards = h.cards; store.log = h.log;
+      store.akhir = h.akhir; store.capai = h.capai; store.ujian = h.ujian; store.salah = h.salah;
+      store.mulaiTarget = h.mulaiTarget || U.dayKey();
+      if (h.target) store.prefs.target = h.target;
+      if (h.tes) store.prefs.tes = h.tes;
+      if (h.jadwal) store.prefs.jadwal = h.jadwal;
+      store.cadang = { n: store.total.n }; // isinya sedang dipegang pengguna
+      U.save(true); return true;
+    } catch (e) {
+      for (const k of Object.keys(store)) delete store[k];
+      Object.assign(store, JSON.parse(foto));
+      try { U.save(true); } catch (e2) { /* abaikan */ }
+      return false;
+    }
+  }
+  const cadangan = () => {
+    const data = { topics: store.topics, total: store.total, best: store.best, days: store.days, cards: store.cards || {}, log: store.log || {}, salah: store.salah || {}, akhir: store.akhir || {}, ujian: store.ujian || {}, capai: store.capai || {}, mulaiTarget: store.mulaiTarget, target: U.target(), jadwal: store.prefs.jadwal || {}, tes: store.prefs.tes || null };
+    return JSON.stringify({ app: 'kalkulus-tanpa-batas', versi: 1, cek: sidik(JSON.stringify(data)), data });
+  };
   // dicatat hanya bila teksnya benar-benar masuk papan klip
   function tandaiCadang(n) {
     store.cadang = { n }; U.save();
@@ -116,22 +244,20 @@
     const el = e.target;
     if (el && el.id === 'cad' && el.selectionStart === 0 && el.selectionEnd === el.value.length && el.value.startsWith('{"app":"kalkulus-tanpa-batas"')) tandaiCadang(store.total.n);
   });
-  let siap = null;
+  U.cad = { buat: cadangan, periksa, terapkan, ringkas, sekarang, tandai: tandaiCadang };
   const statLama = U.viewStats;
   U.viewStats = function () {
     statLama();
     const root = $('#view'), pertama = root.querySelector('.sec');
     if (pertama) pertama.insertAdjacentHTML('beforebegin', rekapHTML());
-    root.insertAdjacentHTML('beforeend', '<div class="card sec"><h2 style="font-size:17px;margin-bottom:6px">Cadangan data</h2><p class="cap">Salin teks cadangan lalu simpan di catatanmu. Di perangkat lain, tempel di kotak ini dan tekan Pulihkan.</p><textarea id="cad" class="idea" rows="3" aria-label="Teks cadangan" placeholder="Tempel teks cadangan di sini"></textarea><div class="actions"><button class="btn sm primary" data-f="salin">Salin cadangan</button><button class="btn sm" data-f="pulih">Pulihkan</button><span id="pulihYa" hidden><span>Ganti semua data di perangkat ini?</span> <button class="btn sm" data-f="ya">Ya, ganti</button></span></div></div>');
+    root.insertAdjacentHTML('beforeend', '<div class="card sec"><h2 style="font-size:17px;margin-bottom:6px">Cadangan data</h2><p class="cap">Unduh berkas .json atau salin teksnya, lalu simpan di tempat aman. Di perangkat lain, impor berkas itu atau tempel teksnya di kotak ini. Sebelum data diganti, kamu akan melihat isinya dulu.</p><textarea id="cad" class="idea" rows="3" aria-label="Teks cadangan" placeholder="Atau tempel teks cadangan di sini"></textarea><div class="actions"><button class="btn sm primary" data-f="unduh">Unduh .json</button><button class="btn sm" data-f="impor">Impor .json</button><button class="btn sm" data-f="salin">Salin teks</button><button class="btn sm" data-f="pulih">Pulihkan dari teks</button><input type="file" id="cadFile" accept=".json,application/json" hidden aria-label="Berkas cadangan .json"></div></div></div>');
   };
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-f]'); if (!t) return;
     const a = t.dataset.f;
     if (a === 'tempo') { U.bukaTempo(); const tab = $('#tabs a[data-view="hafalan"]'); tab.click(); }
-    else if (a === 'salin') { U.salinCadangan();
-    } else if (a === 'pulih') { siap = $('#cad').value.trim(); if (!siap) U.toast('Tempel teks cadangan dulu'); else $('#pulihYa').hidden = false; }
-    else if (a === 'ya') { const ok = pulihkan(siap || ''); siap = null; if (ok) { U.render(); U.toast('Data dipulihkan'); } else { $('#pulihYa').hidden = true; U.toast('Teks cadangan tidak dikenali'); } }
+    else if (a === 'salin') U.salinCadangan();
   });
   document.addEventListener('input', (e) => { if (e.target.id === 'idea') S.idea = e.target.value; });
 })();

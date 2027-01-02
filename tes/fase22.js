@@ -80,7 +80,7 @@ const cek = (nama, ok, info = '') => { if (!ok) gagal++; console.log((ok ? 'LULU
   });
   cek('cadangan memuat riwayat nilai ujian', cad.ada);
   await p.evaluate((t) => { KC.ui.store.ujian = {}; document.querySelector('#cad').value = t; }, cad.teks);
-  await p.click('#view [data-f="pulih"]'); await p.click('#view [data-f="ya"]');
+  await p.click('#view [data-f="pulih"]'); await p.click('[data-f="ya"]');
   const pulih = await p.evaluate(() => (KC.ui.store.ujian[1000] || {}).ok);
   cek('memulihkan cadangan mengembalikan riwayat nilai ujian', pulih === 7, String(pulih));
   cek('tidak ada galat halaman', !galat.length, galat.join(' | '));

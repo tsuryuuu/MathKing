@@ -3,7 +3,6 @@
 Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan kerja ada di `AGENTS.md`.
 
 ## Prioritas sekarang
-- [ ] Sertakan teks lisensi MIT milik KaTeX di repo dan hasil rakitan.
 - [ ] Beri tanda silabus pada 15 materi pelengkap (`148`-`153_*_tambah.js`) yang cocok.
 - [ ] Pastikan jalan di Safari/iOS (di HP Gao sudah diuji aman, 2026-12-30).
 
@@ -21,7 +20,6 @@ Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan ke
 - [ ] Soal latihan Deret belum punya grafik.
 
 ## Milestone v52+: Ekspansi akademik & komersialisasi (belum dimulai)
-- [ ] Ekspor/impor cadangan sebagai berkas `.json` (sekarang baru salin-tempel teks).
 - [ ] Pindah data lewat QR atau link singkat (perlu diputuskan: tanpa server atau tidak).
 - [ ] Jalur kuliah Aljabar Linear.
 - [ ] Jalur kuliah Statistika Universitas.
@@ -30,6 +28,8 @@ Label milestone (v50, v51, v52+) adalah nama tahap, bukan nomor cache. Aturan ke
 - [ ] Multi-tema / white-label B2B (sekarang baru terang dan gelap).
 
 ## Sudah selesai setelah v51
+- [x] Lisensi: teks MIT KaTeX dan OFL font KaTeX ada di `aset/lisensi/`, ikut ke `dist/lisensi/` dan tertanam di aplikasi (tombol "Lisensi komponen"). `NOTICE` sengaja tidak diubah (aturan mutlak 8).
+- [x] Ekspor/impor cadangan `.json`: unduh berkas, impor berkas atau teks, dialog pratinjau isi (soal, topik, jadwal ujian, tes) dengan konfirmasi, pemeriksaan skema ketat plus sidik pemeriksa, penerapan semua-atau-tidak (`tes/fase26.js`). Sekaligus menutup galat lama: catatan salah bertopik tak dikenal membuat pemulihan berhenti di tengah.
 - [x] Perbaikan: tanggal UTS/UAS dan hasil Tes Penempatan tidak lagi terhapus saat ganti materi, level, atau mode. `savePrefs` kini menggabung; hasil tes ikut cadangan dan dipilih berdasar waktu terbaru saat dua tab bertabrakan (`tes/fase25.js`). Data yang sudah terlanjur hilang harus diisi ulang.
 - [x] Dokumentasi teknis dipindah ke `docs/` (`ARSITEKTUR.md`, `skills/MATH_AUDIT.md`, `skills/UI_PRECISION.md`).
 - [x] Buku Salah mengulang soal sebentuk, menampilkan soal terakhir dan alasan salah.

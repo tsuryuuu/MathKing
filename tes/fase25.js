@@ -55,15 +55,17 @@ const TES = { jenjang: 'sma', topik: 'sma11-barisan', soal: 9, waktu: 1800000000
   cek('pemulihan mengembalikan tes dan jadwal', utuh(await simpanan()), JSON.stringify(await simpanan()));
   // cadangan lama tanpa tes tidak menghapus tes yang ada
   await p.click('#tabs a[data-view="statistik"]'); await p.waitForSelector('#cad');
-  const lama = JSON.parse(teks); delete lama.data.tes; delete lama.data.jadwal;
+  const lama = JSON.parse(teks); delete lama.data.tes; delete lama.data.jadwal; delete lama.cek; // meniru cadangan format lama
   await p.fill('#cad', JSON.stringify(lama));
   await p.click('[data-f="pulih"]'); await p.click('[data-f="ya"]');
   cek('cadangan lama tanpa tes tidak menghapus yang ada', utuh(await simpanan()));
-  // cadangan berisi tes rusak ditolak per bagian
+  // cadangan berisi tes rusak ditolak seluruhnya (pemeriksaan ketat), isi lama tidak disentuh
   await p.click('#tabs a[data-view="statistik"]'); await p.waitForSelector('#cad');
-  const rusak = JSON.parse(teks); rusak.data.tes = { jenjang: 'x<script>', topik: 5, soal: 'a', waktu: 'kemarin' };
+  const rusak = JSON.parse(teks); delete rusak.cek; rusak.data.tes = { jenjang: 'x<script>', topik: 5, soal: 'a', waktu: 'kemarin' };
   await p.fill('#cad', JSON.stringify(rusak));
-  await p.click('[data-f="pulih"]'); await p.click('[data-f="ya"]');
+  await p.click('[data-f="pulih"]');
+  cek('cadangan dengan tes rusak ditolak, tombol ganti tidak ada', (await p.$('[data-f="ya"]')) === null);
+  await p.click('[data-f="tutup"]');
   const sesudah = await simpanan();
   cek('tes rusak dalam cadangan tidak disimpan', JSON.stringify(sesudah.tes) === JSON.stringify(TES), JSON.stringify(sesudah.tes));
 

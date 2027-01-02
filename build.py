@@ -41,6 +41,12 @@ def font_data(m):
 
 POLA_FONT = re.compile(r'__FONT:([a-z0-9-]+)__')
 
+# teks lisensi pihak ketiga ikut tertanam di aplikasi (tombol "Lisensi" di kaki halaman)
+def teks_lisensi():
+    bagian = [baca('NOTICE'), baca('aset/lisensi/KaTeX.txt'), baca('aset/font/LICENSE.txt')]
+    return json.dumps('\n\n======================================================================\n\n'.join(b.strip() for b in bagian), ensure_ascii=False).replace('</', '<\\/')
+LISENSI = teks_lisensi()
+
 urutan = json.loads(baca('src/urutan.json'))
 terdaftar = set(urutan)
 lepas = [str(f.relative_to(AKAR)) for f in (AKAR / 'src').rglob('*')
@@ -49,7 +55,7 @@ if lepas:
     raise SystemExit('Berkas belum masuk src/urutan.json: ' + ', '.join(sorted(lepas)))
 
 shutil.rmtree(DIST, ignore_errors=True)
-app = POLA_FONT.sub(font_data, ''.join(baca(p) for p in urutan))
+app = POLA_FONT.sub(font_data, ''.join(baca(p) for p in urutan)).replace('__LISENSI__', LISENSI)
 tulis('dist/app.html', app)
 
 # ---- versi web ----
@@ -69,12 +75,15 @@ sisip = next(i for i, p in enumerate(utama) if p.startswith('src/js/ui/'))
 daftar = ('\n;globalThis.KC.PAKET = ' + json.dumps(alamat) + ';\n'
           + katalog.join(['(', ').forEach((t) => { t.stub = true; globalThis.KC.register(t); });\n']))
 web = (''.join(baca(p) for p in utama[:sisip]) + daftar + ''.join(baca(p) for p in utama[sisip:]))
+web = web.replace('__LISENSI__', LISENSI)
 fonts = sorted(set(POLA_FONT.findall(web)))
 web = POLA_FONT.sub(lambda m: 'fonts/' + m.group(1) + '.woff2', web)
 (DIST / 'fonts').mkdir(parents=True)
 for nama in fonts:
     shutil.copyfile(AKAR / 'aset/font' / (nama + '.woff2'), DIST / 'fonts' / (nama + '.woff2'))
 shutil.copyfile(AKAR / 'aset/font/LICENSE.txt', DIST / 'fonts/LICENSE.txt')
+(DIST / 'lisensi').mkdir()
+shutil.copyfile(AKAR / 'aset/lisensi/KaTeX.txt', DIST / 'lisensi/KaTeX.txt')
 
 KEPALA_PWA = ('<link rel="manifest" href="manifest.json">\n'
               '<link rel="icon" href="ikon-192.png">\n<link rel="apple-touch-icon" href="ikon-192.png">\n'

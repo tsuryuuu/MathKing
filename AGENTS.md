@@ -3,7 +3,7 @@
 Sumber kebenaran tunggal. `CLAUDE.md` hanya menunjuk ke sini. Rencana dan riwayat ada di `ROADMAP.md`. Aturan teknis rinci ada di `docs/`.
 
 ## Status terkini (per 2027-01-02)
-- Rilis terakhir: cache `mathking-v39` (nomor asli selalu di `pwa/versi.json`). Label milestone di ROADMAP (v50, v51) bukan nomor cache.
+- Rilis terakhir: cache `mathking-v40` (nomor asli selalu di `pwa/versi.json`). Label milestone di ROADMAP (v50, v51) bukan nomor cache.
 - 237 materi: SD 31, SMP 21, SMA 33, Olimpiade 18, Kalkulus 102, Matematika Diskrit 25, Trik 7.
 - PWA tanpa backend, vanilla JS/CSS/HTML, KaTeX. Live: https://tsuryuuu.github.io/MathKing/
 - `src/` (modular) dirakit `python3 build.py` menjadi `dist/` (tidak ikut git); diuji oleh `tes/`.

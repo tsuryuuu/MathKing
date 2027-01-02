@@ -62,6 +62,7 @@ npm run gambar                                    # perbarui gambar README
 | `dist/` | hasil rakitan, jangan diedit: `app.html` (satu berkas) dan `index.html` (PWA) |
 | `pwa/` | manifest, service worker, ikon, nomor versi cache |
 | `aset/font/` | font lokal berlisensi OFL |
+| `aset/lisensi/` | teks lisensi KaTeX (MIT) dan font KaTeX (OFL); ikut ke `dist/lisensi/` dan tertanam di aplikasi |
 | `tes/` | tes otomatis di peramban (data rusak, layar 375 px, offline, kunci jawaban) |
 | `alat/` | skrip bantu |
 

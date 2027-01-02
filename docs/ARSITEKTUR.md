@@ -2,7 +2,7 @@
 
 Dokumen hidup: perbarui setiap kali **struktur modul** atau **skema `localStorage`** berubah. Aturan kerja ada di `AGENTS.md`, rencana di `ROADMAP.md`. Bila dokumen ini berbeda dengan kode, kodenya yang benar dan dokumen ini harus diperbaiki.
 
-Terakhir diperbarui: 2027-01-02 (cache `mathking-v39`, 237 materi).
+Terakhir diperbarui: 2027-01-02 (cache `mathking-v40`, 237 materi).
 
 ## 1. Struktur modul `src/`
 
@@ -28,7 +28,8 @@ Modul `ui` yang paling sering disentuh:
 | `109_ui1.js` | penyimpanan, state layar `U.S`, tampilan dasar |
 | `110_ui2.js` | sesi latihan, kuis, maraton |
 | `111_hafal.js`, `141_kartu_dk.js` | kartu hafalan |
-| `112_fitur.js` | cadangan dan pemulihan, rekap mingguan |
+| `112_fitur.js` | lapisan data cadangan (`U.cad`: `buat`, `periksa`, `terapkan`, `ringkas`), rekap mingguan |
+| `143_impor.js` | tampilan cadangan: unduh/impor `.json`, dialog pratinjau dan konfirmasi, dialog lisensi |
 | `113_belajar.js` | Buku Salah, rute, peta progres |
 | `115_paket.js`, `116_pasang.js`, `120_baru.js` | muat paket, pasang PWA, versi baru |
 | `126_geser.js`, `134_jelajah.js` | grafik dengan slider |
@@ -62,13 +63,22 @@ Kunci utama: `kalkulus-tanpa-batas.v1` (JSON). **Jangan diganti.** Tanggal memak
 | `cadang` | `{n}` | jumlah soal saat cadangan terakhir |
 | `prefs` | `mode, level, format, scope, track, theme, kbHP, jenjang, offline, target, jadwal, tes` | pengaturan; `jadwal` = `{univ\|diskrit: {UTS, UAS}}` (per mata kuliah); `tes` = `{jenjang, topik, soal, waktu}` (satu hasil, yang terbaru) |
 
-**Cadangan dan gabung dua tab:** `cadangan()` memuat `topics, total, best, days, cards, log, salah, akhir, ujian, capai, mulaiTarget, target, jadwal, tes`. `pulihkan()` memeriksa tiap bagian; bagian yang tidak ada di cadangan lama (mis. `tes`, `jadwal`) tidak menghapus isi yang ada. Gabung dua tab (`130_gabung.js`): angka bertambah dijumlahkan selisihnya, rekor diambil terbesar, `prefs.*` diambil dari tab ini, kecuali `prefs.tes` yang dipilih berdasarkan `waktu` terbaru.
+**Cadangan dan gabung dua tab:** `U.cad.buat()` menulis `{app, versi: 1, cek, data}`; `data` memuat `topics, total, best, days, cards, log, salah, akhir, ujian, capai, mulaiTarget, target, jadwal, tes`, dan `cek` adalah sidik 53-bit dari `JSON.stringify(data)`. Impor selalu lewat tiga langkah: `periksa(teks)` (murni, tidak menyentuh `store`), dialog pratinjau di `143_impor.js`, lalu `terapkan(h)` setelah pengguna menekan "Ganti data". Aturan `periksa()`:
+- **Ditolak seluruhnya** (tidak ada pemulihan separuh): bukan JSON utuh, lebih dari 3 MB, `app`/`versi` salah, `cek` ada tetapi tidak cocok, bagian wajib (`topics`, `total`) hilang, bagian bukan objek, angka negatif/pecahan/bukan angka, tanggal yang tidak ada di kalender, level di luar 1-3, kunci `__proto__`, `tes` atau jadwal tidak sah.
+- **Diterima dengan catatan** (bisa diperbaiki tanpa menebak): benar > dikerjakan (disamakan), topik tak dikenal pada `salah` (dilewati), bagian atau kunci jadwal asing (diabaikan), riwayat ujian di atas 60 (dipotong).
+- Cadangan tanpa `cek` (format lama) diterima setelah bentuknya lolos, dengan peringatan di dialog.
+- `terapkan()` memotret `store` dulu; bila ada galat di tengah, isi lama dikembalikan dan hasilnya `false`.
+- `tes` dan `jadwal` yang kosong atau tidak ada di cadangan tidak menghapus yang ada di perangkat; dialog menulis "dipertahankan".
+
+Gabung dua tab (`130_gabung.js`): angka bertambah dijumlahkan selisihnya, rekor diambil terbesar, `prefs.*` diambil dari tab ini, kecuali `prefs.tes` yang dipilih berdasarkan `waktu` terbaru.
+
+**Lisensi pihak ketiga:** teks ada di `NOTICE` (tidak diubah), `aset/lisensi/KaTeX.txt`, dan `aset/font/LICENSE.txt`. `build.py` menyalin `KaTeX.txt` ke `dist/lisensi/` dan menanam ketiganya ke aplikasi lewat token `__LISENSI__` di `143_impor.js` (tombol "Lisensi komponen" di kaki halaman). Mengganti versi KaTeX berarti mengganti `KaTeX.txt` juga.
 
 Kunci lain: `mathking.coret` (coretan, 12 jam), `mathking.ujian` dan `mathking.ujian.selesai` (ujian berjalan).
 
 **Aturan menambah field:**
 1. Beri nilai bawaan yang aman, lalu bersihkan di `sehatkan()` (`109_ui1.js`).
-2. Masukkan ke `cadangan()` dan `pulihkan()` (`112_fitur.js`).
+2. Masukkan ke `buat()`, `periksa()` dan `bersihkan()` (`112_fitur.js`), dan tambahkan barisnya di `ringkas()` bila perlu tampil di pratinjau.
 3. Tentukan cara gabung dua tab di `130_gabung.js` (jumlahkan, ambil terbesar, atau utuh).
 4. `U.savePrefs` menggabung (`Object.assign`) ke `prefs`, jadi kunci baru di `prefs` tidak perlu didaftar di sana dan tidak akan terhapus. Jangan mengganti `store.prefs` dengan objek baru.
 

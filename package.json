@@ -4,7 +4,7 @@
   "scripts": {
     "build": "python3 build.py",
     "gambar": "node alat/tangkap_layar.js",
-    "test": "python3 build.py && node tes/perilaku.js && node tes/teks.js && node tes/layar.js && node tes/pwa.js && node tes/paket.js && node tes/fase2.js && node tes/fase3.js && node tes/diskrit.js && node tes/fase5.js && node tes/fase6.js && node tes/fase7.js && node tes/fase8.js && node tes/fase9.js && node tes/fase10.js && node tes/fase11.js && node tes/fase12.js && node tes/fase13.js && node tes/fase14.js && node tes/fase15.js && node tes/fase16.js && node tes/fase17.js && node tes/fase18.js && node tes/fase19.js && node tes/fase20.js && node tes/fase21.js && node tes/fase22.js && node tes/fase23.js && node tes/fase24.js && node tes/fase25.js"
+    "test": "python3 build.py && node tes/perilaku.js && node tes/teks.js && node tes/layar.js && node tes/pwa.js && node tes/paket.js && node tes/fase2.js && node tes/fase3.js && node tes/diskrit.js && node tes/fase5.js && node tes/fase6.js && node tes/fase7.js && node tes/fase8.js && node tes/fase9.js && node tes/fase10.js && node tes/fase11.js && node tes/fase12.js && node tes/fase13.js && node tes/fase14.js && node tes/fase15.js && node tes/fase16.js && node tes/fase17.js && node tes/fase18.js && node tes/fase19.js && node tes/fase20.js && node tes/fase21.js && node tes/fase22.js && node tes/fase23.js && node tes/fase24.js && node tes/fase25.js && node tes/fase26.js"
   },
   "devDependencies": {
     "playwright": "1.63.0"
